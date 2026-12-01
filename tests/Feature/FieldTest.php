@@ -76,13 +76,20 @@ it('keeps inline styles', function (array $toolbar) {
     'with list buttons' => [['alignment', 'fontColor', 'bulletedList', 'numberedList']],
 ]);
 
-it('keeps list styles when both list buttons are enabled', function () {
-    $field = createCkeditorField(['toolbar' => ['bulletedList', 'numberedList']]);
+it('only adds list attributes to named sanitizers when the toolbar has the list button', function (array $toolbar, bool $allowed) {
+    HtmlSanitizers::extend('strict', ['allow_elements' => ['p' => ['style'], 'ol' => [], 'li' => []]]);
 
-    $html = '<ol style="list-style-type:upper-roman;"><li>One</li></ol><ul style="list-style-type:square;"><li>Two</li></ul>';
+    $field = createCkeditorField(['toolbar' => $toolbar, 'htmlSanitizer' => 'strict']);
 
-    expect($field->serializeValue($html, null))->toBe($html);
-});
+    $list = '<ol style="list-style-type:upper-roman;" reversed><li>One</li></ol>';
+    $html = '<p style="text-align:center;">Hello</p>'.$list;
+
+    expect($field->serializeValue($html, null))
+        ->toBe($allowed ? $html : '<p style="text-align:center;">Hello</p><ol><li>One</li></ol>');
+})->with([
+    'with numberedList' => [['alignment', 'numberedList'], true],
+    'without numberedList' => [['alignment'], false],
+]);
 
 it('only allows nested entry tags when the field can create entries', function (array $toolbar, bool $allowed) {
     $field = createCkeditorField(['toolbar' => $toolbar]);
