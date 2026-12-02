@@ -5,6 +5,8 @@
 - Improved the performance of element edit pages with CKEditor fields. Adding anything to the page, such as a menu, tooltip, or slideout, no longer restyles hundreds of elements. ([#673](https://github.com/craftcms/ckeditor/issues/673), [#674](https://github.com/craftcms/ckeditor/pull/674))
 - Fixed a bug where creating a revision could create duplicate nested entries, if a CKEditor field’s nested entries had their own nested entries. ([#670](https://github.com/craftcms/ckeditor/pull/670))
 - Fixed a bug where creating a revision could move temporary image uploads for nested entries’ CKEditor fields. ([#670](https://github.com/craftcms/ckeditor/pull/670))
+- Fixed a bug where rendering nested entries executed duplicate queries for their owner element. ([#647](https://github.com/craftcms/ckeditor/issues/647))
+- Fixed a bug where config options from JSON config files weren’t respected when saving elements. ([#636](https://github.com/craftcms/ckeditor/issues/636))
 
 ## 6.0.0-beta.2 - 2026-11-24
 
