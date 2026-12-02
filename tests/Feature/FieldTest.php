@@ -57,6 +57,40 @@ it('keeps the attributes CKEditor needs', function () {
     );
 });
 
+it('keeps inline styles', function (array $toolbar) {
+    $field = createCkeditorField(['toolbar' => $toolbar]);
+
+    $html = '<h2 style="text-align:right;">Title</h2>'.
+        '<p style="text-align:center;">Hello <span style="color:#ff0000;">world</span></p>'.
+        '<ol style="list-style-type:upper-roman;"><li style="text-align:center;">One</li></ol>'.
+        '<ul style="list-style-type:square;"><li>Two</li></ul>';
+
+    expect($field->serializeValue($html, null))->toContain(
+        '<h2 style="text-align:right;">',
+        '<p style="text-align:center;">',
+        '<span style="color:#ff0000;">',
+        '<li style="text-align:center;">',
+    );
+})->with([
+    'without list buttons' => [['alignment', 'fontColor']],
+    'with list buttons' => [['alignment', 'fontColor', 'bulletedList', 'numberedList']],
+]);
+
+it('only adds list attributes to named sanitizers when the toolbar has the list button', function (array $toolbar, bool $allowed) {
+    HtmlSanitizers::extend('strict', ['allow_elements' => ['p' => ['style'], 'ol' => [], 'li' => []]]);
+
+    $field = createCkeditorField(['toolbar' => $toolbar, 'htmlSanitizer' => 'strict']);
+
+    $list = '<ol style="list-style-type:upper-roman;" reversed><li>One</li></ol>';
+    $html = '<p style="text-align:center;">Hello</p>'.$list;
+
+    expect($field->serializeValue($html, null))
+        ->toBe($allowed ? $html : '<p style="text-align:center;">Hello</p><ol><li>One</li></ol>');
+})->with([
+    'with numberedList' => [['alignment', 'numberedList'], true],
+    'without numberedList' => [['alignment'], false],
+]);
+
 it('only allows nested entry tags when the field can create entries', function (array $toolbar, bool $allowed) {
     $field = createCkeditorField(['toolbar' => $toolbar]);
 

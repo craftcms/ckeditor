@@ -107,6 +107,7 @@ use InvalidArgumentException;
 use Override;
 use RuntimeException;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 
 // TODO(code-editor): restore with the ->codeEditor() call
@@ -2415,9 +2416,7 @@ JS;
         }
 
         if ($name === HtmlSanitizers::getDefaultDriver()) {
-            $config = $config
-                ->allowAttribute('class', '*')
-                ->allowAttribute('style', ['div', 'span']);
+            $config = $config->allowAttribute('class', '*');
         }
 
         // Only allow link `target` and `rel` attributes when the field’s link options can produce them
@@ -2430,15 +2429,15 @@ JS;
         }
 
         if ($allowTarget) {
-            $config = $config->allowAttribute('target', ['a']);
+            $config = self::addAttribute($config, 'target', ['a']);
         }
 
         if ($allowRel) {
-            $config = $config->allowAttribute('rel', ['a']);
+            $config = self::addAttribute($config, 'rel', ['a']);
         }
 
         if (! empty($this->advancedLinkFields) && in_array('ariaLabel', $this->advancedLinkFields)) {
-            $config = $config->allowAttribute('aria-label', ['a']);
+            $config = self::addAttribute($config, 'aria-label', ['a']);
         }
 
         if (in_array('todoList', $this->toolbar)) {
@@ -2448,14 +2447,13 @@ JS;
         }
 
         if (in_array('numberedList', $this->toolbar)) {
-            $config = $config
-                ->allowAttribute('style', ['ol'])
-                ->allowAttribute('reversed', ['ol'])
-                ->allowAttribute('start', ['ol']);
+            $config = self::addAttribute($config, 'style', ['ol']);
+            $config = self::addAttribute($config, 'reversed', ['ol']);
+            $config = self::addAttribute($config, 'start', ['ol']);
         }
 
         if (in_array('bulletedList', $this->toolbar)) {
-            $config = $config->allowAttribute('style', ['ul']);
+            $config = self::addAttribute($config, 'style', ['ul']);
         }
 
         if (
@@ -2465,7 +2463,7 @@ JS;
         ) {
             // allow `data-list-item-id` attribute for the list items;
             // complements https://github.com/craftcms/ckeditor/pull/555
-            $config = $config->allowAttribute('data-list-item-id', ['li']);
+            $config = self::addAttribute($config, 'data-list-item-id', ['li']);
         }
 
         if ($this->imageMode === self::IMAGE_MODE_ENTRIES || in_array('createEntry', $this->toolbar)) {
@@ -2476,6 +2474,23 @@ JS;
         event($event = new HtmlSanitizerConfigResolving($this, $config));
 
         return new HtmlSanitizer($event->config);
+    }
+
+    /**
+     * Allows an attribute on the given elements, and keeps it on the elements that already allow it.
+     *
+     * `allowAttribute()` removes the attribute from every element it isn’t given, unlike
+     * HTML Purifier’s `addAttribute()`, which 5.x used.
+     */
+    private static function addAttribute(HtmlSanitizerConfig $config, string $attribute, array $elements): HtmlSanitizerConfig
+    {
+        foreach ($config->getAllowedElements() as $element => $attributes) {
+            if (isset($attributes[$attribute])) {
+                $elements[] = $element;
+            }
+        }
+
+        return $config->allowAttribute($attribute, array_values(array_unique($elements)));
     }
 
     /**
