@@ -1535,6 +1535,22 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
     /**
      * @inheritdoc
      */
+    public function normalizeValue(mixed $value, ?ElementInterface $element = null): mixed
+    {
+        // Existing values keep their owner, even when set on another element
+        $isNew = !$value instanceof HtmlFieldData;
+        $value = parent::normalizeValue($value, $element);
+
+        if ($isNew && $value instanceof FieldData && $element) {
+            $value->setOwner($element);
+        }
+
+        return $value;
+    }
+
+    /**
+     * @inheritdoc
+     */
     protected function createFieldData(string $content, ?int $siteId): HtmlFieldData
     {
         return new FieldData($content, $siteId, $this);
