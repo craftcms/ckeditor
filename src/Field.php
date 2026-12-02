@@ -1545,6 +1545,11 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
     {
         /** @var FieldData|null $fromValue */
         $fromValue = $from->getFieldValue($this->handle);
+        if ($fromValue === null) {
+            $to->setFieldValue($this->handle, null);
+            return;
+        }
+
         $chunks = $fromValue->getChunks(false);
         if ($chunks->contains(fn(BaseChunk $chunk) => $chunk instanceof EntryChunk)) {
             $elementsService = Craft::$app->getElements();
