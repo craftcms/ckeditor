@@ -361,6 +361,11 @@ The command will make changes to your project config. You should commit them, an
 php artisan ckeditor:convert:redactor
 ```
 
+Redactor stored embedded media as `<figure><iframe>` markup. When an element is saved, CKEditor fields keep that iframe if the field’s config options set [`mediaEmbed.previewsInData`](https://ckeditor.com/docs/ckeditor5/latest/api/module_media-embed_mediaembedconfig-MediaEmbedConfig.html#member-previewsInData) to `true`. Otherwise, they replace it with an `<oembed>` tag.
+
+> [!NOTE]
+> Craft can only read `mediaEmbed.previewsInData` when the config options are JSON, either entered in the field settings or loaded from a `.json` file in `config/ckeditor/`. JavaScript config options still apply inside the editor, but Craft doesn’t run them when it saves an element. Elements saved without the editor, such as by `resave` commands or by restoring a revision, will get `<oembed>` tags instead.
+
 ## Converting Matrix Fields
 
 You can use the `ckeditor:convert:matrix` command to convert a Matrix field over to CKEditor. Each of the Matrix field’s entry types will be assigned to the CKEditor field, and field values will be a mix of HTML content extracted from one of the nested entry types of your choosing (if desired) combined with nested entries.
