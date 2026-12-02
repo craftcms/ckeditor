@@ -1,6 +1,6 @@
 # Release Notes for CKEditor for Craft CMS
 
-## Unreleased
+## 4.11.5 - 2026-12-02
 
 - Fixed an error that occurred when outputting CKEditor fields with Twig 3.31 or later. ([craftcms/cms#21237](https://github.com/craftcms/cms/issues/21237), [#684](https://github.com/craftcms/ckeditor/pull/684))
 - Fixed a bug where `|trim|length` returned the number of content chunks for CKEditor fields with Twig 3.31 or later. ([#684](https://github.com/craftcms/ckeditor/pull/684))
