@@ -2998,7 +2998,19 @@ JS;
         $wasValueEmpty = $this->isValueEmpty($to->getFieldValue($this->handle), $to);
         parent::propagateValue($from, $to);
 
-        if (!$from->propagateAll && $wasValueEmpty) {
+        /** @var FieldData|null $value */
+        $value = $to->getFieldValue($this->handle);
+
+        // Sites with the same translation key already share the nested entries, so duplicating
+        // them leaves the content pointing at copies that end up trashed.
+        // The manager also covers every instance of this field, so an instance without
+        // nested entries must not duplicate the entries of another instance.
+        if (
+            !$from->propagateAll &&
+            $wasValueEmpty &&
+            $this->getTranslationKey($from) !== $this->getTranslationKey($to) &&
+            $value?->getChunks(false)->contains(fn(BaseChunk $chunk): bool => $chunk instanceof EntryChunk)
+        ) {
             // NestedElementManager won't duplicate the nested entries automatically,
             // because the field has a value in the target site (the HTML content), so isValueEmpty() is false.
             self::entryManager($this)->duplicateNestedElements($from, $to, force: true);

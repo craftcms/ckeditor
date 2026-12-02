@@ -8,6 +8,7 @@
 - Craft CMS 5.12.1 or later is now required.
 - Fixed a bug where rendering nested entries executed duplicate queries for their owner element. ([#647](https://github.com/craftcms/ckeditor/issues/647))
 - Fixed a bug where config options from JSON config files weren’t respected when saving elements. ([#636](https://github.com/craftcms/ckeditor/issues/636))
+- Fixed a bug where saving an element could replace the nested entries in its CKEditor fields with deleted copies, if the field’s values were shared with other sites. ([#640](https://github.com/craftcms/ckeditor/pull/640))
 
 ## 5.10.0 - 2026-11-24
 
