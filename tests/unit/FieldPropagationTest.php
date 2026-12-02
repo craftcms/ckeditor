@@ -51,14 +51,29 @@ class FieldPropagationTest extends Unit
         // Element queries ignore `siteId` until this cached value knows there are several sites
         Craft::$app->getIsMultiSite(true, true);
 
-        $entriesService = Craft::$app->getEntries();
         $this->blockType = new EntryType(['name' => 'Block', 'handle' => 'block']);
-        self::assertTrue($entriesService->saveEntryType($this->blockType));
+        self::assertTrue(Craft::$app->getEntries()->saveEntryType($this->blockType));
 
+        // Fail instead of hanging if nested entries keep getting duplicated
+        $newNestedEntries = 0;
+        Event::on(Entry::class, Element::EVENT_BEFORE_SAVE, function(ModelEvent $event) use (&$newNestedEntries) {
+            /** @var Entry $entry */
+            $entry = $event->sender;
+            if (!$entry->id && isset($this->field) && $entry->fieldId === $this->field->id && ++$newNestedEntries > 20) {
+                throw new RuntimeException('Nested entries are being duplicated recursively.');
+            }
+        });
+    }
+
+    /**
+     * Creates the CKEditor field and a section whose entry type uses it twice, as `body` and `relatedIntro`.
+     */
+    private function setUpField(string $translationMethod, bool $required = false): void
+    {
         $this->field = new Field([
             'name' => 'Body',
             'handle' => 'body',
-            'translationMethod' => Field::TRANSLATION_METHOD_LANGUAGE,
+            'translationMethod' => $translationMethod,
             'entryTypes' => [$this->blockType],
             'toolbar' => ['createEntry'],
         ]);
@@ -70,14 +85,14 @@ class FieldPropagationTest extends Unit
                 'name' => 'Content',
                 'layout' => $fieldLayout,
                 'elements' => [
-                    new CustomField($this->field),
-                    new CustomField($this->field, ['handle' => 'relatedIntro']),
+                    new CustomField($this->field, ['required' => $required]),
+                    new CustomField($this->field, ['handle' => 'relatedIntro', 'required' => $required]),
                 ],
             ]),
         ]);
         $pageType = new EntryType(['name' => 'Page', 'handle' => 'page']);
         $pageType->setFieldLayout($fieldLayout);
-        self::assertTrue($entriesService->saveEntryType($pageType));
+        self::assertTrue(Craft::$app->getEntries()->saveEntryType($pageType));
 
         $this->section = new Section([
             'name' => 'Pages',
@@ -89,17 +104,7 @@ class FieldPropagationTest extends Unit
             ]), [$this->siteAId, $this->siteBId]),
         ]);
         $this->section->setEntryTypes([$pageType]);
-        self::assertTrue($entriesService->saveSection($this->section));
-
-        // Fail instead of hanging if nested entries keep getting duplicated
-        $newNestedEntries = 0;
-        Event::on(Entry::class, Element::EVENT_BEFORE_SAVE, function(ModelEvent $event) use (&$newNestedEntries) {
-            /** @var Entry $entry */
-            $entry = $event->sender;
-            if (!$entry->id && $entry->fieldId === $this->field->id && ++$newNestedEntries > 20) {
-                throw new RuntimeException('Nested entries are being duplicated recursively.');
-            }
-        });
+        self::assertTrue(Craft::$app->getEntries()->saveSection($this->section));
     }
 
     protected function _after(): void
@@ -109,6 +114,7 @@ class FieldPropagationTest extends Unit
 
     public function testSavingEmptyInstanceKeepsNestedEntriesOfOtherInstance(): void
     {
+        $this->setUpField(Field::TRANSLATION_METHOD_LANGUAGE);
         $owner = $this->createOwner();
         $entryIds = [$this->createNestedEntry($owner), $this->createNestedEntry($owner)];
 
@@ -124,6 +130,7 @@ class FieldPropagationTest extends Unit
 
     public function testSavingSeveralInstancesKeepsTheirNestedEntries(): void
     {
+        $this->setUpField(Field::TRANSLATION_METHOD_LANGUAGE);
         $owner = $this->createOwner();
         $bodyEntryIds = [$this->createNestedEntry($owner), $this->createNestedEntry($owner)];
         $introEntryIds = [$this->createNestedEntry($owner)];
@@ -136,6 +143,47 @@ class FieldPropagationTest extends Unit
             'body' => $bodyEntryIds,
             'relatedIntro' => $introEntryIds,
         ]);
+    }
+
+    public function testApplyingUnpublishedDraftDuplicatesNestedEntriesOnce(): void
+    {
+        $this->setUpField(Field::TRANSLATION_METHOD_SITE, true);
+        $draft = new Entry([
+            'sectionId' => $this->section->id,
+            'typeId' => $this->section->getEntryTypes()[0]->id,
+            'siteId' => $this->siteAId,
+            'title' => 'Owner',
+        ]);
+        self::assertTrue(Craft::$app->getDrafts()->saveElementAsDraft($draft, null, null, null, false));
+        $bodyEntryIds = [$this->createNestedEntry($draft), $this->createNestedEntry($draft)];
+        $introEntryIds = [$this->createNestedEntry($draft)];
+        $draft->setFieldValue('body', $this->embeds($bodyEntryIds));
+        $draft->setFieldValue('relatedIntro', $this->embeds($introEntryIds));
+        self::assertTrue(Craft::$app->getElements()->saveElement($draft, false));
+
+        // Same steps as ElementsController::actionApplyDraft()
+        $draft = Entry::find()->id($draft->id)->drafts()->siteId($this->siteAId)->status(null)->one();
+        $draft->setScenario(Element::SCENARIO_LIVE);
+        $draft->propagateRequired = true;
+        $draft->applyingDraft = true;
+        self::assertTrue(Craft::$app->getElements()->saveElement($draft, crossSiteValidate: true, saveContent: false));
+        $draft->applyingDraft = false;
+        $draft->propagateRequired = false;
+        $ownerId = Craft::$app->getDrafts()->applyDraft($draft)->id;
+
+        self::assertSame($bodyEntryIds, $this->referencedIds($ownerId, $this->siteAId, 'body'));
+        self::assertSame($introEntryIds, $this->referencedIds($ownerId, $this->siteAId, 'relatedIntro'));
+        self::assertSame(array_merge($bodyEntryIds, $introEntryIds), $this->ownedIds($ownerId, $this->siteAId));
+
+        // Site B gets its own copies, one for each nested entry, with each instance pointing at its copies
+        $siteBBodyIds = $this->referencedIds($ownerId, $this->siteBId, 'body');
+        $siteBIntroIds = $this->referencedIds($ownerId, $this->siteBId, 'relatedIntro');
+        self::assertCount(2, $siteBBodyIds);
+        self::assertCount(1, $siteBIntroIds);
+        self::assertEmpty(array_intersect(array_merge($siteBBodyIds, $siteBIntroIds), array_merge($bodyEntryIds, $introEntryIds)));
+        self::assertSame(array_merge($siteBBodyIds, $siteBIntroIds), $this->ownedIds($ownerId, $this->siteBId));
+
+        self::assertSame(0, $this->trashedCount());
     }
 
     private function createOwner(): Entry
@@ -179,29 +227,46 @@ class FieldPropagationTest extends Unit
     private function assertNestedEntries(int $ownerId, array $expectedIds): void
     {
         foreach ([$this->siteAId, $this->siteBId] as $siteId) {
-            $owner = Entry::find()->id($ownerId)->siteId($siteId)->status(null)->one();
-
             foreach ($expectedIds as $handle => $ids) {
-                /** @var FieldData|null $value */
-                $value = $owner->getFieldValue($handle);
-                $referencedIds = $value?->getChunks(false)
-                    ->filter(fn(BaseChunk $chunk) => $chunk instanceof EntryChunk)
-                    ->map(fn(EntryChunk $chunk) => $chunk->entryId)
-                    ->values()
-                    ->all() ?? [];
-                self::assertSame($ids, $referencedIds, "Nested entries referenced by $handle in site $siteId");
+                self::assertSame($ids, $this->referencedIds($ownerId, $siteId, $handle), "Nested entries referenced by $handle in site $siteId");
             }
-
-            $ownedIds = Entry::find()
-                ->fieldId($this->field->id)
-                ->ownerId($ownerId)
-                ->siteId($siteId)
-                ->status(null)
-                ->orderBy(['elements.id' => SORT_ASC])
-                ->ids();
-            self::assertSame(array_merge(...array_values($expectedIds)), $ownedIds, "Nested entries owned in site $siteId");
+            self::assertSame(array_merge(...array_values($expectedIds)), $this->ownedIds($ownerId, $siteId), "Nested entries owned in site $siteId");
         }
 
-        self::assertSame(0, (int)Entry::find()->fieldId($this->field->id)->trashed()->status(null)->siteId('*')->count());
+        self::assertSame(0, $this->trashedCount());
+    }
+
+    /**
+     * @return int[]
+     */
+    private function referencedIds(int $ownerId, int $siteId, string $handle): array
+    {
+        $owner = Entry::find()->id($ownerId)->siteId($siteId)->status(null)->one();
+        /** @var FieldData|null $value */
+        $value = $owner->getFieldValue($handle);
+        return $value?->getChunks(false)
+            ->filter(fn(BaseChunk $chunk) => $chunk instanceof EntryChunk)
+            ->map(fn(EntryChunk $chunk) => $chunk->entryId)
+            ->values()
+            ->all() ?? [];
+    }
+
+    /**
+     * @return int[]
+     */
+    private function ownedIds(int $ownerId, int $siteId): array
+    {
+        return Entry::find()
+            ->fieldId($this->field->id)
+            ->ownerId($ownerId)
+            ->siteId($siteId)
+            ->status(null)
+            ->orderBy(['elements.id' => SORT_ASC])
+            ->ids();
+    }
+
+    private function trashedCount(): int
+    {
+        return (int)Entry::find()->fieldId($this->field->id)->trashed()->status(null)->siteId('*')->count();
     }
 }
