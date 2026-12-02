@@ -10,6 +10,7 @@
 - Fixed a bug where config options from JSON config files weren’t respected when saving elements. ([#636](https://github.com/craftcms/ckeditor/issues/636))
 - Fixed a bug where saving an element could replace the nested entries in its CKEditor fields with deleted copies, if the field’s values were shared with other sites. ([#640](https://github.com/craftcms/ckeditor/pull/640))
 - Fixed a bug where applying an unpublished draft created and deleted extra copies of nested entries, if a required CKEditor field was used more than once in the field layout.
+- Fixed an error that occurred when copying an empty CKEditor field’s value from another site. ([#682](https://github.com/craftcms/ckeditor/issues/682))
 
 ## 5.10.0 - 2026-11-24
 

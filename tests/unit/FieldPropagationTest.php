@@ -211,6 +211,26 @@ class FieldPropagationTest extends Unit
         self::assertSame(0, $this->trashedCount());
     }
 
+    public function testCopyingEmptyValueFromAnotherSite(): void
+    {
+        $this->setUpField(Field::TRANSLATION_METHOD_SITE);
+        $owner = $this->createOwner();
+        $siteBOwner = Entry::find()->id($owner->id)->siteId($this->siteBId)->status(null)->one();
+        $siteBOwner->setFieldValue('body', '<p>Site B</p>');
+        self::assertTrue(Craft::$app->getElements()->saveElement($siteBOwner));
+
+        $siteAOwner = Entry::find()->id($owner->id)->siteId($this->siteAId)->status(null)->one();
+        $siteBOwner = Entry::find()->id($owner->id)->siteId($this->siteBId)->status(null)->one();
+        self::assertNull($siteAOwner->getFieldValue('body'));
+        self::assertSame('<p>Site B</p>', $siteBOwner->getFieldValue('body')?->getRawContent());
+
+        $this->field->copyCrossSiteValue($siteAOwner, $siteBOwner);
+        self::assertTrue(Craft::$app->getElements()->saveElement($siteBOwner));
+
+        $siteBOwner = Entry::find()->id($owner->id)->siteId($this->siteBId)->status(null)->one();
+        self::assertNull($siteBOwner->getFieldValue('body'));
+    }
+
     private function createUnpublishedDraft(): Entry
     {
         $draft = new Entry([
