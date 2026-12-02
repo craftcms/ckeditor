@@ -5,10 +5,11 @@
 - MCP tools now return CKEditor nested entry tags with `data-entry-type` and `data-entry-status` attributes. The public MCP server only returns tags for nested entries within its approved scope.
 - CKEditor fields now implement `craft\base\McpOutputFieldInterface`.
 - MCP tools now return CKEditor field values as a list of markup and nested entry chunks when the field is requested via `fields`, with nested entries expanded like Matrix entries.
-- Craft CMS 5.12.1 or later is now required.
+- Craft CMS 5.12.2 or later is now required.
 - Fixed a bug where rendering nested entries executed duplicate queries for their owner element. ([#647](https://github.com/craftcms/ckeditor/issues/647))
 - Fixed a bug where config options from JSON config files weren’t respected when saving elements. ([#636](https://github.com/craftcms/ckeditor/issues/636))
 - Fixed a bug where saving an element could replace the nested entries in its CKEditor fields with deleted copies, if the field’s values were shared with other sites. ([#640](https://github.com/craftcms/ckeditor/pull/640))
+- Fixed a bug where applying an unpublished draft created and deleted extra copies of nested entries, if a required CKEditor field was used more than once in the field layout.
 
 ## 5.10.0 - 2026-11-24
 

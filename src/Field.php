@@ -9,6 +9,7 @@ namespace craft\ckeditor;
 
 use Craft;
 use craft\base\CrossSiteCopyableFieldInterface;
+use craft\base\Element;
 use craft\base\ElementContainerFieldInterface;
 use craft\base\ElementInterface;
 use craft\base\Event;
@@ -82,6 +83,7 @@ use HTMLPurifier_HTMLDefinition;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Throwable;
+use WeakMap;
 use yii\base\InvalidArgumentException;
 use yii\base\InvalidConfigException;
 use yii\validators\Validator;
@@ -140,6 +142,11 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
      * @var NestedElementManager[]
      */
     private static array $entryManagers = [];
+
+    /**
+     * @var WeakMap<ElementInterface,array<int,true>>|null
+     */
+    private static ?WeakMap $pendingDuplications = null;
 
     /**
      * @inheritdoc
@@ -3013,7 +3020,26 @@ JS;
         ) {
             // NestedElementManager won't duplicate the nested entries automatically,
             // because the field has a value in the target site (the HTML content), so isValueEmpty() is false.
-            self::entryManager($this)->duplicateNestedElements($from, $to, force: true);
+            // Wait until the target is saved, so every instance of the field has its value by then,
+            // and the entries are duplicated once instead of once per instance.
+            self::$pendingDuplications ??= new WeakMap();
+            $pendingFieldIds = self::$pendingDuplications[$to] ?? [];
+            if (!isset($pendingFieldIds[$this->id])) {
+                self::$pendingDuplications[$to] = $pendingFieldIds + [$this->id => true];
+                $handler = function() use ($from, $to, &$handler) {
+                    // Duplicating another field's entries saves the target again, and that save
+                    // may already have run this handler, which Yii still runs for the outer save
+                    $pendingFieldIds = self::$pendingDuplications[$to];
+                    if (!isset($pendingFieldIds[$this->id])) {
+                        return;
+                    }
+                    $to->off(Element::EVENT_AFTER_SAVE, $handler);
+                    unset($pendingFieldIds[$this->id]);
+                    self::$pendingDuplications[$to] = $pendingFieldIds;
+                    self::entryManager($this)->duplicateNestedElements($from, $to, force: true);
+                };
+                $to->on(Element::EVENT_AFTER_SAVE, $handler);
+            }
         }
 
         // when the field is translatable (e.g. for each site);
