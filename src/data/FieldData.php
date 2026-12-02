@@ -280,7 +280,8 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
 
         $entryChunks = $this->chunks->filter(fn(BaseChunk $chunk) => $chunk instanceof Entry);
         if ($entryChunks->isNotEmpty()) {
-            if (isset($this->owner->id)) {
+            // owner() also sets the query's site to the owner's, so skip it if setSiteId() changed the site
+            if (isset($this->owner->id) && $this->owner->siteId === $this->siteId) {
                 // Pass the owner along so the nested entries don't each query for it
                 $entries = $this->getEntries()->owner($this->owner)->indexBy('id')->all();
 
