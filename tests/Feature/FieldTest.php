@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use CraftCms\Ckeditor\Data\Entry as EntryChunk;
 use CraftCms\Ckeditor\Data\FieldData;
 use CraftCms\Ckeditor\Events\HtmlSanitizerConfigResolving;
 use CraftCms\Ckeditor\Field;
@@ -156,6 +157,34 @@ it('manages nested entries with the field’s current settings', function () {
     expect(Fields::saveField($field))->toBeTrue();
 
     expect(Field::entryManager(Fields::getFieldById($field->id))->propagationMethod)->toBe(PropagationMethod::None);
+});
+
+it('copies the nested entries of a field with multiple instances once', function () {
+    $nestedEntryType = createEntryType('quote');
+    $field = createCkeditorField([
+        'toolbar' => ['bold', 'createEntry'],
+        'entryTypes' => [['uid' => $nestedEntryType->uid]],
+    ]);
+    $entryType = createEntryType('page', [$field, 'body2' => $field]);
+
+    $owner = createEntry(createSection($entryType), $entryType, '<p>Intro</p>');
+    $first = createNestedEntry($owner, $field, $nestedEntryType, 'First');
+    $second = createNestedEntry($owner, $field, $nestedEntryType, 'Second');
+    $owner->setFieldValue('body', sprintf('<craft-entry data-entry-id="%s"></craft-entry>', $first->id));
+    $owner->setFieldValue('body2', sprintf('<craft-entry data-entry-id="%s"></craft-entry>', $second->id));
+    expect(Elements::saveElement($owner))->toBeTrue();
+
+    $duplicate = Entry::find()->id(Elements::duplicateElement($owner)->id)->one();
+    $entryIds = fn (string $handle) => array_map('intval', $duplicate->getFieldValue($handle)->getChunks(false)
+        ->filter(fn ($chunk) => $chunk instanceof EntryChunk)
+        ->map(fn (EntryChunk $chunk) => $chunk->entryId)
+        ->all());
+    $ownedIds = array_map('intval', Entry::find()->ownerId($duplicate->id)->fieldId($field->id)->status(null)->ids());
+    sort($ownedIds);
+
+    expect($ownedIds)->toHaveCount(2)
+        ->and([...$entryIds('body'), ...$entryIds('body2')])->toBe($ownedIds)
+        ->and(Entry::find()->fieldId($field->id)->status(null)->count())->toBe(4);
 });
 
 it('deletes nested entries along with their owner', function () {
