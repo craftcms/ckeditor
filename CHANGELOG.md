@@ -6,6 +6,8 @@
 - CKEditor fields now implement `craft\base\McpOutputFieldInterface`.
 - MCP tools now return CKEditor field values as a list of markup and nested entry chunks when the field is requested via `fields`, with nested entries expanded like Matrix entries.
 - Craft CMS 5.12.1 or later is now required.
+- Fixed a bug where rendering nested entries executed duplicate queries for their owner element. ([#647](https://github.com/craftcms/ckeditor/issues/647))
+- Fixed a bug where config options from JSON config files weren’t respected when saving elements. ([#636](https://github.com/craftcms/ckeditor/issues/636))
 
 ## 5.10.0 - 2026-11-24
 
