@@ -3027,8 +3027,13 @@ JS;
             if (!isset($pendingFieldIds[$this->id])) {
                 self::$pendingDuplications[$to] = $pendingFieldIds + [$this->id => true];
                 $handler = function() use ($from, $to, &$handler) {
-                    $to->off(Element::EVENT_AFTER_SAVE, $handler);
+                    // Duplicating another field's entries saves the target again, and that save
+                    // may already have run this handler, which Yii still runs for the outer save
                     $pendingFieldIds = self::$pendingDuplications[$to];
+                    if (!isset($pendingFieldIds[$this->id])) {
+                        return;
+                    }
+                    $to->off(Element::EVENT_AFTER_SAVE, $handler);
                     unset($pendingFieldIds[$this->id]);
                     self::$pendingDuplications[$to] = $pendingFieldIds;
                     self::entryManager($this)->duplicateNestedElements($from, $to, force: true);
