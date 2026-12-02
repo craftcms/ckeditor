@@ -44,6 +44,8 @@ function createCkeditorField(array $settings = [], string $handle = 'body'): Fie
 /**
  * Creates and saves an entry type with the given custom fields in its layout.
  *
+ * A string key sets the handle of that field’s layout instance, so a field can be added more than once.
+ *
  * @param  FieldInterface[]  $fields
  */
 function createEntryType(string $handle, array $fields = []): EntryType
@@ -60,11 +62,12 @@ function createEntryType(string $handle, array $fields = []): EntryType
                 'name' => 'Content',
                 'elements' => [
                     ['type' => EntryTitleField::class, 'uid' => Str::uuid()->toString()],
-                    ...array_map(fn ($field) => [
+                    ...array_map(fn ($key, $field) => array_filter([
                         'type' => CustomField::class,
                         'uid' => Str::uuid()->toString(),
                         'fieldUid' => $field->uid,
-                    ], $fields),
+                        'handle' => is_string($key) ? $key : null,
+                    ]), array_keys($fields), $fields),
                 ],
             ],
         ],

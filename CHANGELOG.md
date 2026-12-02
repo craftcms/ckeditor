@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Improved the performance of element edit pages with CKEditor fields. Adding anything to the page, such as a menu, tooltip, or slideout, no longer restyles hundreds of elements. ([#673](https://github.com/craftcms/ckeditor/issues/673), [#674](https://github.com/craftcms/ckeditor/pull/674))
+- Fixed a bug where pasting nested entries into a CKEditor field that can’t create entries created orphaned nested entries. ([#665](https://github.com/craftcms/ckeditor/issues/665), [#683](https://github.com/craftcms/ckeditor/pull/683))
+- Fixed a bug where long-running processes could manage nested entries with a CKEditor field’s outdated settings. ([#665](https://github.com/craftcms/ckeditor/issues/665), [#683](https://github.com/craftcms/ckeditor/pull/683))
 - Fixed a bug where inline styles, such as text alignment and font colors, were removed when saving CKEditor fields with HTML sanitizing enabled. ([#676](https://github.com/craftcms/ckeditor/issues/676))
 - Fixed a bug where creating a revision could create duplicate nested entries, if a CKEditor field’s nested entries had their own nested entries. ([#670](https://github.com/craftcms/ckeditor/pull/670))
 - Fixed a bug where creating a revision could move temporary image uploads for nested entries’ CKEditor fields. ([#670](https://github.com/craftcms/ckeditor/pull/670))

@@ -67,6 +67,7 @@ class Plugin extends BasePlugin
     public function boot(NestedEntryFieldTypes $nestedEntryFieldTypes, UiControlTypes $controlTypes): void
     {
         $nestedEntryFieldTypes->register(Field::class);
+        Field::registerListeners();
         $controlTypes->register(CkeditorControl::class, EditorConfigControl::class);
         $this->app->bind(Settings::class, fn () => $this->getSettings());
 
