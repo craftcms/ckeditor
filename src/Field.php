@@ -1647,6 +1647,9 @@ JS;
             $element->duplicateOf !== null ||
             $element->mergingCanonicalChanges ||
             $element->updatingFromDerivative ||
+            // A nested revision can still have its live owner loaded while its revision is being created, so check
+            // the element itself too
+            $element->getIsRevision() ||
             $element->getRootOwner()->getIsRevision() ||
             ! $element->isFieldDirty($this->handle)
         ) {
@@ -1736,6 +1739,7 @@ JS;
             $this->imageMode === self::IMAGE_MODE_IMG &&
             $this->_hasDynamicUploadSubpath() &&
             ! $element->propagating &&
+            ! $element->getIsRevision() &&
             ! $element->getRootOwner()->getIsRevision()
         ) {
             $this->moveTempAssets($element);
@@ -1949,6 +1953,20 @@ JS;
     }
 
     #[Override]
+    public function normalizeValue(mixed $value, ?ElementInterface $element = null): mixed
+    {
+        // Existing values keep their owner, even when set on another element
+        $isNew = ! $value instanceof HtmlFieldData;
+        $value = parent::normalizeValue($value, $element);
+
+        if ($isNew && $value instanceof FieldData && $element) {
+            $value->setOwner($element);
+        }
+
+        return $value;
+    }
+
+    #[Override]
     protected function createFieldData(string $content, ?int $siteId): HtmlFieldData
     {
         return new FieldData($content, $siteId, $this);
@@ -2136,7 +2154,7 @@ JS;
         [$imports, $pluginRefs, $namespaces] = CkeditorConfig::getImports(
             $event->toolbar,
             $removePlugins,
-            isset($this->options) ? null : $configJs,
+            $this->resolvedOptions() !== null ? null : $configJs,
         );
 
         $configPlugins = '['.implode(',', $pluginRefs).']';
@@ -2322,19 +2340,29 @@ JS;
         return trim(implode("\n", $imports).($css !== '' ? "\n#$containerId, .$containerId { $css }" : '')) ?: null;
     }
 
-    private function configJs(): string
+    /**
+     * Returns the JSON config options, whether they're stored on the field or in a JSON config file.
+     */
+    private function resolvedOptions(): ?array
     {
         if (isset($this->jsFile) && strtolower(pathinfo($this->jsFile, PATHINFO_EXTENSION)) === 'json') {
-            $this->options = self::jsonFileContents($this->jsFile);
+            return self::jsonFileContents($this->jsFile);
         }
 
-        if (isset($this->options)) {
+        return $this->options;
+    }
+
+    private function configJs(): string
+    {
+        $options = $this->resolvedOptions();
+
+        if (isset($options)) {
             // translate the placeholder text
-            if (isset($this->options['placeholder']) && is_string($this->options['placeholder'])) {
-                $this->options['placeholder'] = t($this->options['placeholder'], category: 'site');
+            if (isset($options['placeholder']) && is_string($options['placeholder'])) {
+                $options['placeholder'] = t($options['placeholder'], category: 'site');
             }
 
-            return (string) Json::encode($this->options);
+            return (string) Json::encode($options);
         }
 
         if (isset($this->jsFile)) {
@@ -2392,9 +2420,10 @@ JS;
         }
 
         // Only allow link `target` and `rel` attributes when the field’s link options can produce them
-        $allowTarget = isset($this->options['link']['addTargetToExternalLinks']) || in_array('target', $this->advancedLinkFields ?? []);
+        $linkOptions = $this->resolvedOptions()['link'] ?? [];
+        $allowTarget = isset($linkOptions['addTargetToExternalLinks']) || in_array('target', $this->advancedLinkFields ?? []);
         $allowRel = in_array('rel', $this->advancedLinkFields ?? []);
-        foreach ($this->options['link']['decorators'] ?? [] as $decorator) {
+        foreach ($linkOptions['decorators'] ?? [] as $decorator) {
             $allowTarget = $allowTarget || isset($decorator['attributes']['target']);
             $allowRel = $allowRel || isset($decorator['attributes']['rel']);
         }
@@ -2644,7 +2673,7 @@ JS;
             $offset = $startPos + strlen($tag);
         }
 
-        $previewsInData = $this->options['mediaEmbed']['previewsInData'] ?? false;
+        $previewsInData = $this->resolvedOptions()['mediaEmbed']['previewsInData'] ?? false;
 
         return preg_replace_callback(
             '/(<figure\b[^>]*>\s*)(<iframe\b([^>]*)src="([^"]+)"([^>]*)>(.*?)<\/iframe>)/i',
