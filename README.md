@@ -162,7 +162,7 @@ You can then register custom CSS styles that should be applied within the editor
 
 CKEditor fields pass input through [HTML Purifier](http://htmlpurifier.org) to avoid saving malicious code to the database. This helps prevent XSS attacks and other vulnerabilities.
 
-HTML Purifier is configured primarily via JSON files in your `config/htmlpurifier/` folder. New Craft projects (based on [`craftcms/craft`](https://github.com/craftcms/craft)) come with a single [`Default.json` config](https://github.com/craftcms/craft/blob/5.x/config/htmlpurifier/Default.json), which you can modify or supplement with your own configurations. Each CKEditor field with **Advanced** &rarr; **Purify HTML** enabled uses its selected HTML Purifier config. See the [HTML Purifier documentation](http://htmlpurifier.org/live/configdoc/plain.html) for a complete list of  options!
+HTML Purifier is configured primarily via JSON files in your `config/htmlpurifier/` folder. New Craft projects (based on [`craftcms/craft`](https://github.com/craftcms/craft)) come with a single [`Default.json` config](https://github.com/craftcms/craft/blob/5.x/config/htmlpurifier/Default.json), which you can modify or supplement with your own configurations. Each CKEditor field with **Advanced** &rarr; **Sanitize HTML** enabled uses its selected HTML Purifier config. See the [HTML Purifier documentation](http://htmlpurifier.org/live/configdoc/plain.html) for a complete list of  options!
 
 This behavior is independent of CKEditor’s own HTML sanitization engine—the client-side editor automatically strips out any markup that isn’t supported by an enabled feature or plugin. If you [install additional plugins](#adding-ckeditor-plugins) or add [custom styles](#registering-custom-styles), you may need to relax associated HTML Purifier rules to ensure the markup is not removed by the server when saved.
 
@@ -353,6 +353,11 @@ The command will make changes to your project config. You should commit them, an
 ```sh
 php craft ckeditor/convert/redactor
 ```
+
+Redactor stored embedded media as `<figure><iframe>` markup. When an element is saved, CKEditor fields keep that iframe if the field’s config options set [`mediaEmbed.previewsInData`](https://ckeditor.com/docs/ckeditor5/latest/api/module_media-embed_mediaembedconfig-MediaEmbedConfig.html#member-previewsInData) to `true`. Otherwise, they replace it with an `<oembed>` tag.
+
+> [!NOTE]
+> Craft can only read `mediaEmbed.previewsInData` when the config options are JSON, either entered in the field settings or loaded from a `.json` file in `config/ckeditor/`. JavaScript config options still apply inside the editor, but Craft doesn’t run them when it saves an element. Elements saved without the editor, such as by `resave` commands or by restoring a revision, will get `<oembed>` tags instead.
 
 ## Converting Matrix Fields
 

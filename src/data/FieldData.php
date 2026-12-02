@@ -11,6 +11,7 @@ namespace craft\ckeditor\data;
 use ArrayIterator;
 use Countable;
 use Craft;
+use craft\base\ElementInterface;
 use craft\ckeditor\Field;
 use craft\controllers\GraphqlController;
 use craft\elements\db\EntryQuery;
@@ -40,6 +41,7 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
     private Collection $chunks;
     private bool $loadedEntries = false;
     private bool $rendered = false;
+    private ?ElementInterface $owner = null;
 
     /**
      * @inheritdoc
@@ -49,12 +51,25 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
     {
         $this->rawContent = $content;
         $this->siteId = $siteId;
+
+        // Initialize Twig\Markup's properties, as Twig's escaper may read them before the content is rendered
+        TwigMarkup::__construct('', Craft::$app->charset);
     }
 
     public function __toString()
     {
         $this->render();
         return parent::__toString();
+    }
+
+    /**
+     * Returns a plain Markup object with the given content, so Twig 3.31+’s `|trim` filter doesn’t clone the field data.
+     *
+     * @internal
+     */
+    public function withContent(string $content): TwigMarkup
+    {
+        return new TwigMarkup($content, Craft::$app->charset);
     }
 
     public function __get(string $name)
@@ -74,6 +89,16 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
     public function setSiteId(int $siteId): void
     {
         $this->siteId = $siteId;
+    }
+
+    /**
+     * Sets the element that owns the field value.
+     *
+     * @internal
+     */
+    public function setOwner(ElementInterface $owner): void
+    {
+        $this->owner = $owner;
     }
 
     public function getIterator(): Traversable
@@ -255,7 +280,25 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
 
         $entryChunks = $this->chunks->filter(fn(BaseChunk $chunk) => $chunk instanceof Entry);
         if ($entryChunks->isNotEmpty()) {
-            $entries = $this->getEntries()->indexBy('id')->all();
+            // owner() also sets the query's site to the owner's, so skip it if setSiteId() changed the site
+            if (isset($this->owner->id) && $this->owner->siteId === $this->siteId) {
+                // Pass the owner along so the nested entries don't each query for it
+                $entries = $this->getEntries()->owner($this->owner)->indexBy('id')->all();
+
+                // Content saved outside of Craft can reference entries the owner doesn't own
+                $missingIds = $entryChunks
+                    ->map(fn(Entry $chunk) => $chunk->entryId)
+                    ->reject(fn(int $id) => isset($entries[$id]))
+                    ->unique()
+                    ->values()
+                    ->all();
+                if (!empty($missingIds)) {
+                    $entries += $this->getEntries()->id($missingIds)->indexBy('id')->all();
+                }
+            } else {
+                $entries = $this->getEntries()->indexBy('id')->all();
+            }
+
             $entryChunks->each(function(Entry $chunk) use ($entries) {
                 $chunk->setEntry($entries[$chunk->entryId] ?? null);
             });
