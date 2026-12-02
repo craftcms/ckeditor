@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 use CraftCms\Ckeditor\Data\FieldData;
 use CraftCms\Ckeditor\Events\HtmlSanitizerConfigResolving;
+use CraftCms\Ckeditor\Field;
+use CraftCms\Cms\Element\Enums\PropagationMethod;
 use CraftCms\Cms\Entry\Elements\Entry;
 use CraftCms\Cms\Support\Facades\Elements;
+use CraftCms\Cms\Support\Facades\Fields;
 use CraftCms\Cms\Support\Facades\HtmlSanitizers;
 use Illuminate\Support\Facades\Event;
 
@@ -124,6 +127,35 @@ it('saves nested entries with their owner', function () {
     expect($nested->fieldId)->toBe($field->id)
         ->and($nested->primaryOwnerId)->toBe($owner->id)
         ->and($nested->getOwner()->id)->toBe($owner->id);
+});
+
+it('doesn’t copy nested entries pasted into a field that can’t create entries', function () {
+    [
+        'field' => $field,
+        'section' => $section,
+        'entryType' => $entryType,
+        'nestedEntryType' => $nestedEntryType,
+    ] = createCkeditorSetup(['toolbar' => ['bold']], withNestedEntries: true);
+
+    $source = createEntry($section, $entryType, '<p>Source</p>', 'Source');
+    $nested = createNestedEntry($source, $field, $nestedEntryType, 'A quote');
+    $target = createEntry($section, $entryType, '<p>Target</p>', 'Target');
+
+    $target->setFieldValue('body', sprintf('<p>Target</p><craft-entry data-entry-id="%s"></craft-entry>', $nested->id));
+    expect(Elements::saveElement($target))->toBeTrue();
+
+    expect((string) Entry::find()->id($target->id)->one()->getFieldValue('body')->getRawContent())->toBe('<p>Target</p>')
+        ->and(array_map('intval', Entry::find()->fieldId($field->id)->status(null)->ids()))->toBe([$nested->id]);
+});
+
+it('manages nested entries with the field’s current settings', function () {
+    ['field' => $field] = createCkeditorSetup(withNestedEntries: true);
+    expect(Field::entryManager($field)->propagationMethod)->toBe(PropagationMethod::All);
+
+    $field->translationMethod = 'site';
+    expect(Fields::saveField($field))->toBeTrue();
+
+    expect(Field::entryManager(Fields::getFieldById($field->id))->propagationMethod)->toBe(PropagationMethod::None);
 });
 
 it('deletes nested entries along with their owner', function () {

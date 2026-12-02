@@ -137,11 +137,9 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
     ];
 
     /**
-     * @var NestedElementManager[]
+     * @see entryManager()
      */
-    private static array $entryManagers = [];
-
-    private static bool $registeredListeners = false;
+    private NestedElementManager $_entryManager;
 
     #[Override]
     public static function displayName(): string
@@ -189,10 +187,8 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
      */
     public static function entryManager(self $field): NestedElementManager
     {
-        self::registerListeners();
-
-        if (! isset(self::$entryManagers[$field->id])) {
-            self::$entryManagers[$field->id] = new NestedElementManager(
+        if (! isset($field->_entryManager)) {
+            $field->_entryManager = new NestedElementManager(
                 Entry::class,
                 fn (ElementInterface $owner) => self::createEntryQuery($owner, $field),
                 [
@@ -214,20 +210,16 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
             );
         }
 
-        return self::$entryManagers[$field->id];
+        return $field->_entryManager;
     }
 
     /**
      * Registers the Laravel event listeners the field relies on.
+     *
+     * @internal
      */
-    private static function registerListeners(): void
+    public static function registerListeners(): void
     {
-        if (self::$registeredListeners) {
-            return;
-        }
-
-        self::$registeredListeners = true;
-
         // NestedElementRevisionsCreated extends NestedElementsDuplicated, but Laravel only matches listeners by
         // class and interface, so listen for both
         Event::listen([NestedElementsDuplicated::class, NestedElementRevisionsCreated::class], function (NestedElementsDuplicated $event) {
@@ -933,6 +925,15 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
     public function getEntryTypeIds(): array
     {
         return array_map(fn (CkeEntryType $entryType) => $entryType->id, $this->getEntryTypes());
+    }
+
+    /**
+     * Returns whether the field keeps `<craft-entry>` tags. Without the createEntry button or entries image mode,
+     * the editor doesn’t load the nested entries plugin and the sanitizer strips the tags.
+     */
+    private function allowsNestedEntryTags(): bool
+    {
+        return $this->imageMode === self::IMAGE_MODE_ENTRIES || in_array('createEntry', $this->toolbar);
     }
 
     /**
@@ -1703,7 +1704,7 @@ JS;
                 continue;
             }
 
-            if (! $this->allowsEntryType($sourceEntry->typeId)) {
+            if (! $this->allowsNestedEntryTags() || ! $this->allowsEntryType($sourceEntry->typeId)) {
                 $disallowedIds[] = $entryId;
 
                 continue;
@@ -2439,7 +2440,7 @@ JS;
             $config = $config->allowAttribute('data-list-item-id', ['li']);
         }
 
-        if ($this->imageMode === self::IMAGE_MODE_ENTRIES || in_array('createEntry', $this->toolbar)) {
+        if ($this->allowsNestedEntryTags()) {
             $config = $config->allowElement('craft-entry', ['data-entry-id', 'data-site-id']);
         }
 
