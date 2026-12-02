@@ -165,6 +165,15 @@
 - Updated CKEditor 5 to 47.5.0. ([#502](https://github.com/craftcms/ckeditor/pull/502))
 - Fixed a JavaScript error that could occur when editing an element in a slideout. ([#429](https://github.com/craftcms/ckeditor/pull/429))
 
+## 4.11.5 - 2026-12-02
+
+- Fixed an error that occurred when outputting CKEditor fields with Twig 3.31 or later. ([craftcms/cms#21237](https://github.com/craftcms/cms/issues/21237), [#684](https://github.com/craftcms/ckeditor/pull/684))
+- Fixed a bug where `|trim|length` returned the number of content chunks for CKEditor fields with Twig 3.31 or later. ([#684](https://github.com/craftcms/ckeditor/pull/684))
+
+## 4.11.4 - 2026-03-30
+
+- Fixed a bug where invisible characters were being stripped out of field contents. ([#537](https://github.com/craftcms/ckeditor/issues/537))
+
 ## 4.11.3 - 2026-03-05
 
 - Fixed an error that could occur if a CKEditor field’s value was instantiated without a known site ID. ([#500](https://github.com/craftcms/ckeditor/issues/500))
