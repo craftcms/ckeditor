@@ -1,6 +1,6 @@
 # Release Notes for CKEditor for Craft CMS
 
-## Unreleased
+## 6.0.0-beta.3 - 2026-12-02
 
 - Craft CMS 6.0.0-beta.3 or later is now required, as CKEditor now reads the GraphQL and asset settings from Craft’s new config objects.
 - Improved the performance of element edit pages with CKEditor fields. Adding anything to the page, such as a menu, tooltip, or slideout, no longer restyles hundreds of elements. ([#673](https://github.com/craftcms/ckeditor/issues/673), [#674](https://github.com/craftcms/ckeditor/pull/674))
