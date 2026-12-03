@@ -100,9 +100,8 @@ class FieldDataTest extends Unit
 
         $html = (string)$this->bodyWithNestedEntries($nested);
 
-        self::assertStringStartsWith('<p>Before</p>', $html);
-        self::assertStringEndsWith('<p>After</p>', $html);
-        self::assertStringNotContainsString('<craft-entry', $html);
+        // tests/_craft/templates/_partials/entry/quote.twig renders the nested entry
+        self::assertSame('<p>Before</p><blockquote>A quote</blockquote><p>After</p>', $html);
     }
 
     public function testSerializesToJsonAsItsRenderedHtml(): void
