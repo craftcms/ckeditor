@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Fixed an error that occurred when duplicating an entry that isn’t nested, or duplicating a nested entry into an invalid owner.
+- Fixed an error that occurred when rendering a CKEditor field value that didn’t belong to an element.
+- Fixed a bug where nested entries could be handled with a CKEditor field’s old settings after the field was saved.
 
 ## 5.11.0 - 2026-12-03
 

@@ -1411,6 +1411,16 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
     /**
      * @inheritdoc
      */
+    public function afterSave(bool $isNew): void
+    {
+        // Forget the cached entry manager, so the next one uses the field's new settings
+        unset(self::$entryManagers[$this->id]);
+        parent::afterSave($isNew);
+    }
+
+    /**
+     * @inheritdoc
+     */
     public function afterElementSave(ElementInterface $element, bool $isNew): void
     {
         if ($element->duplicateOf || $element->isFieldDirty($this->handle)) {
