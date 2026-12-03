@@ -5,6 +5,7 @@ declare(strict_types=1);
 use CraftCms\Cms\Entry\Elements\Entry;
 use CraftCms\Cms\Support\Facades\Drafts;
 use CraftCms\Cms\Support\Facades\Elements;
+use CraftCms\Cms\Support\Facades\EntryTypes;
 use CraftCms\Cms\Support\Facades\Sites;
 use CraftCms\Cms\User\Models\User;
 
@@ -205,5 +206,29 @@ describe('unpublished drafts', function () {
         }
 
         expect(siteEntryIds($owner, $this->secondSiteId))->not->toBe([$nested->id]);
+    });
+
+    it('doesn’t copy nested entries to other sites when autosaving a required field', function () {
+        [
+            'field' => $field,
+            'section' => $section,
+            'entryType' => $entryType,
+            'nestedEntryType' => $nestedEntryType,
+        ] = createCkeditorSetup(['translationMethod' => 'site'], withNestedEntries: true);
+
+        $entryType->getFieldLayout()->getCustomFieldElements()[0]->required = true;
+        expect(EntryTypes::saveEntryType($entryType))->toBeTrue();
+
+        $entry = new Entry(['sectionId' => $section->id, 'typeId' => $entryType->id, 'title' => 'Fresh']);
+        expect(Drafts::saveElementAsDraft($entry, User::first()->id, markAsSaved: false))->toBeTrue();
+        $nested = createNestedEntry($entry, $field, $nestedEntryType, 'Added');
+
+        // An autosave that only saves the draft’s own site
+        $draft = ownerForSite($entry, $this->primarySiteId, drafts: true);
+        $draft->setFieldValue('body', siteBody('Intro', $nested->id));
+        expect(Elements::saveElement($draft, runValidation: false))->toBeTrue();
+
+        expect(ownerForSite($entry, $this->secondSiteId, drafts: true)->getFieldValue('body'))->toBeNull()
+            ->and(Entry::find()->ownerId($entry->id)->fieldId($field->id)->siteId($this->secondSiteId)->drafts(null)->status(null)->ids())->toBe([]);
     });
 });
