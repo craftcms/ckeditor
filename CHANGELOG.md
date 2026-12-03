@@ -2,15 +2,15 @@
 
 ## Unreleased
 
-- MCP tools now return CKEditor nested entry tags with `data-entry-type` and `data-entry-status` attributes. The public MCP server only returns tags for nested entries within its approved scope.
-- CKEditor fields now implement `craft\base\McpOutputFieldInterface`.
-- MCP tools now return CKEditor field values as a list of markup and nested entry chunks when the field is requested via `fields`, with nested entries expanded like Matrix entries.
 - Craft CMS 5.12.2 or later is now required.
-- Fixed a bug where rendering nested entries executed duplicate queries for their owner element. ([#647](https://github.com/craftcms/ckeditor/issues/647))
-- Fixed a bug where config options from JSON config files weren’t respected when saving elements. ([#636](https://github.com/craftcms/ckeditor/issues/636))
+- MCP tools now return CKEditor field values as a list of markup and nested entry chunks when the field is requested via `fields`, with nested entries expanded like Matrix entries. ([#645](https://github.com/craftcms/ckeditor/pull/645))
+- MCP tools now return CKEditor nested entry tags with `data-entry-type` and `data-entry-status` attributes. The public MCP server only returns tags for nested entries within its approved scope. ([#644](https://github.com/craftcms/ckeditor/pull/644))
+- CKEditor fields now implement `craft\base\McpOutputFieldInterface`. ([#644](https://github.com/craftcms/ckeditor/pull/644))
 - Fixed a bug where saving an element could replace the nested entries in its CKEditor fields with deleted copies, if the field’s values were shared with other sites. ([#640](https://github.com/craftcms/ckeditor/pull/640))
-- Fixed a bug where applying an unpublished draft created and deleted extra copies of nested entries, if a required CKEditor field was used more than once in the field layout.
-- Fixed an error that occurred when copying an empty CKEditor field’s value from another site. ([#682](https://github.com/craftcms/ckeditor/issues/682))
+- Fixed a bug where applying an unpublished draft created and deleted extra copies of nested entries, if a required CKEditor field was used more than once in the field layout. ([#685](https://github.com/craftcms/ckeditor/pull/685))
+- Fixed an error that occurred when copying an empty CKEditor field’s value from another site. ([#682](https://github.com/craftcms/ckeditor/issues/682), [#686](https://github.com/craftcms/ckeditor/pull/686))
+- Fixed a bug where config options from JSON config files weren’t respected when saving elements. ([#636](https://github.com/craftcms/ckeditor/issues/636), [#680](https://github.com/craftcms/ckeditor/pull/680))
+- Fixed a bug where rendering nested entries executed duplicate queries for their owner element. ([#647](https://github.com/craftcms/ckeditor/issues/647), [#681](https://github.com/craftcms/ckeditor/pull/681))
 
 ## 5.10.0 - 2026-11-24
 
