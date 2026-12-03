@@ -1,5 +1,10 @@
 # Release Notes for CKEditor for Craft CMS
 
+## Unreleased
+
+- Fixed a bug where the public MCP server could return the entry type and status of nested entries from unapproved fields.
+- Fixed a bug where MCP tools could fetch oEmbed content when returning CKEditor fields with nested entries.
+
 ## 5.11.0 - 2026-12-03
 
 - Craft CMS 5.12.2 or later is now required.
