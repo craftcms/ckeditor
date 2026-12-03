@@ -72,6 +72,10 @@ class RevisionsTest extends Unit
     {
         $revisionCopy = $this->revisionNestedEntries($this->revisionId)[0];
 
+        // Change the live nested entry, so the revert has something to undo
+        $this->nested->title = 'Changed';
+        self::assertTrue(Craft::$app->getElements()->saveElement($this->nested));
+
         // 6.x copies the revision’s value over on its Compare screen; 5.x reverts to the revision instead
         Craft::$app->getRevisions()->revertToRevision($this->revision, User::find()->admin()->one()->id);
 
