@@ -4,7 +4,6 @@ namespace craftcms\ckeditortests\functional;
 
 use CkeditorTestHelpers;
 use Codeception\Attribute\Examples;
-use Codeception\Attribute\Skip;
 use Codeception\Example;
 use Craft;
 use craft\ckeditor\Field;
@@ -153,15 +152,14 @@ class CkeditorControllerCest
         $I->seeResponseCodeIs(400);
     }
 
-    #[Skip('5.x bug: the owner is null, so Elements::canSave() throws a TypeError (500)')]
     public function rejectsDuplicatingAnEntryThatIsntNested(FunctionalTester $I): void
     {
         $I->amLoggedInAs($this->admin());
         $I->sendAjaxPostRequest($this->cpAction('duplicate-nested-entry'), ['entryId' => $this->owner->id]);
         $I->seeResponseCodeIs(400);
+        $I->assertSame("Entry {$this->owner->id} isn’t a nested entry.", $this->json($I)['message'] ?? null);
     }
 
-    #[Skip('5.x bug: the owner is null, so Elements::canSave() throws a TypeError (500)')]
     public function rejectsDuplicatingIntoAnInvalidOwner(FunctionalTester $I): void
     {
         $I->amLoggedInAs($this->admin());
@@ -170,6 +168,7 @@ class CkeditorControllerCest
             'targetOwnerId' => 999999,
         ]);
         $I->seeResponseCodeIs(400);
+        $I->assertSame('Invalid owner.', $this->json($I)['message'] ?? null);
     }
 
     public function rejectsAnInvalidEntryId(FunctionalTester $I): void
