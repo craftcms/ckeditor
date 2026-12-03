@@ -6,14 +6,14 @@
 - Improved the performance of element edit pages with CKEditor fields. Adding anything to the page, such as a menu, tooltip, or slideout, no longer restyles hundreds of elements. ([#673](https://github.com/craftcms/ckeditor/issues/673), [#674](https://github.com/craftcms/ckeditor/pull/674))
 - Fixed a bug where pasting nested entries into a CKEditor field that can’t create entries created orphaned nested entries. ([#665](https://github.com/craftcms/ckeditor/issues/665), [#683](https://github.com/craftcms/ckeditor/pull/683))
 - Fixed a bug where long-running processes could manage nested entries with a CKEditor field’s outdated settings. ([#665](https://github.com/craftcms/ckeditor/issues/665), [#683](https://github.com/craftcms/ckeditor/pull/683))
-- Fixed a bug where inline styles, such as text alignment and font colors, were removed when saving CKEditor fields with HTML sanitizing enabled. ([#676](https://github.com/craftcms/ckeditor/issues/676))
+- Fixed a bug where inline styles, such as text alignment and font colors, were removed when saving CKEditor fields with HTML sanitizing enabled. ([#676](https://github.com/craftcms/ckeditor/issues/676), [#679](https://github.com/craftcms/ckeditor/pull/679))
 - Fixed a bug where creating a revision could create duplicate nested entries, if a CKEditor field’s nested entries had their own nested entries. ([#670](https://github.com/craftcms/ckeditor/pull/670))
 - Fixed a bug where creating a revision could move temporary image uploads for nested entries’ CKEditor fields. ([#670](https://github.com/craftcms/ckeditor/pull/670))
-- Fixed a bug where rendering nested entries executed duplicate queries for their owner element. ([#647](https://github.com/craftcms/ckeditor/issues/647))
-- Fixed a bug where config options from JSON config files weren’t respected when saving elements. ([#636](https://github.com/craftcms/ckeditor/issues/636))
-- Fixed a bug where saving an element could replace the nested entries in its CKEditor fields with deleted copies, if the field’s values were shared with other sites. ([#640](https://github.com/craftcms/ckeditor/pull/640))
-- Fixed a bug where applying an unpublished draft created and deleted extra copies of nested entries, if a required CKEditor field was used more than once in the field layout. ([#685](https://github.com/craftcms/ckeditor/pull/685))
-- Fixed a bug where autosaving an unpublished draft copied its nested entries to other sites without updating their content, if a CKEditor field was required.
+- Fixed a bug where rendering nested entries executed duplicate queries for their owner element. ([#647](https://github.com/craftcms/ckeditor/issues/647), [#681](https://github.com/craftcms/ckeditor/pull/681))
+- Fixed a bug where config options from JSON config files weren’t respected when saving elements. ([#636](https://github.com/craftcms/ckeditor/issues/636), [#680](https://github.com/craftcms/ckeditor/pull/680))
+- Fixed a bug where saving an element could replace the nested entries in its CKEditor fields with deleted copies, if the field’s values were shared with other sites. ([#687](https://github.com/craftcms/ckeditor/pull/687))
+- Fixed a bug where applying an unpublished draft created and deleted extra copies of nested entries, if a required CKEditor field was used more than once in the field layout. ([#687](https://github.com/craftcms/ckeditor/pull/687))
+- Fixed a bug where autosaving an unpublished draft copied its nested entries to other sites without updating their content, if a CKEditor field was required. ([#688](https://github.com/craftcms/ckeditor/pull/688))
 
 ## 6.0.0-beta.2 - 2026-11-24
 
