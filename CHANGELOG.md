@@ -1,6 +1,6 @@
 # Release Notes for CKEditor for Craft CMS
 
-## Unreleased
+## 5.11.0 - 2026-12-03
 
 - Craft CMS 5.12.2 or later is now required.
 - MCP tools now return CKEditor field values as a list of markup and nested entry chunks when the field is requested via `fields`, with nested entries expanded like Matrix entries. ([#645](https://github.com/craftcms/ckeditor/pull/645))
