@@ -109,6 +109,7 @@ use RuntimeException;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
+use WeakMap;
 
 // TODO(code-editor): restore with the ->codeEditor() call
 // use function CraftCms\Cms\action_url;
@@ -141,6 +142,14 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
      * @see entryManager()
      */
     private NestedElementManager $_entryManager;
+
+    /**
+     * Elements whose nested entries should be duplicated once they’re saved, from the element they were propagated from,
+     * indexed by field ID.
+     *
+     * @var WeakMap<ElementInterface,array<int|string,ElementInterface>>|null
+     */
+    private static ?WeakMap $pendingDuplications = null;
 
     #[Override]
     public static function displayName(): string
@@ -1746,6 +1755,15 @@ JS;
             $this->moveTempAssets($element);
         }
 
+        // Duplicating the entries saves the element again, so take the pending duplication off first
+        $from = self::$pendingDuplications[$element][$this->id] ?? null;
+        if ($from !== null) {
+            $pending = self::$pendingDuplications[$element];
+            unset($pending[$this->id]);
+            self::$pendingDuplications[$element] = $pending;
+            self::entryManager($this)->duplicateNestedElements($from, $element, force: true);
+        }
+
         parent::afterElementSave($element, $isNew);
     }
 
@@ -3206,10 +3224,27 @@ JS;
         $wasValueEmpty = $this->isValueEmpty($to->getFieldValue($this->handle), $to);
         parent::propagateValue($from, $to);
 
-        if (! $from->propagateAll && $wasValueEmpty) {
+        $value = $to->getFieldValue($this->handle);
+
+        // Sites with the same translation key already share the nested entries, so duplicating
+        // them leaves the content pointing at copies that end up trashed.
+        // The manager also covers every instance of this field, so an instance without
+        // nested entries must not duplicate the entries of another instance.
+        if (
+            ! $from->propagateAll &&
+            $wasValueEmpty &&
+            $this->getTranslationKey($from) !== $this->getTranslationKey($to) &&
+            $value instanceof FieldData &&
+            $value->getChunks(false)->contains(fn (BaseChunk $chunk): bool => $chunk instanceof EntryChunk)
+        ) {
             // NestedElementManager won't duplicate the nested entries automatically,
             // because the field has a value in the target site (the HTML content), so isValueEmpty() is false.
-            self::entryManager($this)->duplicateNestedElements($from, $to, force: true);
+            // Wait until the target is saved, so every instance of the field has its value by then,
+            // and the entries are duplicated once instead of once per instance (see afterElementSave()).
+            self::$pendingDuplications ??= new WeakMap;
+            $pending = self::$pendingDuplications[$to] ?? [];
+            $pending[$this->id] ??= $from;
+            self::$pendingDuplications[$to] = $pending;
         }
     }
 }
