@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Craft CMS 6.0.0-beta.3 or later is now required.
+- Craft CMS 6.0.0-beta.3 or later is now required, as CKEditor now reads the GraphQL and asset settings from its new config objects.
 - Improved the performance of element edit pages with CKEditor fields. Adding anything to the page, such as a menu, tooltip, or slideout, no longer restyles hundreds of elements. ([#673](https://github.com/craftcms/ckeditor/issues/673), [#674](https://github.com/craftcms/ckeditor/pull/674))
 - Fixed a bug where pasting nested entries into a CKEditor field that can’t create entries created orphaned nested entries. ([#665](https://github.com/craftcms/ckeditor/issues/665), [#683](https://github.com/craftcms/ckeditor/pull/683))
 - Fixed a bug where long-running processes could manage nested entries with a CKEditor field’s outdated settings. ([#665](https://github.com/craftcms/ckeditor/issues/665), [#683](https://github.com/craftcms/ckeditor/pull/683))
