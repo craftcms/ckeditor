@@ -167,7 +167,7 @@ class CkeditorAssets
         return [
             'localizedRefHandles' => $refHandles,
             'showInspector' => (bool) Env::get('CRAFT_SHOW_CKEDITOR_INSPECTOR'),
-            'revAssetUrls' => Cms::config()->revAssetUrls,
+            'revAssetUrls' => Cms::config()->assets->revUrls,
         ];
     }
 
