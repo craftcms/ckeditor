@@ -50,6 +50,7 @@ use CraftCms\Cms\Entry\Elements\Entry;
 use CraftCms\Cms\Field\Assets;
 use CraftCms\Cms\Field\Contracts\ElementContainerFieldInterface;
 use CraftCms\Cms\Field\Contracts\FieldInterface;
+use CraftCms\Cms\Field\Contracts\McpOutputFieldInterface;
 use CraftCms\Cms\Field\Contracts\MergeableFieldInterface;
 use CraftCms\Cms\Field\Enums\TranslationMethod;
 use CraftCms\Cms\Field\FieldContext;
@@ -58,6 +59,8 @@ use CraftCms\Cms\Filesystem\Exceptions\FsObjectNotFoundException;
 use CraftCms\Cms\Filesystem\Exceptions\InvalidFsException;
 use CraftCms\Cms\Filesystem\Exceptions\InvalidSubpathException;
 use CraftCms\Cms\Image\Data\ImageTransform;
+use CraftCms\Cms\Mcp\McpOutputContext;
+use CraftCms\Cms\Mcp\Public\Access;
 use CraftCms\Cms\Section\Enums\SectionType;
 use CraftCms\Cms\Support\Exceptions\InvalidHtmlTagException;
 use CraftCms\Cms\Support\Facades\Assets as AssetsService;
@@ -109,6 +112,7 @@ use RuntimeException;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
+use Throwable;
 use WeakMap;
 
 // TODO(code-editor): restore with the ->codeEditor() call
@@ -125,7 +129,7 @@ use function CraftCms\Cms\template;
  *
  * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
  */
-class Field extends HtmlField implements ElementContainerFieldInterface, MergeableFieldInterface
+class Field extends HtmlField implements ElementContainerFieldInterface, McpOutputFieldInterface, MergeableFieldInterface
 {
     /** @since 5.0.0 */
     public const IMAGE_MODE_IMG = 'img';
@@ -1594,6 +1598,9 @@ JS;
             return null;
         }
 
+        // Nested entry attributes added for MCP output shouldn’t be stored
+        $value = $this->stripMcpEntryAttributes($value);
+
         // Redactor to CKEditor syntax for <figure>
         // (https://github.com/craftcms/ckeditor/issues/96)
         $value = $this->_normalizeFigures($value);
@@ -1611,6 +1618,143 @@ JS;
             '<div class="page-break" style="page-break-after:always;"><span style="display:none;">&nbsp;</span></div>',
             $value,
         );
+    }
+
+    #[Override]
+    public function getMcpValue(mixed $value, ElementInterface $element, McpOutputContext $context): mixed
+    {
+        $html = $this->serializeValue($value, $element);
+
+        if (! $value instanceof FieldData || ! is_string($html) || stripos($html, '<craft-entry') === false) {
+            return $html;
+        }
+
+        // Explicitly requested fields return their nested entries for MCP to expand, like Matrix fields
+        if ($context->requested) {
+            return $this->mcpChunks($value);
+        }
+
+        $entries = $value->getEntries()->indexBy('id')->all();
+        $isPublic = $context->public ? $this->publicMcpEntryFilter() : null;
+
+        return $this->replaceEntryTags($html, function (array $attributes, string $tag, string $content) use ($entries, $isPublic): string {
+            $entry = $entries[$attributes['data-entry-id'] ?? null] ?? null;
+
+            if ($isPublic !== null && ($entry === null || ! $isPublic($entry))) {
+                return '';
+            }
+
+            if ($entry === null) {
+                return $tag;
+            }
+
+            $attributes['data-entry-type'] = $entry->getType()->handle;
+            $attributes['data-entry-status'] = $entry->getStatus();
+
+            return Html::tag('craft-entry', $content, $attributes);
+        });
+    }
+
+    /**
+     * Returns the field value as a list of markup and nested entry chunks, for MCP to expand the entries.
+     *
+     * @return list<array{type: string, html?: string, entry?: Entry}>
+     */
+    private function mcpChunks(FieldData $value): array
+    {
+        // A copy without the field, so oEmbed content isn’t fetched and `<oembed>` tags stay as stored.
+        // The value’s own cached chunks are left untouched too.
+        $data = new FieldData($value->getRawContent(), $value->getSiteId());
+        $chunks = [];
+
+        foreach ($data->getChunks(false) as $chunk) {
+            if ($chunk instanceof Markup) {
+                $chunks[] = ['type' => 'markup', 'html' => $chunk->rawHtml];
+            } elseif ($chunk instanceof EntryChunk && ($entry = $chunk->getEntry()) !== null) {
+                $chunks[] = ['type' => 'entry', 'entry' => $entry];
+            }
+        }
+
+        return $chunks;
+    }
+
+    /**
+     * Returns a callback that determines whether the public MCP server can return a nested entry,
+     * following the same scope that it applies to nested entries.
+     *
+     * @return Closure(Entry): bool
+     */
+    private function publicMcpEntryFilter(): Closure
+    {
+        try {
+            $access = app(Access::class);
+            $approved = in_array($this->id, $access->ids('nestedEntryFields'), true);
+            $flags = $access->elementFlags();
+        } catch (Throwable) {
+            // Fail closed if the public scope can’t be determined
+            return fn (Entry $entry): bool => false;
+        }
+
+        return fn (Entry $entry): bool => $approved
+            && ! $entry->trashed
+            && ($flags['drafts'] || ! $entry->getIsDraft())
+            && ($flags['revisions'] || ! $entry->getIsRevision())
+            && ($flags['inactive'] || ($entry->getStatus() === Entry::STATUS_LIVE && ! $entry->archived));
+    }
+
+    /**
+     * Removes the nested entry attributes that are only added to MCP output.
+     */
+    private function stripMcpEntryAttributes(string $html): string
+    {
+        if (! str_contains($html, 'data-entry-type') && ! str_contains($html, 'data-entry-status')) {
+            return $html;
+        }
+
+        return $this->replaceEntryTags($html, function (array $attributes, string $tag, string $content): string {
+            if (! isset($attributes['data-entry-type']) && ! isset($attributes['data-entry-status'])) {
+                return $tag;
+            }
+
+            unset($attributes['data-entry-type'], $attributes['data-entry-status']);
+
+            return Html::tag('craft-entry', $content, $attributes);
+        });
+    }
+
+    /**
+     * Replaces each `<craft-entry>` tag in the HTML with the result of a callback,
+     * which receives the tag’s attributes, the full tag, and its inner content.
+     *
+     * @param  callable(array<string, mixed>, string, string): string  $callback
+     */
+    private function replaceEntryTags(string $html, callable $callback): string
+    {
+        $result = '';
+        $offset = 0;
+
+        while (($pos = stripos($html, '<craft-entry', $offset)) !== false) {
+            $gtPos = strpos($html, '>', $pos + 12);
+
+            if ($gtPos === false) {
+                break;
+            }
+
+            $endPos = $gtPos + 1;
+            $content = '';
+            $closePos = stripos($html, '</craft-entry>', $endPos);
+
+            if ($closePos !== false) {
+                $content = substr($html, $endPos, $closePos - $endPos);
+                $endPos = $closePos + 14;
+            }
+
+            $tag = substr($html, $pos, $endPos - $pos);
+            $result .= substr($html, $offset, $pos - $offset).$callback(Html::parseTagAttributes($html, $pos), $tag, $content);
+            $offset = $endPos;
+        }
+
+        return $result.substr($html, $offset);
     }
 
     #[Override]

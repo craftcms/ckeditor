@@ -1,5 +1,11 @@
 # Release Notes for CKEditor for Craft CMS
 
+## Unreleased
+
+- MCP tools now return CKEditor field values as a list of markup and nested entry chunks when the field is requested via `fields`. ([#645](https://github.com/craftcms/ckeditor/pull/645))
+- MCP tools now return CKEditor nested entry tags with `data-entry-type` and `data-entry-status` attributes. The public MCP server only returns tags for nested entries within its approved scope. ([#644](https://github.com/craftcms/ckeditor/pull/644))
+- CKEditor fields now implement `CraftCms\Cms\Field\Contracts\McpOutputFieldInterface`. ([#644](https://github.com/craftcms/ckeditor/pull/644))
+
 ## 6.0.0-beta.3 - 2026-12-02
 
 - Craft CMS 6.0.0-beta.3 or later is now required, as CKEditor now reads the GraphQL and asset settings from Craft’s new config objects.
