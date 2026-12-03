@@ -1,0 +1,8 @@
+# Suite for tests that send requests to the app, like control panel actions
+
+actor: FunctionalTester
+modules:
+  enabled:
+    - Asserts
+    - \craft\test\Craft
+    - \Helper\Ckeditor
