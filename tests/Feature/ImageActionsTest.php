@@ -126,7 +126,7 @@ describe('image-permissions', function () {
     it('doesn’t let users without image editing permissions edit images', function () {
         Edition::set(Edition::Pro);
 
-        $user = new UserElement(['username' => 'author', 'email' => 'author@example.com']);
+        $user = new UserElement(['username' => 'author', 'email' => 'author@example.com', 'active' => true]);
         expect(Elements::saveElement($user))->toBeTrue();
         UserPermissions::saveUserPermissions($user->id, ['accessCp', "viewAssets:{$this->volume->uid}"]);
 
@@ -139,7 +139,7 @@ describe('image-permissions', function () {
     it('lets users edit their own images, but not other people’s without permission', function (bool $ownImage, bool $editable) {
         Edition::set(Edition::Pro);
 
-        $user = new UserElement(['username' => 'author', 'email' => 'author@example.com']);
+        $user = new UserElement(['username' => 'author', 'email' => 'author@example.com', 'active' => true]);
         expect(Elements::saveElement($user))->toBeTrue();
         UserPermissions::saveUserPermissions($user->id, [
             'accessCp',

@@ -43,7 +43,7 @@ it('rejects users without control panel access', function (string $action) {
     // Solo edition only allows a single user
     Edition::set(Edition::Pro);
 
-    $user = new UserElement(['username' => 'frontend', 'email' => 'frontend@example.com']);
+    $user = new UserElement(['username' => 'frontend', 'email' => 'frontend@example.com', 'active' => true]);
     expect(Elements::saveElement($user))->toBeTrue();
 
     $this->actingAs(User::find($user->id), 'craft')

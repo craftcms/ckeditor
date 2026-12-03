@@ -1389,7 +1389,7 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
                     ->value($this->sourceEditingGroups)),
         );
 
-        if (Cms::config()->enableGql) {
+        if (Cms::config()->gql->enabled) {
             $advancedNodes[] = UiField::make(t('GraphQL Mode'))
                 ->control(Choice::make('graphqlMode')
                     ->options([
