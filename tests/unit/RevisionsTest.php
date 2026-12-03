@@ -122,6 +122,10 @@ class RevisionsTest extends Unit
         $field->defaultUploadLocationSubpath = '{id}';
         self::assertTrue(Craft::$app->getFields()->saveField($field));
 
+        // Entry type layouts (cached with their sections) keep a copy of the field without the upload location
+        Craft::$app->getFields()->reset();
+        Craft::$app->getEntries()->reset();
+
         Craft::$app->getRevisions()->createRevision(Entry::find()->id($owner->id)->one(), force: true);
 
         self::assertTrue(Asset::find()->id($tempAsset->id)->volumeId(':empty:')->exists());
