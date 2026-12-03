@@ -84,6 +84,25 @@ it('only returns live nested entries on the public server when the field is appr
     ));
 });
 
+it('removes tags for entries from unapproved fields on the public server', function () {
+    $other = createCkeditorField(['entryTypes' => [['uid' => $this->live->getType()->uid]]], 'other');
+    $foreign = createNestedEntry($this->owner, $other, $this->live->getType(), 'Foreign quote');
+
+    $this->owner->setFieldValue('body', sprintf(
+        '<p>Intro</p><craft-entry data-entry-id="%s"></craft-entry><craft-entry data-entry-id="%s"></craft-entry>',
+        $this->live->id,
+        $foreign->id,
+    ));
+    setPublicMcpSettings(['publicNestedEntryFieldHandles' => ['body']]);
+
+    $body = app(PublicElementSerializer::class)->serialize($this->owner, fields: null)['body'];
+
+    expect($body)->toBe(sprintf(
+        '<p>Intro</p><craft-entry data-entry-id="%s" data-entry-type="quote" data-entry-status="live"></craft-entry>',
+        $this->live->id,
+    ));
+});
+
 it('returns inactive nested entries on the public server when they’re allowed', function () {
     setPublicMcpSettings(['publicNestedEntryFieldHandles' => ['body'], 'publicAllowInactive' => true]);
 

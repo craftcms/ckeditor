@@ -1629,12 +1629,16 @@ JS;
             return $html;
         }
 
+        // A copy without the field, so oEmbed content isn’t fetched and `<oembed>` tags stay as stored.
+        // The value’s own cached chunks are left untouched too.
+        $data = new FieldData($value->getRawContent(), $value->getSiteId());
+
         // Explicitly requested fields return their nested entries for MCP to expand, like Matrix fields
         if ($context->requested) {
-            return $this->mcpChunks($value);
+            return $this->mcpChunks($data);
         }
 
-        $entries = $value->getEntries()->indexBy('id')->all();
+        $entries = $data->getEntries()->indexBy('id')->all();
         $isPublic = $context->public ? $this->publicMcpEntryFilter() : null;
 
         return $this->replaceEntryTags($html, function (array $attributes, string $tag, string $content) use ($entries, $isPublic): string {
@@ -1660,11 +1664,8 @@ JS;
      *
      * @return list<array{type: string, html?: string, entry?: Entry}>
      */
-    private function mcpChunks(FieldData $value): array
+    private function mcpChunks(FieldData $data): array
     {
-        // A copy without the field, so oEmbed content isn’t fetched and `<oembed>` tags stay as stored.
-        // The value’s own cached chunks are left untouched too.
-        $data = new FieldData($value->getRawContent(), $value->getSiteId());
         $chunks = [];
 
         foreach ($data->getChunks(false) as $chunk) {
@@ -1688,14 +1689,17 @@ JS;
     {
         try {
             $access = app(Access::class);
-            $approved = in_array($this->id, $access->ids('nestedEntryFields'), true);
+            $fieldIds = $access->ids('nestedEntryFields');
+            $approved = in_array($this->id, $fieldIds, true);
             $flags = $access->elementFlags();
         } catch (Throwable) {
             // Fail closed if the public scope can’t be determined
             return fn (Entry $entry): bool => false;
         }
 
+        // Tags can reference entries owned by other fields, so the entry’s own field must be approved too
         return fn (Entry $entry): bool => $approved
+            && in_array($entry->fieldId, $fieldIds, true)
             && ! $entry->trashed
             && ($flags['drafts'] || ! $entry->getIsDraft())
             && ($flags['revisions'] || ! $entry->getIsRevision())
