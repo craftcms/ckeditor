@@ -146,6 +146,10 @@ class CkeditorController extends Controller
             throw new BadRequestHttpException("Invalid entry ID: $entryId");
         }
 
+        if ($entry->getPrimaryOwnerId() === null) {
+            throw new BadRequestHttpException("Entry $entryId isn’t a nested entry.");
+        }
+
         $elementsService = Craft::$app->getElements();
 
         if (!$elementsService->canView($entry)) {
@@ -156,6 +160,10 @@ class CkeditorController extends Controller
             $owner = $elementsService->getElementById($targetOwnerId, null, $targetSiteId);
         } else {
             $owner = $entry->getOwner();
+        }
+
+        if (!$owner) {
+            throw new BadRequestHttpException('Invalid owner.');
         }
 
         if (!$elementsService->canSave($owner)) {
