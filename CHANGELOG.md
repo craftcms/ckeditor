@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Fixed a bug where the public MCP server could return the entry type and status of nested entries from unapproved fields.
-- Fixed a bug where MCP tools could fetch oEmbed content when returning CKEditor fields with nested entries.
+- Fixed a bug where the public MCP server could return the entry type and status of nested entries from unapproved fields. ([#692](https://github.com/craftcms/ckeditor/pull/692))
+- Fixed a bug where MCP tools could fetch oEmbed content when returning CKEditor fields with nested entries. ([#692](https://github.com/craftcms/ckeditor/pull/692))
 
 ## 5.11.0 - 2026-12-03
 
