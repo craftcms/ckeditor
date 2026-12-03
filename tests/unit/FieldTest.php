@@ -4,7 +4,6 @@ namespace craftcms\ckeditortests\unit;
 
 use CkeditorTestHelpers;
 use Codeception\Attribute\DataProvider;
-use Codeception\Attribute\Skip;
 use Codeception\Test\Unit;
 use Craft;
 use craft\ckeditor\data\Entry as EntryChunk;
@@ -34,7 +33,6 @@ class FieldTest extends Unit
         self::assertSame('<p>Hello</p>', $value->getRawContent());
     }
 
-    #[Skip('5.x bug: field data without a site ID can’t be rendered, since Markup requires an int site ID (TypeError)')]
     public function testRendersFieldDataWithoutAnElement(): void
     {
         self::assertSame('<p>Hello</p>', (string)$this->createCkeditorField()->normalizeValue('<p>Hello</p>'));
@@ -193,7 +191,6 @@ class FieldTest extends Unit
         self::assertSame([$nested->id], array_map('intval', Entry::find()->fieldId($field->id)->status(null)->ids()));
     }
 
-    #[Skip('5.x bug: Field::entryManager() caches managers by field ID, so it keeps the old propagation method after the field is saved')]
     public function testManagesNestedEntriesWithTheFieldsCurrentSettings(): void
     {
         ['field' => $field] = $this->createCkeditorSetup(withNestedEntries: true);
