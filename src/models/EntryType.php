@@ -48,6 +48,7 @@ class EntryType extends CraftEntryType
     {
         $config = parent::getUsageConfig();
 
+        // @phpstan-ignore isset.property (Kept as is for backward compatibility: subclasses could leave $expanded uninitialized)
         if (isset($this->expanded)) {
             $config['expanded'] = $this->expanded;
         }
