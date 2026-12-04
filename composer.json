@@ -37,7 +37,7 @@
     "craftcms/ecs": "dev-main",
     "craftcms/phpstan": "dev-main",
     "mspirkov/yii2-phpstan": "^0.21.0",
-    "phpstan/phpstan": "^2.2",
+    "phpstan/phpstan": "^2.4",
     "vlucas/phpdotenv": "^5.5"
   },
   "autoload": {
