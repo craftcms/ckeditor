@@ -1,7 +1,26 @@
 includes:
     - vendor/craftcms/phpstan/phpstan.neon
+    - vendor/mspirkov/yii2-phpstan/extension.neon
 
 parameters:
     level: 5
     paths:
         - src
+    mspirkovYii2:
+        enableAllRules: false
+        enableValidationRules: true
+        yiiAppTypes:
+            -
+                paths:
+                    - src
+                type: craft\console\Application|craft\web\Application
+            -
+                paths:
+                    - src/console
+                type: craft\console\Application
+                nullable: false
+            -
+                paths:
+                    - src/controllers
+                type: craft\web\Application
+                nullable: false
