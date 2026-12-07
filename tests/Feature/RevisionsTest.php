@@ -71,6 +71,10 @@ it('points the revision’s content at its copies of the nested entries', functi
 it('gives the owner its own copies of the nested entries when the revision’s content is copied to it', function () {
     $revisionCopy = revisionNestedEntries($this->revisionId)[0];
 
+    // Change the live nested entry, so the copy has something to undo
+    $this->nested->title = 'Changed';
+    expect(Elements::saveElement($this->nested))->toBeTrue();
+
     // The Compare screen copies the value as is, and the field duplicates the nested entries on save
     $this->owner->setFieldValue('body', $this->revision->getFieldValue('body')->getRawContent());
     expect(Elements::saveElement($this->owner))->toBeTrue();
