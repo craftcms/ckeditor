@@ -1412,6 +1412,16 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
     /**
      * @inheritdoc
      */
+    public function afterSave(bool $isNew): void
+    {
+        // Forget the cached entry manager, so the next one uses the field's new settings
+        unset(self::$entryManagers[$this->id]);
+        parent::afterSave($isNew);
+    }
+
+    /**
+     * @inheritdoc
+     */
     public function afterElementSave(ElementInterface $element, bool $isNew): void
     {
         if ($element->duplicateOf || $element->isFieldDirty($this->handle)) {
@@ -1422,6 +1432,8 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
             $this->imageMode === self::IMAGE_MODE_IMG &&
             $this->_hasDynamicUploadSubpath() &&
             !$element->propagating &&
+            // Revision copies of nested entries can still have the live owner as their owner, so check the element too
+            !$element->getIsRevision() &&
             !$element->getRootOwner()->getIsRevision()
         ) {
             $this->moveTempAssets($element);
