@@ -24,7 +24,7 @@ class Markup extends BaseChunk
 
     public function __construct(
         public string $rawHtml,
-        private readonly int $siteId,
+        private readonly ?int $siteId,
     ) {
     }
 

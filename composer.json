@@ -36,7 +36,8 @@
     "codeception/module-yii2": "^1.1.9",
     "craftcms/ecs": "dev-main",
     "craftcms/phpstan": "dev-main",
-    "craftcms/rector": "dev-main",
+    "mspirkov/yii2-phpstan": "^0.21.0",
+    "phpstan/phpstan": "^2.4",
     "vlucas/phpdotenv": "^5.5"
   },
   "autoload": {
