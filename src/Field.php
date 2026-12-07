@@ -92,7 +92,8 @@ use yii\validators\Validator;
  * CKEditor field type
  *
  * @property string|null $json
- * @property CkeEntryType[] $entryTypes
+ * @property-read CkeEntryType[] $entryTypes
+ * @property-write array<EntryType|CkeEntryType|string|array> $entryTypes
  * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
  */
 class Field extends HtmlField implements ElementContainerFieldInterface, MergeableFieldInterface, CrossSiteCopyableFieldInterface, McpOutputFieldInterface
@@ -144,7 +145,7 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
     private static array $entryManagers = [];
 
     /**
-     * @var WeakMap<ElementInterface,array<int,true>>|null
+     * @var WeakMap<ElementInterface,array<int|string,true>>|null
      */
     private static ?WeakMap $pendingDuplications = null;
 
@@ -2325,7 +2326,6 @@ JS;
         // Ensure <figure> tags have `image` or `media` classes
         $offset = 0;
         while (preg_match('/<figure\b[^>]*>\s*<(img|iframe)\b.*?<\/figure>/is', $value, $match, PREG_OFFSET_CAPTURE, $offset)) {
-            /** @var int $startPos */
             $startPos = $match[0][1];
             $endPos = $startPos + strlen($match[0][0]);
 
@@ -2380,7 +2380,6 @@ JS;
     {
         $offset = 0;
         while (preg_match('/<pre\b[^>]*>\s*(.*?)<\/pre>/is', $value, $match, PREG_OFFSET_CAPTURE, $offset)) {
-            /** @var int $startPos */
             $startPos = $match[1][1];
             $endPos = $startPos + strlen($match[1][0]);
             $preContent = $match[1][0];
@@ -2561,7 +2560,7 @@ JS;
         }
 
         $sources = Collection::make(Craft::$app->getCategories()->getAllGroups())
-            ->filter(fn(CategoryGroup $group) => $group->getSiteSettings()[$element->siteId]?->hasUrls ?? false)
+            ->filter(fn(CategoryGroup $group) => $group->getSiteSettings()[$element->siteId]->hasUrls ?? false)
             ->map(fn(CategoryGroup $group) => "group:$group->uid")
             ->values()
             ->all();
