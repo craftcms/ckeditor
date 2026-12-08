@@ -2,6 +2,7 @@
 
 namespace craftcms\ckeditortests\unit;
 
+use Codeception\Attribute\DataProvider;
 use Craft;
 use craft\base\Element;
 use craft\ckeditor\Field;
@@ -9,7 +10,6 @@ use craft\ckeditor\jobs\ReplaceReferences;
 use craft\fieldlayoutelements\CustomField;
 use craft\models\FieldLayout;
 use craft\services\Elements;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
