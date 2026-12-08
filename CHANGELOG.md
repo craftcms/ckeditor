@@ -1,5 +1,9 @@
 # Release Notes for CKEditor for Craft CMS
 
+## Unreleased
+
+- Fixed an error that occurred when caching CKEditor field values. ([#694](https://github.com/craftcms/ckeditor/issues/694), [#695](https://github.com/craftcms/ckeditor/pull/695))
+
 ## 5.11.0 - 2026-12-03
 
 - Craft CMS 5.12.2 or later is now required.
