@@ -1,6 +1,6 @@
 # Release Notes for CKEditor for Craft CMS
 
-## Unreleased
+## 6.0.0-beta.4 - 2026-12-08
 
 - MCP tools now return CKEditor field values as a list of markup and nested entry chunks when the field is requested via `fields`. ([#689](https://github.com/craftcms/ckeditor/pull/689))
 - MCP tools now return CKEditor nested entry tags with `data-entry-type` and `data-entry-status` attributes. The public MCP server only returns tags for nested entries within its approved scope. ([#689](https://github.com/craftcms/ckeditor/pull/689))
