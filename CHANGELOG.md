@@ -5,6 +5,7 @@
 - MCP tools now return CKEditor field values as a list of markup and nested entry chunks when the field is requested via `fields`. ([#689](https://github.com/craftcms/ckeditor/pull/689))
 - MCP tools now return CKEditor nested entry tags with `data-entry-type` and `data-entry-status` attributes. The public MCP server only returns tags for nested entries within its approved scope. ([#689](https://github.com/craftcms/ckeditor/pull/689))
 - CKEditor fields now implement `CraftCms\Cms\Field\Contracts\McpOutputFieldInterface`. ([#689](https://github.com/craftcms/ckeditor/pull/689))
+- Fixed an error that occurred when caching CKEditor field values. ([#694](https://github.com/craftcms/ckeditor/issues/694), [#695](https://github.com/craftcms/ckeditor/pull/695))
 
 ## 6.0.0-beta.3 - 2026-12-02
 

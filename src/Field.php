@@ -228,6 +228,17 @@ class Field extends HtmlField implements ElementContainerFieldInterface, McpOutp
     }
 
     /**
+     * Excludes the nested entry manager from serialization (e.g. when caching a field value), as it holds closures.
+     * entryManager() creates it again when it’s needed.
+     *
+     * @return string[]
+     */
+    public function __sleep(): array
+    {
+        return array_values(array_diff(array_keys((array) $this), ["\0".self::class."\0_entryManager"]));
+    }
+
+    /**
      * Registers the Laravel event listeners the field relies on.
      *
      * @internal

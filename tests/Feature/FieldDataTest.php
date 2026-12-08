@@ -105,3 +105,26 @@ it('serializes to JSON as its rendered HTML', function () {
 
     expect(json_encode($value))->toBe(json_encode('<p>Before</p><p>After</p>'));
 });
+
+it('leaves its owner out of serialization', function (bool $loadNestedEntries) {
+    $first = createNestedEntry($this->owner, $this->field, $this->nestedEntryType, 'First');
+    $second = createNestedEntry($this->owner, $this->field, $this->nestedEntryType, 'Second');
+    $this->owner->title = 'Serialized owner';
+    $value = bodyWithNestedEntries($this->owner, $first, $second);
+
+    if ($loadNestedEntries) {
+        // Loads the nested entries with the owner set on them
+        $value->getChunks();
+    }
+
+    $serialized = serialize($value);
+    $copy = unserialize($serialized);
+
+    expect($serialized)->not->toContain('Serialized owner')
+        ->and($copy->getSiteId())->toBe($value->getSiteId())
+        ->and($copy->getChunks()->map(fn ($chunk) => $chunk instanceof EntryChunk ? $chunk->getEntry()?->id : $chunk->getHtml())->values()->all())
+        ->toBe(['<p>Before</p>', $first->id, $second->id, '<p>After</p>']);
+})->with([
+    'before loading nested entries' => false,
+    'after loading nested entries' => true,
+]);
