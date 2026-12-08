@@ -2,34 +2,125 @@
 
 namespace craftcms\ckeditortests\unit;
 
+use Codeception\Test\Unit;
+use Craft;
+use craft\ckeditor\data\BaseChunk;
+use craft\ckeditor\data\Entry as EntryChunk;
 use craft\ckeditor\data\FieldData;
+use craft\ckeditor\data\Markup;
+use craft\ckeditor\Field;
 use craft\elements\Entry;
-use PHPUnit\Framework\TestCase;
-use ReflectionClass;
-use ReflectionProperty;
-use yii\base\Component;
+use craft\fieldlayoutelements\CustomField;
+use craft\models\EntryType;
+use craft\models\FieldLayout;
+use craft\models\FieldLayoutTab;
+use craft\models\Section;
+use craft\models\Section_SiteSettings;
 
 /**
- * Covers serializing FieldData (e.g. when it’s stored in the cache) after an owner has been set on it.
+ * Covers serializing a CKEditor field value (e.g. when it’s stored in the cache)
+ * whose owner element can’t be serialized.
  */
-class FieldDataSerializationTest extends TestCase
+class FieldDataSerializationTest extends Unit
 {
-    public function testOwnerIsNotSerialized(): void
+    private int $ownerId;
+    /** @var int[] */
+    private array $nestedEntryIds = [];
+
+    protected function _before(): void
     {
-        $fieldData = (new ReflectionClass(FieldData::class))->newInstanceWithoutConstructor();
-        (new ReflectionProperty(FieldData::class, 'rawContent'))->setValue($fieldData, '<p>Hello</p>');
-        $fieldData->setSiteId(1);
+        $blockType = new EntryType(['name' => 'Block', 'handle' => 'block']);
+        self::assertTrue(Craft::$app->getEntries()->saveEntryType($blockType));
 
-        // An owner that can’t be serialized, like an element with a closure event handler attached
-        $owner = (new ReflectionClass(Entry::class))->newInstanceWithoutConstructor();
-        (new ReflectionProperty(Component::class, '_events'))->setValue($owner, ['x' => [[fn() => 1, null]]]);
-        $fieldData->setOwner($owner);
+        $field = new Field([
+            'name' => 'Body',
+            'handle' => 'body',
+            'entryTypes' => [$blockType],
+            'toolbar' => ['createEntry'],
+        ]);
+        self::assertTrue(Craft::$app->getFields()->saveField($field));
 
-        $copy = unserialize(serialize($fieldData));
+        $fieldLayout = new FieldLayout(['type' => Entry::class]);
+        $fieldLayout->setTabs([
+            new FieldLayoutTab([
+                'name' => 'Content',
+                'layout' => $fieldLayout,
+                'elements' => [new CustomField($field)],
+            ]),
+        ]);
+        $pageType = new EntryType(['name' => 'Page', 'handle' => 'page']);
+        $pageType->setFieldLayout($fieldLayout);
+        self::assertTrue(Craft::$app->getEntries()->saveEntryType($pageType));
 
-        $this->assertInstanceOf(FieldData::class, $copy);
-        $this->assertSame('<p>Hello</p>', (new ReflectionProperty(FieldData::class, 'rawContent'))->getValue($copy));
-        $this->assertSame(1, $copy->getSiteId());
-        $this->assertNull((new ReflectionProperty(FieldData::class, 'owner'))->getValue($copy));
+        $section = new Section([
+            'name' => 'Pages',
+            'handle' => 'pages',
+            'type' => Section::TYPE_CHANNEL,
+            'siteSettings' => [
+                new Section_SiteSettings([
+                    'siteId' => Craft::$app->getSites()->getPrimarySite()->id,
+                    'hasUrls' => false,
+                ]),
+            ],
+        ]);
+        $section->setEntryTypes([$pageType]);
+        self::assertTrue(Craft::$app->getEntries()->saveSection($section));
+
+        $owner = new Entry(['sectionId' => $section->id, 'typeId' => $pageType->id, 'title' => 'Owner']);
+        self::assertTrue(Craft::$app->getElements()->saveElement($owner));
+
+        foreach (['One', 'Two'] as $title) {
+            $entry = new Entry([
+                'fieldId' => $field->id,
+                'ownerId' => $owner->id,
+                'typeId' => $blockType->id,
+                'title' => $title,
+            ]);
+            self::assertTrue(Craft::$app->getElements()->saveElement($entry));
+            $this->nestedEntryIds[] = $entry->id;
+        }
+
+        $owner->setFieldValue('body', sprintf(
+            '<p>Before</p><craft-entry data-entry-id="%s"></craft-entry><craft-entry data-entry-id="%s"></craft-entry><p>After</p>',
+            ...$this->nestedEntryIds,
+        ));
+        self::assertTrue(Craft::$app->getElements()->saveElement($owner));
+        $this->ownerId = $owner->id;
+    }
+
+    public function testSerializingValue(): void
+    {
+        $this->assertCopyLoadsContent(unserialize(serialize($this->value())));
+    }
+
+    public function testSerializingValueAfterLoadingNestedEntries(): void
+    {
+        $value = $this->value();
+        // Loads the nested entries with the owner set on them
+        $value->getChunks();
+
+        $this->assertCopyLoadsContent(unserialize(serialize($value)));
+    }
+
+    /**
+     * Returns the field value of an owner that can’t be serialized, like one with a closure event handler attached.
+     */
+    private function value(): FieldData
+    {
+        $owner = Entry::find()->id($this->ownerId)->one();
+        $owner->on('foo', fn() => null);
+        return $owner->getFieldValue('body');
+    }
+
+    private function assertCopyLoadsContent(FieldData $copy): void
+    {
+        self::assertSame(Craft::$app->getSites()->getPrimarySite()->id, $copy->getSiteId());
+        self::assertSame(
+            ['<p>Before</p>', $this->nestedEntryIds[0], $this->nestedEntryIds[1], '<p>After</p>'],
+            $copy->getChunks()->map(fn(BaseChunk $chunk) => match (true) {
+                $chunk instanceof Markup => $chunk->rawHtml,
+                $chunk instanceof EntryChunk => $chunk->getEntry()?->id,
+            })->values()->all(),
+        );
     }
 }
