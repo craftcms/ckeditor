@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Fixed a bug where replacing references to a deleted element could corrupt reference tags in CKEditor fields. ([#696](https://github.com/craftcms/ckeditor/pull/696))
+- Fixed an error that occurred when replacing references to a deleted element, if a referencing field had been removed from its field layout. ([#697](https://github.com/craftcms/ckeditor/pull/697))
 
 ## 5.11.1 - 2026-12-07
 
