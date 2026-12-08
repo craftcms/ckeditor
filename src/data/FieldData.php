@@ -101,6 +101,19 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
         $this->owner = $owner;
     }
 
+    /**
+     * Excludes the owner element and the parsed chunks from serialization (e.g. when caching the field value).
+     * Nested entries loaded via the owner reference it too, and it may not be serializable.
+     * An unserialized copy parses its content and loads its nested entries again.
+     *
+     * @return string[]
+     */
+    public function __sleep(): array
+    {
+        $exclude = array_map(fn(string $name) => "\0" . self::class . "\0$name", ['owner', 'chunks', 'loadedEntries']);
+        return array_values(array_diff(array_keys((array)$this), $exclude));
+    }
+
     public function getIterator(): Traversable
     {
         return new ArrayIterator($this->getChunks()->all());

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed an error that occurred when caching CKEditor field values. ([#694](https://github.com/craftcms/ckeditor/issues/694), [#695](https://github.com/craftcms/ckeditor/pull/695))
 - Fixed a bug where the public MCP server could return the entry type and status of nested entries from unapproved fields. ([#692](https://github.com/craftcms/ckeditor/pull/692))
 - Fixed a bug where MCP tools could fetch oEmbed content when returning CKEditor fields with nested entries. ([#692](https://github.com/craftcms/ckeditor/pull/692))
 - Fixed an error that occurred when duplicating an entry that isn’t nested, or duplicating a nested entry into an invalid owner. ([#690](https://github.com/craftcms/ckeditor/pull/690))
