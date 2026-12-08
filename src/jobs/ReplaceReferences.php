@@ -88,7 +88,7 @@ class ReplaceReferences extends BaseBatchedElementJob
         /** @var CustomField[] $layoutElements */
         $layoutElements = $refs
             ->map(fn($fieldRefs, string $fieldInstanceUid) => $fieldLayout?->getElementByUid($fieldInstanceUid))
-            ->filter(fn(FieldLayoutElement $layoutElement) => (
+            ->filter(fn(?FieldLayoutElement $layoutElement) => (
                 $layoutElement instanceof CustomField &&
                 $layoutElement->getField() instanceof Field
             ));
