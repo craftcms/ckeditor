@@ -85,7 +85,7 @@ class ReplaceReferences extends BaseBatchedElementJob
             ->groupBy(fn(array $ref) => $ref['fieldInstanceUid']);
 
         $fieldLayout = $item->getFieldLayout();
-        /** @var CustomField[] $layoutElements */
+        /** @var Collection<string,CustomField> $layoutElements */
         $layoutElements = $refs
             ->map(fn($fieldRefs, string $fieldInstanceUid) => $fieldLayout?->getElementByUid($fieldInstanceUid))
             ->filter(fn(?FieldLayoutElement $layoutElement) => (
@@ -93,7 +93,7 @@ class ReplaceReferences extends BaseBatchedElementJob
                 $layoutElement->getField() instanceof Field
             ));
 
-        if (empty($layoutElements)) {
+        if ($layoutElements->isEmpty()) {
             return;
         }
 
