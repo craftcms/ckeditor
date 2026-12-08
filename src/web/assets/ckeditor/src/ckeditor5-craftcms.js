@@ -103,8 +103,8 @@ const headingShortcuts = function (editor, config) {
   }
 };
 
-// Fullscreen mode covers the Preview, slideouts and modals, so Esc shouldn't close them.
-// Stop Esc from bubbling out of the fullscreen wrapper to Garnish's UI layer manager.
+// Fullscreen mode covers the Preview, slideouts and modals, so Esc and Ctrl/Cmd+S
+// (which can save and close them) shouldn't reach Garnish's UI layer manager.
 const handleFullscreen = function (editor) {
   const command = editor.commands.get('toggleFullscreen');
   if (!command) {
@@ -116,7 +116,14 @@ const handleFullscreen = function (editor) {
       command.fullscreenHandler
         .getWrapper()
         .addEventListener('keydown', (ev) => {
-          if (ev.key === 'Escape') {
+          if (ev.keyCode === Garnish.ESC_KEY) {
+            ev.stopPropagation();
+          } else if (
+            ev.keyCode === Garnish.S_KEY &&
+            Garnish.isCtrlKeyPressed(ev)
+          ) {
+            // Also stop the browser's own "Save page" dialog
+            ev.preventDefault();
             ev.stopPropagation();
           }
         });
