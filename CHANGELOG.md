@@ -1,5 +1,9 @@
 # Release Notes for CKEditor for Craft CMS
 
+## Unreleased
+
+- Fixed a bug where pressing <kbd>Esc</kbd> in a fullscreen CKEditor field closed the Preview, slideout, or modal behind it. ([#651](https://github.com/craftcms/ckeditor/issues/651))
+
 ## 5.11.1 - 2026-12-07
 
 - Fixed an error that occurred when caching CKEditor field values. ([#694](https://github.com/craftcms/ckeditor/issues/694), [#695](https://github.com/craftcms/ckeditor/pull/695))

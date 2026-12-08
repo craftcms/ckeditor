@@ -103,6 +103,36 @@ const headingShortcuts = function (editor, config) {
   }
 };
 
+// Fullscreen mode covers the Preview, slideouts and modals, so Esc shouldn't close them.
+// While it's on, add a UI layer that ignores Esc and passes other shortcuts (like Ctrl+S) down.
+const handleFullscreen = function (editor) {
+  const command = editor.commands.get('toggleFullscreen');
+  if (!command) {
+    return;
+  }
+
+  const container = editor.ui.view.element;
+  let hasLayer = false;
+  const removeLayer = () => {
+    if (hasLayer) {
+      Garnish.uiLayerManager.removeLayer(container);
+      hasLayer = false;
+    }
+  };
+
+  command.on('change:value', (evt, name, isOn) => {
+    if (!isOn) {
+      removeLayer();
+      return;
+    }
+    Garnish.uiLayerManager.addLayer(container, {bubble: true});
+    Garnish.uiLayerManager.registerShortcut(Garnish.ESC_KEY, () => {});
+    hasLayer = true;
+  });
+
+  editor.on('destroy', removeLayer);
+};
+
 /**
  * Handle cut, copy, paste, drag
  * Prevents pasting/dragging nested entries to another editor instance.
@@ -367,6 +397,7 @@ export const create = async function (element, config) {
   }
 
   handleClipboard(editor, config.plugins);
+  handleFullscreen(editor);
 
   return editor;
 };
