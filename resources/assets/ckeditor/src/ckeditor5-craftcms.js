@@ -16,6 +16,7 @@ import CraftLink from './link/link';
 import CKEditorInspector from '@ckeditor/ckeditor5-inspector';
 import {ClassicEditor, Heading, SourceEditing} from 'ckeditor5';
 import * as Craft from '@craftcms/cp';
+import * as Garnish from '@craftcms/garnish';
 
 export {CraftEntries};
 export {CraftLink};
@@ -114,6 +115,51 @@ const headingShortcuts = function (editor, config) {
       editor.keystrokes.set('Ctrl+Alt+p', 'paragraph');
     }
   }
+};
+
+// Fullscreen mode covers the Preview, slideouts and modals, so Esc and Ctrl/Cmd+S
+// (which can save and close them) shouldn't reach Garnish's UI layer manager.
+const handleFullscreen = function (editor) {
+  const command = editor.commands.get('toggleFullscreen');
+  if (!command) {
+    return;
+  }
+
+  const onKeydown = (ev) => {
+    if (ev.keyCode === Garnish.ESC_KEY) {
+      ev.stopPropagation();
+    } else if (ev.keyCode === Garnish.S_KEY && Garnish.isCtrlKeyPressed(ev)) {
+      // Also stop the browser's own "Save page" dialog
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+  };
+
+  let controller = null;
+  const stopGuarding = () => {
+    controller?.abort();
+    controller = null;
+  };
+
+  command.on('change:value', (evt, name, isOn) => {
+    stopGuarding();
+    if (!isOn) {
+      return;
+    }
+    controller = new AbortController();
+    // Balloons and forms (like the link form) render in the editor's body
+    // collection, which stays outside the fullscreen wrapper.
+    for (const element of [
+      command.fullscreenHandler.getWrapper(),
+      editor.ui.view.body.bodyCollectionContainer,
+    ]) {
+      element.addEventListener('keydown', onKeydown, {
+        signal: controller.signal,
+      });
+    }
+  });
+
+  editor.on('destroy', stopGuarding);
 };
 
 /**
@@ -342,6 +388,7 @@ export const create = async function (element, config) {
   }
 
   handleClipboard(editor, config.plugins);
+  handleFullscreen(editor);
 
   return editor;
 };
