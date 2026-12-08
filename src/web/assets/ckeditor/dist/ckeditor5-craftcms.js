@@ -61,7 +61,7 @@ class Sv extends Db {
     this._form.children.add(k), this._form.focusTracker.add(m.element), this._form._focusables.add(m), this._syncButton = m, this._syncButtonRow = k;
   }
   async _syncFromAsset() {
-    var ue, Z;
+    var ce, Z;
     const h = this._selectedImage(), m = this._srcInfo(h);
     if (!m)
       return;
@@ -78,7 +78,7 @@ class Sv extends Db {
         }
       );
     } catch (xe) {
-      throw Craft.cp.displayError((Z = (ue = xe == null ? void 0 : xe.response) == null ? void 0 : ue.data) == null ? void 0 : Z.message), xe;
+      throw Craft.cp.displayError((Z = (ce = xe == null ? void 0 : xe.response) == null ? void 0 : ce.data) == null ? void 0 : Z.message), xe;
     }
     const T = k.data.siteId ?? m.siteId, j = k.data.alt ?? "", z = `${j}#asset:${m.assetId}${T ? `@${T}` : ""}:alt`, K = this._form.labeledInput.fieldView;
     if (K.value == j) {
@@ -187,17 +187,17 @@ class Tv extends Rb {
     }
     const k = this.editor, T = k.config.get("defaultTransform"), j = [];
     for (const z of h) {
-      const K = z.siteId ?? k.config.get("elementSiteId"), ue = `${z.$element.data("alt") ?? ""}#asset:${z.id}${K ? `@${K}` : ""}:alt`, Z = this._isTransformUrl(z.url);
+      const K = z.siteId ?? k.config.get("elementSiteId"), ce = `${z.$element.data("alt") ?? ""}#asset:${z.id}${K ? `@${K}` : ""}:alt`, Z = this._isTransformUrl(z.url);
       if (!Z && T) {
         const xe = await this._getTransformUrl(z.id, T);
-        j.push({ src: xe, alt: ue });
+        j.push({ src: xe, alt: ce });
       } else {
         const xe = this._buildAssetUrl(
           z.id,
           z.url,
           Z ? m : T
         );
-        j.push({ src: xe, alt: ue });
+        j.push({ src: xe, alt: ce });
       }
     }
     k.execute("insertImage", { source: j });
@@ -225,8 +225,8 @@ class Tv extends Rb {
           }
         }
       );
-    } catch (ue) {
-      throw Craft.cp.displayError(), ue;
+    } catch (ce) {
+      throw Craft.cp.displayError(), ce;
     }
     m.commands.execute("insertEntry", {
       entryId: K.data.entryId,
@@ -301,9 +301,9 @@ class Tv extends Rb {
         h.editing.view, h.model;
         const j = h.editing.mapper, z = T.dropRange;
         if (z) {
-          const K = z.start, ue = j.toModelPosition(K);
+          const K = z.start, ce = j.toModelPosition(K);
           h.model.change((Z) => {
-            Z.setSelection(ue, 0);
+            Z.setSelection(ce, 0);
           });
         }
       },
@@ -347,8 +347,8 @@ class Tv extends Rb {
    * On Upload Failure.
    */
   _onUploadFailure(h, m = null) {
-    var ue, Z;
-    const k = h instanceof CustomEvent ? h.detail : (ue = m == null ? void 0 : m.jqXHR) == null ? void 0 : ue.responseJSON;
+    var ce, Z;
+    const k = h instanceof CustomEvent ? h.detail : (ce = m == null ? void 0 : m.jqXHR) == null ? void 0 : ce.responseJSON;
     let { message: T, filename: j, errors: z } = k || {};
     j = j || ((Z = m == null ? void 0 : m.files) == null ? void 0 : Z[0].name);
     let K = z ? Object.values(z).flat() : [];
@@ -408,17 +408,17 @@ class Gb extends Us {
     }, j) {
       const z = `#asset:${j.assetId}` + (h.transform ? `:transform:${h.transform}` : "");
       k.change((K) => {
-        const ue = j.src.replace(/#.*/, "") + z;
-        K.setAttribute("src", ue, T);
+        const ce = j.src.replace(/#.*/, "") + z;
+        K.setAttribute("src", ce, T);
       }), Craft.sendActionRequest("post", "ckeditor/ckeditor/image-url", {
         data: {
           assetId: j.assetId,
           transform: h.transform
         }
       }).then(({ data: K }) => {
-        k.change((ue) => {
+        k.change((ce) => {
           const Z = K.url + z;
-          ue.setAttribute("src", Z, T), K.width && ue.setAttribute("width", K.width, T), K.height && ue.setAttribute("height", K.height, T);
+          ce.setAttribute("src", Z, T), K.width && ce.setAttribute("width", K.width, T), K.height && ce.setAttribute("height", K.height, T);
         });
       });
     }
@@ -479,7 +479,7 @@ class Zb extends Tt {
         value: K.handle
       }))
     ], z = (K) => {
-      const ue = m.commands.get("transformImage"), Z = oo(K, Ab), xe = Z.buttonView;
+      const ce = m.commands.get("transformImage"), Z = oo(K, Ab), xe = Z.buttonView;
       return xe.set({
         tooltip: k("Resize image"),
         commandValue: null,
@@ -488,7 +488,7 @@ class Zb extends Tt {
         label: this._getOptionLabelValue(T),
         withText: !0,
         class: "ck-resize-image-button"
-      }), xe.bind("label").to(ue, "value", (ke) => {
+      }), xe.bind("label").to(ce, "value", (ke) => {
         if (!ke || !ke.transform)
           return this._getOptionLabelValue(T);
         const Te = h.find(
@@ -497,7 +497,7 @@ class Zb extends Tt {
         return Te ? Te.name : ke.transform;
       }), Z.bind("isEnabled").to(this), Ti(
         Z,
-        () => this._getTransformDropdownListItemDefinitions(j, ue),
+        () => this._getTransformDropdownListItemDefinitions(j, ce),
         {
           ariaLabel: k("Image resize list")
         }
@@ -645,8 +645,8 @@ class ev extends Us {
           };
           Craft.sendActionRequest("POST", "assets/generate-transform", {
             data: K
-          }).then((ue) => {
-            let Z = this._getNewSrc(ue.data, z);
+          }).then((ce) => {
+            let Z = this._getNewSrc(ce.data, z);
             T.change((xe) => {
               xe.setAttribute("src", Z, z.element);
             });
@@ -657,8 +657,8 @@ class ev extends Us {
           };
           Craft.sendActionRequest("POST", "ckeditor/ckeditor/image-url", {
             data: K
-          }).then((ue) => {
-            let Z = this._getNewSrc(ue.data, z);
+          }).then((ce) => {
+            let Z = this._getNewSrc(ce.data, z);
             T.change((xe) => {
               xe.setAttribute("src", Z, z.element);
             });
@@ -863,11 +863,11 @@ class rv extends Tt {
           }
         );
         T.insert(T.createPositionAt(j, 0), K);
-        const ue = this.editor;
-        ue.editing.view.focus(), setTimeout(() => {
-          Craft.cp.elementThumbLoader.load($(ue.ui.element));
-        }, 100), ue.model.change((Z) => {
-          ue.ui.update(), $(ue.sourceElement).trigger("keyup");
+        const ce = this.editor;
+        ce.editing.view.focus(), setTimeout(() => {
+          Craft.cp.elementThumbLoader.load($(ce.ui.element));
+        }, 100), ce.model.change((Z) => {
+          ce.ui.update(), $(ce.sourceElement).trigger("keyup");
         });
       });
     };
@@ -880,7 +880,7 @@ class rv extends Tt {
    * @private
    */
   async _getCardHtml(h) {
-    var K, ue, Z;
+    var K, ce, Z;
     let m = h.getAttribute("cardHtml") ?? null;
     if (m)
       return { cardHtml: m };
@@ -904,7 +904,7 @@ class rv extends Tt {
       );
       return Le;
     } catch (xe) {
-      return console.error((K = xe == null ? void 0 : xe.response) == null ? void 0 : K.data), { cardHtml: '<div class="element card"><div class="card-content"><div class="card-heading"><div class="label error"><span>' + (((Z = (ue = xe == null ? void 0 : xe.response) == null ? void 0 : ue.data) == null ? void 0 : Z.message) || "An unknown error occurred.") + "</span></div></div></div></div>" };
+      return console.error((K = xe == null ? void 0 : xe.response) == null ? void 0 : K.data), { cardHtml: '<div class="element card"><div class="card-content"><div class="card-heading"><div class="label error"><span>' + (((Z = (ce = xe == null ? void 0 : xe.response) == null ? void 0 : ce.data) == null ? void 0 : Z.message) || "An unknown error occurred.") + "</span></div></div></div></div>" };
     }
   }
 }
@@ -1084,7 +1084,7 @@ class lv extends Tt {
         T.forEach((z, K) => {
           this.editor.ui.componentFactory.add(
             `createEntry-${z.model.uid}`,
-            (ue) => new iv(this.editor.locale, {
+            (ce) => new iv(this.editor.locale, {
               entriesUi: this,
               entryType: z
             })
@@ -1176,7 +1176,7 @@ class lv extends Tt {
   _showEditEntrySlideout(h, m, k) {
     const T = this.editor, j = T.model, z = this.getElementEditor();
     let K = this._getCardElement(h);
-    const ue = K.data("owner-id");
+    const ce = K.data("owner-id");
     let Z = {
       siteId: m
     }, xe = K.parents(".field");
@@ -1193,7 +1193,7 @@ class lv extends Tt {
         if (K !== null && Garnish.hasAttr(K, "data-owner-is-canonical") && (!z || !z.settings.isUnpublishedDraft)) {
           await ke.elementEditor.checkForm(!0, !0);
           let Te = $(T.sourceElement).attr("name");
-          z && Te && await z.setFormValue(Te, "*"), z && z.settings.draftId && ke.elementEditor.settings.draftId && (ke.elementEditor.settings.saveParams || (ke.elementEditor.settings.saveParams = {}), ke.elementEditor.settings.saveParams.action = "elements/save-nested-element-for-derivative", ke.elementEditor.settings.saveParams.newOwnerId = z.getDraftElementId(ue));
+          z && Te && await z.setFormValue(Te, "*"), z && z.settings.draftId && ke.elementEditor.settings.draftId && (ke.elementEditor.settings.saveParams || (ke.elementEditor.settings.saveParams = {}), ke.elementEditor.settings.saveParams.action = "elements/save-nested-element-for-derivative", ke.elementEditor.settings.saveParams.newOwnerId = z.getDraftElementId(ce));
         }
       },
       onSubmit: (Te) => {
@@ -1223,8 +1223,8 @@ class lv extends Tt {
       "nestedElementAttributes"
     ), K = Object.assign({}, z, {
       typeId: h
-    }), ue = this.getElementEditor();
-    ue && (await ue.markDeltaNameAsModified(m.sourceElement.name), K.ownerId = ue.getDraftElementId(
+    }), ce = this.getElementEditor();
+    ce && (await ce.markDeltaNameAsModified(m.sourceElement.name), K.ownerId = ce.getDraftElementId(
       z.ownerId
     ));
     let Z;
@@ -1335,8 +1335,8 @@ class uv extends Tt {
           if (!T.attributeNewValue || !T.item.is("$textProxy"))
             return;
           const K = j.toViewRange(T.range);
-          for (const ue of K.getItems())
-            for (const Z of ue.getAncestors())
+          for (const ce of K.getItems())
+            for (const Z of ce.getAncestors())
               Z.is("attributeElement", "a") && Z.hasAttribute("href") && !Z.getCustomProperty("link") && z.setCustomProperty("link", !0, Z);
         },
         { priority: "low" }
@@ -1355,7 +1355,7 @@ class uv extends Tt {
         }
         T.stop(), k = !0;
         const z = j[3] || {}, K = h.model.document.selection;
-        h.model.change((ue) => {
+        h.model.change((ce) => {
           h.execute("link", ...j);
           const Z = K.getFirstPosition();
           let xe = null;
@@ -1366,7 +1366,7 @@ class uv extends Tt {
               "linkHref",
               ke.getAttribute("linkHref"),
               h.model
-            ) : ue.createRangeOn(ke);
+            ) : ce.createRangeOn(ke);
           }
           this.conversionData.forEach((ke) => {
             const Te = fp(
@@ -1374,14 +1374,14 @@ class uv extends Tt {
               z[ke.model]
             );
             if (K.isCollapsed)
-              Te !== void 0 ? ue.setAttribute(ke.model, Te, xe) : ue.removeAttribute(ke.model, xe);
+              Te !== void 0 ? ce.setAttribute(ke.model, Te, xe) : ce.removeAttribute(ke.model, xe);
             else {
               const Le = h.model.schema.getValidRanges(
                 K.getRanges(),
                 ke.model
               );
               for (const it of Le)
-                Te !== void 0 ? ue.setAttribute(ke.model, Te, it) : ue.removeAttribute(ke.model, it);
+                Te !== void 0 ? ce.setAttribute(ke.model, Te, it) : ce.removeAttribute(ke.model, it);
             }
           });
         });
@@ -1397,20 +1397,20 @@ class uv extends Tt {
       (z) => {
         j || (z.stop(), k.change(() => {
           j = !0, h.execute("unlink"), j = !1, k.change((K) => {
-            let ue;
+            let ce;
             this.conversionData.forEach((Z) => {
-              T.isCollapsed ? ue = [
+              T.isCollapsed ? ce = [
                 rp(
                   T.getFirstPosition(),
                   Z.model,
                   T.getAttribute(Z.model),
                   k
                 )
-              ] : ue = k.schema.getValidRanges(
+              ] : ce = k.schema.getValidRanges(
                 T.getRanges(),
                 Z.model
               );
-              for (const xe of ue)
+              for (const xe of ce)
                 K.removeAttribute(Z.model, xe);
             });
           });
@@ -1477,7 +1477,7 @@ class dv extends $t {
         }
       }
     ).then((T) => {
-      var j, z, K, ue;
+      var j, z, K, ce;
       if (Object.keys(T.data.elements).length > 0) {
         if (Craft.isMultiSite && this.linkUi.sitesView != null)
           for (const [ke, Te] of Object.entries(
@@ -1506,7 +1506,7 @@ class dv extends $t {
           "isVisible",
           !0
         )), h._alignFocus();
-      } else if (((ue = this.linkUi.previousLinkValue) == null ? void 0 : ue.length) > 0) {
+      } else if (((ce = this.linkUi.previousLinkValue) == null ? void 0 : ce.length) > 0) {
         const { formView: Z } = this.linkUi._linkUI;
         Z.urlInputView.fieldView.set(
           "value",
@@ -1519,8 +1519,8 @@ class dv extends $t {
           class: "btn add icon dashed"
         }), this.button.render(), this.element.innerHTML = this.button.element.outerHTML;
     }).catch((T) => {
-      var j, z, K, ue;
-      throw Craft.cp.displayError((z = (j = T == null ? void 0 : T.response) == null ? void 0 : j.data) == null ? void 0 : z.message), ((ue = (K = T == null ? void 0 : T.response) == null ? void 0 : K.data) == null ? void 0 : ue.message) ?? T;
+      var j, z, K, ce;
+      throw Craft.cp.displayError((z = (j = T == null ? void 0 : T.response) == null ? void 0 : j.data) == null ? void 0 : z.message), ((ce = (K = T == null ? void 0 : T.response) == null ? void 0 : K.data) == null ? void 0 : ce.message) ?? T;
     });
   }
 }
@@ -1589,8 +1589,8 @@ class pv extends $t {
       const { siteId: z } = T.source;
       let K = j[1];
       z && (K += `@${z}`), this.linkUi.previousLinkValue = this.linkUi._urlInputValue();
-      const ue = this.linkUi._urlInputValue().replace(j[0], K);
-      h.urlInputView.fieldView.set("value", ue), this._toggleSiteDropdownView();
+      const ce = this.linkUi._urlInputValue().replace(j[0], K);
+      h.urlInputView.fieldView.set("value", ce), this._toggleSiteDropdownView();
     }), this.listenTo(k, "change:value", () => {
       this._toggleSiteDropdownView();
     }), this.listenTo(k, "input", () => {
@@ -1824,9 +1824,9 @@ class hv extends Tt {
    * Place the link type fields in the form.
    */
   _showLinkTypeForm(h) {
-    var K, ue, Z, xe;
+    var K, ce, Z, xe;
     const { formView: m } = this._linkUI, { children: k } = m, { urlInputView: T } = m, { displayedTextInputView: j } = m;
-    j.focus(), this.linkTypeWrapperView !== null && k.remove(this.linkTypeWrapperView), h === "default" ? (this.elementInputView = T, this.sitesView !== null && (ue = (K = this.sitesView) == null ? void 0 : K.siteDropdownView) != null && ue.buttonView && this.sitesView.siteDropdownView.buttonView.set("isVisible", !1)) : (this.elementInputView = new dv(m.locale, {
+    j.focus(), this.linkTypeWrapperView !== null && k.remove(this.linkTypeWrapperView), h === "default" ? (this.elementInputView = T, this.sitesView !== null && (ce = (K = this.sitesView) == null ? void 0 : K.siteDropdownView) != null && ce.buttonView && this.sitesView.siteDropdownView.buttonView.set("isVisible", !1)) : (this.elementInputView = new dv(m.locale, {
       linkUi: this,
       linkOption: h,
       value: this._urlInputValue()
@@ -1865,12 +1865,12 @@ class hv extends Tt {
    * Show element selector modal for given element type (link option).
    */
   _showElementSelectorModal(h, m) {
-    const k = this.editor, T = k.model, j = T.document.selection, z = j.isCollapsed, K = j.getFirstRange(), ue = this._linkUI._getSelectedLinkElement(), Z = () => {
+    const k = this.editor, T = k.model, j = T.document.selection, z = j.isCollapsed, K = j.getFirstRange(), ce = this._linkUI._getSelectedLinkElement(), Z = () => {
       k.editing.view.focus(), !z && K && T.change((xe) => {
         xe.setSelection(K);
       }), this._linkUI._hideFakeVisualSelection();
     };
-    ue || this._linkUI._showFakeVisualSelection(), Craft.createElementSelectorModal(h.elementType, {
+    ce || this._linkUI._showFakeVisualSelection(), Craft.createElementSelectorModal(h.elementType, {
       storageKey: `ckeditor:${this.pluginName}:${h.elementType}`,
       sources: h.sources,
       criteria: h.criteria,
@@ -1880,7 +1880,7 @@ class hv extends Tt {
         var ke;
         if (xe.length) {
           const Te = xe[0], Le = ((ke = this.urlSuffixInputView) == null ? void 0 : ke.fieldView.element.value.trim()) ?? "", it = `${Te.url}${Le}#${h.refHandle}:${Te.id}@${Te.siteId}`;
-          if (k.editing.view.focus(), (!z || ue) && K) {
+          if (k.editing.view.focus(), (!z || ce) && K) {
             T.change((Ht) => {
               Ht.setSelection(K);
             });
@@ -1942,7 +1942,7 @@ class hv extends Tt {
             withText: !0,
             label: j.label,
             isToggleable: !0
-          }), j.tooltip && (K.tooltip = j.tooltip), this.advancedView.advancedChildren.add(K), m[z] = K, m[z].bind("isOn").to(h, z, (ue) => ue === void 0 ? (m[z].element.value = "", !1) : (m[z].element.value = j.conversion.value, !0)), K.on("execute", () => {
+          }), j.tooltip && (K.tooltip = j.tooltip), this.advancedView.advancedChildren.add(K), m[z] = K, m[z].bind("isOn").to(h, z, (ce) => ce === void 0 ? (m[z].element.value = "", !1) : (m[z].element.value = j.conversion.value, !0)), K.on("execute", () => {
             K.isOn ? (K.isOn = !1, m[z].element.value = "") : (K.isOn = !0, m[z].element.value = j.conversion.value);
           });
         } else {
@@ -1953,24 +1953,24 @@ class hv extends Tt {
         this.urlSuffixInputView = this._addLabeledField(j), this.listenTo(
           this.urlSuffixInputView.fieldView,
           "change:isFocused",
-          (ue, Z, xe, ke) => {
+          (ce, Z, xe, ke) => {
             if (xe !== ke && !xe) {
               if (this._urlInputValue().trim() === "")
                 return;
-              this._applyUrlSuffix(ue.source.element.value);
+              this._applyUrlSuffix(ce.source.element.value);
             }
           }
-        ), this.listenTo(m.urlInputView.fieldView, "change:value", (ue) => {
+        ), this.listenTo(m.urlInputView.fieldView, "change:value", (ce) => {
           this._toggleUrlSuffixInputView(
             this.urlSuffixInputView,
-            ue.source.isEmpty
+            ce.source.isEmpty
           );
         });
         let K = !1;
         this.listenTo(
           m.urlInputView.fieldView,
           "change:isFocused",
-          (ue, Z, xe) => {
+          (ce, Z, xe) => {
             var Le;
             const ke = this._urlInputValue().trim() === "";
             if (xe && (K = ke), ke)
@@ -1982,7 +1982,7 @@ class hv extends Tt {
             }
             this._toggleUrlSuffixInputView(
               this.urlSuffixInputView,
-              ue.source.isEmpty
+              ce.source.isEmpty
             );
           }
         );
@@ -2041,7 +2041,7 @@ class hv extends Tt {
       let z = new URL(k);
       T = k.replace(z.hash, "").replace(z.search, "");
     } catch {
-      let [K, ue] = k.split("#"), [Z, xe] = K.split("?");
+      let [K, ce] = k.split("#"), [Z, xe] = K.split("?");
     }
     const j = this._urlInputValue().replace(
       k,
@@ -2122,7 +2122,7 @@ function yv() {
       de.exports = k();
     })(gv, function() {
       var Yi, Gi, Xi, Zi, Ji, ea, ta;
-      var m = Object.create, k = Object.defineProperty, T = Object.getOwnPropertyDescriptor, j = Object.getOwnPropertyNames, z = Object.getPrototypeOf, K = Object.prototype.hasOwnProperty, ue = (n, o) => () => (n && (o = n(n = 0)), o), Z = (n, o) => () => (o || (n((o = { exports: {} }).exports, o), n = null), o.exports), xe = (n, o) => {
+      var m = Object.create, k = Object.defineProperty, T = Object.getOwnPropertyDescriptor, j = Object.getOwnPropertyNames, z = Object.getPrototypeOf, K = Object.prototype.hasOwnProperty, ce = (n, o) => () => (n && (o = n(n = 0)), o), Z = (n, o) => () => (o || (n((o = { exports: {} }).exports, o), n = null), o.exports), xe = (n, o) => {
         let a = {};
         for (var l in n) k(a, l, { get: n[l], enumerable: !0 });
         return k(a, Symbol.toStringTag, { value: "Module" }), a;
@@ -4319,17 +4319,17 @@ function yv() {
           function f(L) {
             return e && L.alternate === null && (L.effectTag = 2), L;
           }
-          function _(L, I, Q, ce) {
-            return I === null || I.tag !== 6 ? (I = Rs(Q, L.mode, ce), I.return = L, I) : (I = s(I, Q), I.return = L, I);
+          function _(L, I, Q, ue) {
+            return I === null || I.tag !== 6 ? (I = Rs(Q, L.mode, ue), I.return = L, I) : (I = s(I, Q), I.return = L, I);
           }
-          function F(L, I, Q, ce) {
-            return I !== null && I.elementType === Q.type ? (ce = s(I, Q.props), ce.ref = Kr(L, I, Q), ce.return = L, ce) : (ce = _i(Q.type, Q.key, Q.props, null, L.mode, ce), ce.ref = Kr(L, I, Q), ce.return = L, ce);
+          function F(L, I, Q, ue) {
+            return I !== null && I.elementType === Q.type ? (ue = s(I, Q.props), ue.ref = Kr(L, I, Q), ue.return = L, ue) : (ue = _i(Q.type, Q.key, Q.props, null, L.mode, ue), ue.ref = Kr(L, I, Q), ue.return = L, ue);
           }
-          function H(L, I, Q, ce) {
-            return I === null || I.tag !== 4 || I.stateNode.containerInfo !== Q.containerInfo || I.stateNode.implementation !== Q.implementation ? (I = Ms(Q, L.mode, ce), I.return = L, I) : (I = s(I, Q.children || []), I.return = L, I);
+          function H(L, I, Q, ue) {
+            return I === null || I.tag !== 4 || I.stateNode.containerInfo !== Q.containerInfo || I.stateNode.implementation !== Q.implementation ? (I = Ms(Q, L.mode, ue), I.return = L, I) : (I = s(I, Q.children || []), I.return = L, I);
           }
-          function me(L, I, Q, ce, fe) {
-            return I === null || I.tag !== 7 ? (I = bn(Q, L.mode, ce, fe), I.return = L, I) : (I = s(I, Q), I.return = L, I);
+          function me(L, I, Q, ue, fe) {
+            return I === null || I.tag !== 7 ? (I = bn(Q, L.mode, ue, fe), I.return = L, I) : (I = s(I, Q), I.return = L, I);
           }
           function be(L, I, Q) {
             if (typeof I == "string" || typeof I == "number") return I = Rs("" + I, L.mode, Q), I.return = L, I;
@@ -4345,39 +4345,39 @@ function yv() {
             }
             return null;
           }
-          function Ae(L, I, Q, ce) {
+          function Ae(L, I, Q, ue) {
             var fe = I === null ? null : I.key;
-            if (typeof Q == "string" || typeof Q == "number") return fe === null ? _(L, I, "" + Q, ce) : null;
+            if (typeof Q == "string" || typeof Q == "number") return fe === null ? _(L, I, "" + Q, ue) : null;
             if (typeof Q == "object" && Q) {
               switch (Q.$$typeof) {
                 case _o:
-                  return Q.key === fe ? Q.type === Tn ? me(L, I, Q.props.children, ce, fe) : F(L, I, Q, ce) : null;
+                  return Q.key === fe ? Q.type === Tn ? me(L, I, Q.props.children, ue, fe) : F(L, I, Q, ue) : null;
                 case Gn:
-                  return Q.key === fe ? H(L, I, Q, ce) : null;
+                  return Q.key === fe ? H(L, I, Q, ue) : null;
               }
-              if (Zo(Q) || _r(Q)) return fe === null ? me(L, I, Q, ce, null) : null;
+              if (Zo(Q) || _r(Q)) return fe === null ? me(L, I, Q, ue, null) : null;
               Jo(L, Q);
             }
             return null;
           }
-          function je(L, I, Q, ce, fe) {
-            if (typeof ce == "string" || typeof ce == "number") return L = L.get(Q) || null, _(I, L, "" + ce, fe);
-            if (typeof ce == "object" && ce) {
-              switch (ce.$$typeof) {
+          function je(L, I, Q, ue, fe) {
+            if (typeof ue == "string" || typeof ue == "number") return L = L.get(Q) || null, _(I, L, "" + ue, fe);
+            if (typeof ue == "object" && ue) {
+              switch (ue.$$typeof) {
                 case _o:
-                  return L = L.get(ce.key === null ? Q : ce.key) || null, ce.type === Tn ? me(I, L, ce.props.children, fe, ce.key) : F(I, L, ce, fe);
+                  return L = L.get(ue.key === null ? Q : ue.key) || null, ue.type === Tn ? me(I, L, ue.props.children, fe, ue.key) : F(I, L, ue, fe);
                 case Gn:
-                  return L = L.get(ce.key === null ? Q : ce.key) || null, H(I, L, ce, fe);
+                  return L = L.get(ue.key === null ? Q : ue.key) || null, H(I, L, ue, fe);
               }
-              if (Zo(ce) || _r(ce)) return L = L.get(Q) || null, me(I, L, ce, fe, null);
-              Jo(I, ce);
+              if (Zo(ue) || _r(ue)) return L = L.get(Q) || null, me(I, L, ue, fe, null);
+              Jo(I, ue);
             }
             return null;
           }
-          function St(L, I, Q, ce) {
+          function St(L, I, Q, ue) {
             for (var fe = null, ve = null, Ce = I, ze = I = 0, He = null; Ce !== null && ze < Q.length; ze++) {
               Ce.index > ze ? (He = Ce, Ce = null) : He = Ce.sibling;
-              var Me = Ae(L, Ce, Q[ze], ce);
+              var Me = Ae(L, Ce, Q[ze], ue);
               if (Me === null) {
                 Ce === null && (Ce = He);
                 break;
@@ -4386,21 +4386,21 @@ function yv() {
             }
             if (ze === Q.length) return r(L, Ce), fe;
             if (Ce === null) {
-              for (; ze < Q.length; ze++) Ce = be(L, Q[ze], ce), Ce !== null && (I = p(Ce, I, ze), ve === null ? fe = Ce : ve.sibling = Ce, ve = Ce);
+              for (; ze < Q.length; ze++) Ce = be(L, Q[ze], ue), Ce !== null && (I = p(Ce, I, ze), ve === null ? fe = Ce : ve.sibling = Ce, ve = Ce);
               return fe;
             }
-            for (Ce = i(L, Ce); ze < Q.length; ze++) He = je(Ce, L, ze, Q[ze], ce), He !== null && (e && He.alternate !== null && Ce.delete(He.key === null ? ze : He.key), I = p(He, I, ze), ve === null ? fe = He : ve.sibling = He, ve = He);
+            for (Ce = i(L, Ce); ze < Q.length; ze++) He = je(Ce, L, ze, Q[ze], ue), He !== null && (e && He.alternate !== null && Ce.delete(He.key === null ? ze : He.key), I = p(He, I, ze), ve === null ? fe = He : ve.sibling = He, ve = He);
             return e && Ce.forEach(function(vn) {
               return t(L, vn);
             }), fe;
           }
-          function ot(L, I, Q, ce) {
+          function ot(L, I, Q, ue) {
             var fe = _r(Q);
             if (typeof fe != "function") throw Error(c(150));
             if (Q = fe.call(Q), Q == null) throw Error(c(151));
             for (var ve = fe = null, Ce = I, ze = I = 0, He = null, Me = Q.next(); Ce !== null && !Me.done; ze++, Me = Q.next()) {
               Ce.index > ze ? (He = Ce, Ce = null) : He = Ce.sibling;
-              var vn = Ae(L, Ce, Me.value, ce);
+              var vn = Ae(L, Ce, Me.value, ue);
               if (vn === null) {
                 Ce === null && (Ce = He);
                 break;
@@ -4409,15 +4409,15 @@ function yv() {
             }
             if (Me.done) return r(L, Ce), fe;
             if (Ce === null) {
-              for (; !Me.done; ze++, Me = Q.next()) Me = be(L, Me.value, ce), Me !== null && (I = p(Me, I, ze), ve === null ? fe = Me : ve.sibling = Me, ve = Me);
+              for (; !Me.done; ze++, Me = Q.next()) Me = be(L, Me.value, ue), Me !== null && (I = p(Me, I, ze), ve === null ? fe = Me : ve.sibling = Me, ve = Me);
               return fe;
             }
-            for (Ce = i(L, Ce); !Me.done; ze++, Me = Q.next()) Me = je(Ce, L, ze, Me.value, ce), Me !== null && (e && Me.alternate !== null && Ce.delete(Me.key === null ? ze : Me.key), I = p(Me, I, ze), ve === null ? fe = Me : ve.sibling = Me, ve = Me);
+            for (Ce = i(L, Ce); !Me.done; ze++, Me = Q.next()) Me = je(Ce, L, ze, Me.value, ue), Me !== null && (e && Me.alternate !== null && Ce.delete(Me.key === null ? ze : Me.key), I = p(Me, I, ze), ve === null ? fe = Me : ve.sibling = Me, ve = Me);
             return e && Ce.forEach(function(Ob) {
               return t(L, Ob);
             }), fe;
           }
-          return function(L, I, Q, ce) {
+          return function(L, I, Q, ue) {
             var fe = typeof Q == "object" && !!Q && Q.type === Tn && Q.key === null;
             fe && (Q = Q.props.children);
             var ve = typeof Q == "object" && !!Q;
@@ -4444,7 +4444,7 @@ function yv() {
                     } else t(L, fe);
                     fe = fe.sibling;
                   }
-                  Q.type === Tn ? (I = bn(Q.props.children, L.mode, ce, Q.key), I.return = L, L = I) : (ce = _i(Q.type, Q.key, Q.props, null, L.mode, ce), ce.ref = Kr(L, I, Q), ce.return = L, L = ce);
+                  Q.type === Tn ? (I = bn(Q.props.children, L.mode, ue, Q.key), I.return = L, L = I) : (ue = _i(Q.type, Q.key, Q.props, null, L.mode, ue), ue.ref = Kr(L, I, Q), ue.return = L, L = ue);
                 }
                 return f(L);
               case Gn:
@@ -4460,13 +4460,13 @@ function yv() {
                     else t(L, I);
                     I = I.sibling;
                   }
-                  I = Ms(Q, L.mode, ce), I.return = L, L = I;
+                  I = Ms(Q, L.mode, ue), I.return = L, L = I;
                 }
                 return f(L);
             }
-            if (typeof Q == "string" || typeof Q == "number") return Q = "" + Q, I !== null && I.tag === 6 ? (r(L, I.sibling), I = s(I, Q), I.return = L, L = I) : (r(L, I), I = Rs(Q, L.mode, ce), I.return = L, L = I), f(L);
-            if (Zo(Q)) return St(L, I, Q, ce);
-            if (_r(Q)) return ot(L, I, Q, ce);
+            if (typeof Q == "string" || typeof Q == "number") return Q = "" + Q, I !== null && I.tag === 6 ? (r(L, I.sibling), I = s(I, Q), I.return = L, L = I) : (r(L, I), I = Rs(Q, L.mode, ue), I.return = L, L = I), f(L);
+            if (Zo(Q)) return St(L, I, Q, ue);
+            if (_r(Q)) return ot(L, I, Q, ue);
             if (ve && Jo(L, Q), Q === void 0 && !fe) switch (L.tag) {
               case 1:
               case 0:
@@ -5896,8 +5896,8 @@ function yv() {
                       var Q = s.pingCache;
                       if (Q === null ? (Q = s.pingCache = new ub(), _ = /* @__PURE__ */ new Set(), Q.set(F, _)) : (_ = Q.get(F), _ === void 0 && (_ = /* @__PURE__ */ new Set(), Q.set(F, _))), !_.has(f)) {
                         _.add(f);
-                        var ce = bb.bind(null, s, F, f);
-                        F.then(ce, ce);
+                        var ue = bb.bind(null, s, F, f);
+                        F.then(ue, ue);
                       }
                       be.effectTag |= 4096, be.expirationTime = t;
                       break e;
@@ -6045,15 +6045,15 @@ Add a <Suspense fallback=...> component higher in the tree to provide a loading 
             do
               try {
                 for (f = e, _ = t; _e !== null; ) {
-                  var ce = _e.effectTag;
-                  if (ce & 16 && xr(_e.stateNode, ""), ce & 128) {
+                  var ue = _e.effectTag;
+                  if (ue & 16 && xr(_e.stateNode, ""), ue & 128) {
                     var fe = _e.alternate;
                     if (fe !== null) {
                       var ve = fe.ref;
                       ve !== null && (typeof ve == "function" ? ve(null) : ve.current = null);
                     }
                   }
-                  switch (ce & 1038) {
+                  switch (ue & 1038) {
                     case 2:
                       Ad(_e), _e.effectTag &= -3;
                       break;
@@ -6079,16 +6079,16 @@ Add a <Suspense fallback=...> component higher in the tree to provide a loading 
                 Vn(_e, Me), _e = _e.nextEffect;
               }
             while (_e !== null);
-            if (ve = Ra, fe = fu(), ce = ve.focusedElem, _ = ve.selectionRange, fe !== ce && ce && ce.ownerDocument && pu(ce.ownerDocument.documentElement, ce)) {
-              for (_ !== null && Na(ce) && (fe = _.start, ve = _.end, ve === void 0 && (ve = fe), "selectionStart" in ce ? (ce.selectionStart = fe, ce.selectionEnd = Math.min(ve, ce.value.length)) : (ve = (fe = ce.ownerDocument || document) && fe.defaultView || window, ve.getSelection && (ve = ve.getSelection(), H = ce.textContent.length, f = Math.min(_.start, H), _ = _.end === void 0 ? f : Math.min(_.end, H), !ve.extend && f > _ && (H = _, _ = f, f = H), H = du(ce, f), me = du(ce, _), H && me && (ve.rangeCount !== 1 || ve.anchorNode !== H.node || ve.anchorOffset !== H.offset || ve.focusNode !== me.node || ve.focusOffset !== me.offset) && (fe = fe.createRange(), fe.setStart(H.node, H.offset), ve.removeAllRanges(), f > _ ? (ve.addRange(fe), ve.extend(me.node, me.offset)) : (fe.setEnd(me.node, me.offset), ve.addRange(fe)))))), fe = [], ve = ce; ve = ve.parentNode; ) ve.nodeType === 1 && fe.push({ element: ve, left: ve.scrollLeft, top: ve.scrollTop });
-              for (typeof ce.focus == "function" && ce.focus(), ce = 0; ce < fe.length; ce++) ve = fe[ce], ve.element.scrollLeft = ve.left, ve.element.scrollTop = ve.top;
+            if (ve = Ra, fe = fu(), ue = ve.focusedElem, _ = ve.selectionRange, fe !== ue && ue && ue.ownerDocument && pu(ue.ownerDocument.documentElement, ue)) {
+              for (_ !== null && Na(ue) && (fe = _.start, ve = _.end, ve === void 0 && (ve = fe), "selectionStart" in ue ? (ue.selectionStart = fe, ue.selectionEnd = Math.min(ve, ue.value.length)) : (ve = (fe = ue.ownerDocument || document) && fe.defaultView || window, ve.getSelection && (ve = ve.getSelection(), H = ue.textContent.length, f = Math.min(_.start, H), _ = _.end === void 0 ? f : Math.min(_.end, H), !ve.extend && f > _ && (H = _, _ = f, f = H), H = du(ue, f), me = du(ue, _), H && me && (ve.rangeCount !== 1 || ve.anchorNode !== H.node || ve.anchorOffset !== H.offset || ve.focusNode !== me.node || ve.focusOffset !== me.offset) && (fe = fe.createRange(), fe.setStart(H.node, H.offset), ve.removeAllRanges(), f > _ ? (ve.addRange(fe), ve.extend(me.node, me.offset)) : (fe.setEnd(me.node, me.offset), ve.addRange(fe)))))), fe = [], ve = ue; ve = ve.parentNode; ) ve.nodeType === 1 && fe.push({ element: ve, left: ve.scrollLeft, top: ve.scrollTop });
+              for (typeof ue.focus == "function" && ue.focus(), ue = 0; ue < fe.length; ue++) ve = fe[ue], ve.element.scrollLeft = ve.left, ve.element.scrollTop = ve.top;
             }
             Io = !!Ia, Ra = Ia = null, e.current = r, _e = s;
             do
               try {
-                for (ce = e; _e !== null; ) {
+                for (ue = e; _e !== null; ) {
                   var Ce = _e.effectTag;
-                  if (Ce & 36 && cb(ce, _e.alternate, _e), Ce & 128) {
+                  if (Ce & 36 && cb(ue, _e.alternate, _e), Ce & 128) {
                     fe = void 0;
                     var ze = _e.ref;
                     if (ze !== null) {
@@ -10321,7 +10321,7 @@ https://fb.me/react-async-component-lifecycle-hooks`);
         }
         return n;
       }
-      var vg = ue((() => {
+      var vg = ce((() => {
         yc.__suppressDeprecationWarning = !0, bc.__suppressDeprecationWarning = !0, vc.__suppressDeprecationWarning = !0;
       })), kg = Z(((n) => {
         Object.defineProperty(n, "__esModule", { value: !0 }), n.bodyOpenClassName = n.portalClassName = void 0;
@@ -10662,11 +10662,27 @@ const kv = function(de) {
   }
 }, Ev = function(de) {
   const h = de.commands.get("toggleFullscreen");
-  h && h.on("change:value", (m, k, T) => {
-    T && h.fullscreenHandler.getWrapper().addEventListener("keydown", (j) => {
-      j.keyCode === Garnish.ESC_KEY ? j.stopPropagation() : j.keyCode === Garnish.S_KEY && Garnish.isCtrlKeyPressed(j) && (j.preventDefault(), j.stopPropagation());
-    });
-  });
+  if (!h)
+    return;
+  const m = (j) => {
+    j.keyCode === Garnish.ESC_KEY ? j.stopPropagation() : j.keyCode === Garnish.S_KEY && Garnish.isCtrlKeyPressed(j) && (j.preventDefault(), j.stopPropagation());
+  };
+  let k = null;
+  const T = () => {
+    k == null || k.abort(), k = null;
+  };
+  h.on("change:value", (j, z, K) => {
+    if (T(), !!K) {
+      k = new AbortController();
+      for (const ce of [
+        h.fullscreenHandler.getWrapper(),
+        de.ui.view.body.bodyCollectionContainer
+      ])
+        ce.addEventListener("keydown", m, {
+          signal: k.signal
+        });
+    }
+  }), de.on("destroy", T);
 }, _v = function(de, h) {
   let m = null;
   const k = de.editing.view.document, T = de.plugins.get("ClipboardPipeline");
@@ -10676,7 +10692,7 @@ const kv = function(de) {
     let K = z.dataTransfer.getData("text/html");
     if (K && K.includes("<craft-entry") && !(z.method == "drop" && m === de.id)) {
       if (z.method == "paste" || z.method == "drop" && m !== de.id) {
-        let ue = K, Z = !1;
+        let ce = K, Z = !1;
         const xe = Craft.siteId;
         let ke = null, Te = null;
         const Le = de.getData(), it = [
@@ -10721,10 +10737,10 @@ const kv = function(de) {
                   }
                 }
               ).then((at) => {
-                at.data.newEntryId && (ue = ue.replace(
+                at.data.newEntryId && (ce = ce.replace(
                   'data-entry-id="' + mt + '"',
                   'data-entry-id="' + at.data.newEntryId + '"'
-                )), at.data.newSiteId && (ue = ue.replace(
+                )), at.data.newSiteId && (ce = ce.replace(
                   'data-site-id="' + v + '"',
                   'data-site-id="' + at.data.newSiteId + '"'
                 ));
@@ -10735,7 +10751,7 @@ const kv = function(de) {
             }
           }
         }
-        Z || (z.content = de.data.htmlProcessor.toView(ue), T.fire("inputTransformation", z));
+        Z || (z.content = de.data.htmlProcessor.toView(ce), T.fire("inputTransformation", z));
       }
     }
   });
@@ -10745,10 +10761,10 @@ const kv = function(de) {
   Craft.showCkeditorInspector && Craft.userIsAdmin && vv.attach(m), m.editing.view.change((z) => {
     const K = m.editing.view.document.getRoot();
     if (typeof h.accessibleFieldName < "u" && h.accessibleFieldName.length) {
-      let ue = K.getAttribute("aria-label");
+      let ce = K.getAttribute("aria-label");
       z.setAttribute(
         "aria-label",
-        h.accessibleFieldName + ", " + ue,
+        h.accessibleFieldName + ", " + ce,
         K
       );
     }
@@ -10764,8 +10780,8 @@ const kv = function(de) {
   else {
     const z = m.sourceElement.name, K = $(m.sourceElement).val();
     j.pause(), m.updateSourceElement();
-    const ue = $(m.sourceElement).val();
-    if (K !== ue) {
+    const ce = $(m.sourceElement).val();
+    if (K !== ce) {
       const Z = j.$container.data(
         "initialSerializedValue"
       );
@@ -10773,7 +10789,7 @@ const kv = function(de) {
         "initialSerializedValue",
         Z.replace(
           $.param({ [z]: K }),
-          $.param({ [z]: ue })
+          $.param({ [z]: ce })
         )
       );
     }
