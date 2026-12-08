@@ -115,7 +115,7 @@ class ReplaceReferences extends BaseBatchedElementJob
                 $ref = $matches['ref'];
                 $siteId = $matches['site'] ?? null;
                 $attribute = $matches['attr'] ?? null;
-                $fallback = $matches['fallback'] ?? $fullMatch;
+                $fallback = $matches['fallback'] ?? null;
 
                 if (!is_numeric($ref) || !in_array((int)$ref, $this->oldTargetIds)) {
                     return $fullMatch;
