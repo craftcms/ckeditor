@@ -1,6 +1,6 @@
 # Release Notes for CKEditor for Craft CMS
 
-## Unreleased
+## 5.11.1 - 2026-12-07
 
 - Fixed an error that occurred when caching CKEditor field values. ([#694](https://github.com/craftcms/ckeditor/issues/694), [#695](https://github.com/craftcms/ckeditor/pull/695))
 - Fixed a bug where the public MCP server could return the entry type and status of nested entries from unapproved fields. ([#692](https://github.com/craftcms/ckeditor/pull/692))
