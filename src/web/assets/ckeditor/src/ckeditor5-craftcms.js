@@ -103,6 +103,51 @@ const headingShortcuts = function (editor, config) {
   }
 };
 
+// Fullscreen mode covers the Preview, slideouts and modals, so Esc and Ctrl/Cmd+S
+// (which can save and close them) shouldn't reach Garnish's UI layer manager.
+const handleFullscreen = function (editor) {
+  const command = editor.commands.get('toggleFullscreen');
+  if (!command) {
+    return;
+  }
+
+  const onKeydown = (ev) => {
+    if (ev.keyCode === Garnish.ESC_KEY) {
+      ev.stopPropagation();
+    } else if (ev.keyCode === Garnish.S_KEY && Garnish.isCtrlKeyPressed(ev)) {
+      // Also stop the browser's own "Save page" dialog
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+  };
+
+  let controller = null;
+  const stopGuarding = () => {
+    controller?.abort();
+    controller = null;
+  };
+
+  command.on('change:value', (evt, name, isOn) => {
+    stopGuarding();
+    if (!isOn) {
+      return;
+    }
+    controller = new AbortController();
+    // Balloons and forms (like the link form) render in the editor's body
+    // collection, which stays outside the fullscreen wrapper.
+    for (const element of [
+      command.fullscreenHandler.getWrapper(),
+      editor.ui.view.body.bodyCollectionContainer,
+    ]) {
+      element.addEventListener('keydown', onKeydown, {
+        signal: controller.signal,
+      });
+    }
+  });
+
+  editor.on('destroy', stopGuarding);
+};
+
 /**
  * Handle cut, copy, paste, drag
  * Prevents pasting/dragging nested entries to another editor instance.
@@ -367,6 +412,7 @@ export const create = async function (element, config) {
   }
 
   handleClipboard(editor, config.plugins);
+  handleFullscreen(editor);
 
   return editor;
 };

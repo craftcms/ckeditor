@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed a bug where pressing <kbd>Esc</kbd> or <kbd>Ctrl</kbd>/<kbd>Command</kbd> + <kbd>S</kbd> in a fullscreen CKEditor field closed the Preview, slideout, or modal behind it. ([#651](https://github.com/craftcms/ckeditor/issues/651), [#698](https://github.com/craftcms/ckeditor/pull/698))
 - Fixed a bug where replacing references to a deleted element could corrupt reference tags in CKEditor fields. ([#696](https://github.com/craftcms/ckeditor/pull/696))
 - Fixed an error that occurred when replacing references to a deleted element, if a referencing field had been removed from its field layout. ([#697](https://github.com/craftcms/ckeditor/pull/697))
 

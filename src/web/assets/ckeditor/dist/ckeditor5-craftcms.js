@@ -8,7 +8,7 @@ import { ImageTextAlternativeUI as Db, ButtonView as Hn, FormRowView as Ib, Imag
  * @license GPL-3.0-or-later
  */
 const ip = /#asset:\d+(?:@\d+)?:alt$/, Yb = /#asset:(\d+)(?:@(\d+))?/;
-class Cv extends Db {
+class Sv extends Db {
   static get pluginName() {
     return "CraftImageTextAlternativeUI";
   }
@@ -61,7 +61,7 @@ class Cv extends Db {
     this._form.children.add(k), this._form.focusTracker.add(m.element), this._form._focusables.add(m), this._syncButton = m, this._syncButtonRow = k;
   }
   async _syncFromAsset() {
-    var ue, Z;
+    var ce, Z;
     const h = this._selectedImage(), m = this._srcInfo(h);
     if (!m)
       return;
@@ -78,16 +78,16 @@ class Cv extends Db {
         }
       );
     } catch (xe) {
-      throw Craft.cp.displayError((Z = (ue = xe == null ? void 0 : xe.response) == null ? void 0 : ue.data) == null ? void 0 : Z.message), xe;
+      throw Craft.cp.displayError((Z = (ce = xe == null ? void 0 : xe.response) == null ? void 0 : ce.data) == null ? void 0 : Z.message), xe;
     }
-    const T = k.data.siteId ?? m.siteId, L = k.data.alt ?? "", z = `${L}#asset:${m.assetId}${T ? `@${T}` : ""}:alt`, K = this._form.labeledInput.fieldView;
-    if (K.value == L) {
+    const T = k.data.siteId ?? m.siteId, j = k.data.alt ?? "", z = `${j}#asset:${m.assetId}${T ? `@${T}` : ""}:alt`, K = this._form.labeledInput.fieldView;
+    if (K.value == j) {
       Craft.cp.displaySuccess(
         Craft.t("ckeditor", "The alternative text was already in sync.")
       );
       return;
     }
-    K.value = K.element.value = L, this.editor.execute("imageTextAlternative", {
+    K.value = K.element.value = j, this.editor.execute("imageTextAlternative", {
       newValue: z
     }), Craft.cp.displaySuccess(
       Craft.t("ckeditor", "The alternative text was synced from the asset.")
@@ -102,7 +102,7 @@ class Cv extends Db {
  * @copyright Copyright (c) Pixel & Tonic, Inc.
  * @license GPL-3.0-or-later
  */
-class Sv extends Rb {
+class Tv extends Rb {
   static get pluginName() {
     return "CraftImageInsertUI";
   }
@@ -150,8 +150,8 @@ class Sv extends Rb {
   _createToolbarImageButton(h) {
     const m = this.editor, k = m.t, T = new Hn(h);
     T.isEnabled = !0, T.label = k("Insert image"), T.icon = Mb, T.tooltip = !0;
-    const L = m.commands.get("insertImage");
-    return T.bind("isEnabled").to(L), this.listenTo(T, "execute", () => this._showImageSelectModal()), T;
+    const j = m.commands.get("insertImage");
+    return T.bind("isEnabled").to(j), this.listenTo(T, "execute", () => this._showImageSelectModal()), T;
   }
   _showImageSelectModal() {
     const h = this._imageSources, m = this.editor, k = m.config, T = Object.assign({}, k.get("assetSelectionCriteria"), {
@@ -166,8 +166,8 @@ class Sv extends Rb {
       transforms: k.get("transforms"),
       autoFocusSearchBox: !1,
       multiSelect: !0,
-      onSelect: (L, z) => {
-        this._processSelectedAssets(L, z).then(() => {
+      onSelect: (j, z) => {
+        this._processSelectedAssets(j, z).then(() => {
           m.editing.view.focus();
         });
       },
@@ -185,33 +185,33 @@ class Sv extends Rb {
         await this._createImageEntry(z.id);
       return;
     }
-    const k = this.editor, T = k.config.get("defaultTransform"), L = [];
+    const k = this.editor, T = k.config.get("defaultTransform"), j = [];
     for (const z of h) {
-      const K = z.siteId ?? k.config.get("elementSiteId"), ue = `${z.$element.data("alt") ?? ""}#asset:${z.id}${K ? `@${K}` : ""}:alt`, Z = this._isTransformUrl(z.url);
+      const K = z.siteId ?? k.config.get("elementSiteId"), ce = `${z.$element.data("alt") ?? ""}#asset:${z.id}${K ? `@${K}` : ""}:alt`, Z = this._isTransformUrl(z.url);
       if (!Z && T) {
         const xe = await this._getTransformUrl(z.id, T);
-        L.push({ src: xe, alt: ue });
+        j.push({ src: xe, alt: ce });
       } else {
         const xe = this._buildAssetUrl(
           z.id,
           z.url,
           Z ? m : T
         );
-        L.push({ src: xe, alt: ue });
+        j.push({ src: xe, alt: ce });
       }
     }
-    k.execute("insertImage", { source: L });
+    k.execute("insertImage", { source: j });
   }
   async _createImageEntry(h) {
     const m = this.editor, k = this._elementEditor, T = $(m.sourceElement).attr("name");
     k && T && await k.setFormValue(T, "*");
-    const L = m.config.get(
+    const j = m.config.get(
       "nestedElementAttributes"
     ), z = {
-      ...L
+      ...j
     };
     k && (await k.markDeltaNameAsModified(m.sourceElement.name), z.ownerId = k.getDraftElementId(
-      L.ownerId
+      j.ownerId
     ));
     let K;
     try {
@@ -225,8 +225,8 @@ class Sv extends Rb {
           }
         }
       );
-    } catch (ue) {
-      throw Craft.cp.displayError(), ue;
+    } catch (ce) {
+      throw Craft.cp.displayError(), ce;
     }
     m.commands.execute("insertEntry", {
       entryId: K.data.entryId,
@@ -299,11 +299,11 @@ class Sv extends Rb {
       "drop",
       async (k, T) => {
         h.editing.view, h.model;
-        const L = h.editing.mapper, z = T.dropRange;
+        const j = h.editing.mapper, z = T.dropRange;
         if (z) {
-          const K = z.start, ue = L.toModelPosition(K);
+          const K = z.start, ce = j.toModelPosition(K);
           h.model.change((Z) => {
-            Z.setSelection(ue, 0);
+            Z.setSelection(ce, 0);
           });
         }
       },
@@ -335,25 +335,25 @@ class Sv extends Rb {
       await this._createImageEntry(k.assetId);
       return;
     }
-    const T = this.editor.config.get("defaultTransform"), L = this._isTransformUrl(k.url);
+    const T = this.editor.config.get("defaultTransform"), j = this._isTransformUrl(k.url);
     let z;
-    !k.url || !L && T ? z = await this._getTransformUrl(k.assetId, T) : z = this._buildAssetUrl(
+    !k.url || !j && T ? z = await this._getTransformUrl(k.assetId, T) : z = this._buildAssetUrl(
       k.assetId,
       k.url,
-      L ? transform : T
+      j ? transform : T
     ), this.editor.execute("insertImage", { source: z, breakBlock: !0 });
   }
   /**
    * On Upload Failure.
    */
   _onUploadFailure(h, m = null) {
-    var ue, Z;
-    const k = h instanceof CustomEvent ? h.detail : (ue = m == null ? void 0 : m.jqXHR) == null ? void 0 : ue.responseJSON;
-    let { message: T, filename: L, errors: z } = k || {};
-    L = L || ((Z = m == null ? void 0 : m.files) == null ? void 0 : Z[0].name);
+    var ce, Z;
+    const k = h instanceof CustomEvent ? h.detail : (ce = m == null ? void 0 : m.jqXHR) == null ? void 0 : ce.responseJSON;
+    let { message: T, filename: j, errors: z } = k || {};
+    j = j || ((Z = m == null ? void 0 : m.files) == null ? void 0 : Z[0].name);
     let K = z ? Object.values(z).flat() : [];
     T || (K.length ? T = K.join(`
-`) : L ? T = Craft.t("app", "Upload failed for “{filename}”.", { filename: L }) : T = Craft.t("app", "Upload failed.")), Craft.cp.displayError(T), this.progressBar.hideProgressBar(), this.$container.removeClass("uploading");
+`) : j ? T = Craft.t("app", "Upload failed for “{filename}”.", { filename: j }) : T = Craft.t("app", "Upload failed.")), Craft.cp.displayError(T), this.progressBar.hideProgressBar(), this.$container.removeClass("uploading");
   }
 }
 /**
@@ -402,23 +402,23 @@ class Gb extends Us {
    * @fires execute
    */
   execute(h) {
-    const k = this.editor.model, T = this._element(), L = this._srcInfo(T);
+    const k = this.editor.model, T = this._element(), j = this._srcInfo(T);
     if (this.value = {
       transform: h.transform
-    }, L) {
-      const z = `#asset:${L.assetId}` + (h.transform ? `:transform:${h.transform}` : "");
+    }, j) {
+      const z = `#asset:${j.assetId}` + (h.transform ? `:transform:${h.transform}` : "");
       k.change((K) => {
-        const ue = L.src.replace(/#.*/, "") + z;
-        K.setAttribute("src", ue, T);
+        const ce = j.src.replace(/#.*/, "") + z;
+        K.setAttribute("src", ce, T);
       }), Craft.sendActionRequest("post", "ckeditor/ckeditor/image-url", {
         data: {
-          assetId: L.assetId,
+          assetId: j.assetId,
           transform: h.transform
         }
       }).then(({ data: K }) => {
-        k.change((ue) => {
+        k.change((ce) => {
           const Z = K.url + z;
-          ue.setAttribute("src", Z, T), K.width && ue.setAttribute("width", K.width, T), K.height && ue.setAttribute("height", K.height, T);
+          ce.setAttribute("src", Z, T), K.width && ce.setAttribute("width", K.width, T), K.height && ce.setAttribute("height", K.height, T);
         });
       });
     }
@@ -471,7 +471,7 @@ class Zb extends Tt {
     const m = this.editor, k = m.t, T = {
       name: "transformImage:original",
       value: null
-    }, L = [
+    }, j = [
       T,
       ...h.map((K) => ({
         label: K.name,
@@ -479,7 +479,7 @@ class Zb extends Tt {
         value: K.handle
       }))
     ], z = (K) => {
-      const ue = m.commands.get("transformImage"), Z = oo(K, Ab), xe = Z.buttonView;
+      const ce = m.commands.get("transformImage"), Z = oo(K, Ab), xe = Z.buttonView;
       return xe.set({
         tooltip: k("Resize image"),
         commandValue: null,
@@ -488,7 +488,7 @@ class Zb extends Tt {
         label: this._getOptionLabelValue(T),
         withText: !0,
         class: "ck-resize-image-button"
-      }), xe.bind("label").to(ue, "value", (ke) => {
+      }), xe.bind("label").to(ce, "value", (ke) => {
         if (!ke || !ke.transform)
           return this._getOptionLabelValue(T);
         const Te = h.find(
@@ -497,7 +497,7 @@ class Zb extends Tt {
         return Te ? Te.name : ke.transform;
       }), Z.bind("isEnabled").to(this), Ti(
         Z,
-        () => this._getTransformDropdownListItemDefinitions(L, ue),
+        () => this._getTransformDropdownListItemDefinitions(j, ce),
         {
           ariaLabel: k("Image resize list")
         }
@@ -528,7 +528,7 @@ class Zb extends Tt {
   _getTransformDropdownListItemDefinitions(h, m) {
     const k = new ro();
     return h.map((T) => {
-      const L = {
+      const j = {
         type: "button",
         model: new fr({
           commandName: "transformImage",
@@ -538,7 +538,7 @@ class Zb extends Tt {
           icon: null
         })
       };
-      L.model.bind("isOn").to(m, "value", Jb(T.value)), k.add(L);
+      j.model.bind("isOn").to(m, "value", Jb(T.value)), k.add(j);
     }), k;
   }
 }
@@ -553,7 +553,7 @@ function Jb(de) {
  * @copyright Copyright (c) Pixel & Tonic, Inc.
  * @license GPL-3.0-or-later
  */
-class Tv extends Tt {
+class Ov extends Tt {
   static get requires() {
     return [dp, Zb];
   }
@@ -621,8 +621,8 @@ class ev extends Us {
       let T = {
         allowSavingAsNew: !1,
         // todo: we might want to change that, but currently we're doing the same functionality as in Redactor
-        onSave: (L) => {
-          this._reloadImage(k.assetId, L);
+        onSave: (j) => {
+          this._reloadImage(k.assetId, j);
         },
         allowDegreeFractions: Craft.isImagick
       };
@@ -645,8 +645,8 @@ class ev extends Us {
           };
           Craft.sendActionRequest("POST", "assets/generate-transform", {
             data: K
-          }).then((ue) => {
-            let Z = this._getNewSrc(ue.data, z);
+          }).then((ce) => {
+            let Z = this._getNewSrc(ce.data, z);
             T.change((xe) => {
               xe.setAttribute("src", Z, z.element);
             });
@@ -657,8 +657,8 @@ class ev extends Us {
           };
           Craft.sendActionRequest("POST", "ckeditor/ckeditor/image-url", {
             data: K
-          }).then((ue) => {
-            let Z = this._getNewSrc(ue.data, z);
+          }).then((ce) => {
+            let Z = this._getNewSrc(ce.data, z);
             T.change((xe) => {
               xe.setAttribute("src", Z, z.element);
             });
@@ -679,11 +679,11 @@ class ev extends Us {
   _getAllImageAssets() {
     const m = this.editor.model, k = m.createRangeIn(m.document.getRoot());
     let T = [];
-    for (const L of k.getWalker({ ignoreElementEnd: !0 }))
-      if (L.item.is("element") && L.item.name === "imageBlock") {
-        let z = this._srcInfo(L.item);
+    for (const j of k.getWalker({ ignoreElementEnd: !0 }))
+      if (j.item.is("element") && j.item.name === "imageBlock") {
+        let z = this._srcInfo(j.item);
         z && T.push({
-          element: L.item,
+          element: j.item,
           srcInfo: z
         });
       }
@@ -728,13 +728,13 @@ class tv extends Tt {
    */
   _registerImageEditorButton() {
     const h = this.editor, m = h.t, k = h.commands.get("imageEditor"), T = () => {
-      const L = new Hn();
-      return L.set({
+      const j = new Hn();
+      return j.set({
         label: m("Edit Image"),
         withText: !0
-      }), L.bind("isEnabled").to(k), this.listenTo(L, "execute", (z) => {
+      }), j.bind("isEnabled").to(k), this.listenTo(j, "execute", (z) => {
         h.execute("imageEditor"), h.editing.view.focus();
-      }), L;
+      }), j;
     };
     h.ui.componentFactory.add("imageEditor", T);
   }
@@ -744,7 +744,7 @@ class tv extends Tt {
  * @copyright Copyright (c) Pixel & Tonic, Inc.
  * @license GPL-3.0-or-later
  */
-class Ov extends Tt {
+class Nv extends Tt {
   static get requires() {
     return [pp, tv];
   }
@@ -756,13 +756,13 @@ class nv extends Us {
   execute(h) {
     const m = this.editor, k = m.model.document.selection;
     if (!k.isCollapsed && k.getFirstRange()) {
-      const L = k.getSelectedElement();
+      const j = k.getSelectedElement();
       m.execute("insertParagraph", {
-        position: m.model.createPositionAfter(L)
+        position: m.model.createPositionAfter(j)
       });
     }
-    m.model.change((L) => {
-      const z = L.createElement("craftEntryModel", {
+    m.model.change((j) => {
+      const z = j.createElement("craftEntryModel", {
         ...Object.fromEntries(k.getAttributes()),
         cardHtml: h.cardHtml,
         entryId: h.entryId,
@@ -826,9 +826,9 @@ class rv extends Tt {
         // has to be lower case
       },
       model: (k, { writer: T }) => {
-        const L = k.getAttribute("data-card-html"), z = k.getAttribute("data-entry-id"), K = k.getAttribute("data-site-id") ?? null;
+        const j = k.getAttribute("data-card-html"), z = k.getAttribute("data-entry-id"), K = k.getAttribute("data-site-id") ?? null;
         return T.createElement("craftEntryModel", {
-          cardHtml: L,
+          cardHtml: j,
           entryId: z,
           siteId: K
         });
@@ -836,9 +836,9 @@ class rv extends Tt {
     }), h.for("editingDowncast").elementToElement({
       model: "craftEntryModel",
       view: (k, { writer: T }) => {
-        const L = k.getAttribute("entryId") ?? null, z = k.getAttribute("siteId") ?? null, K = T.createContainerElement("div", {
+        const j = k.getAttribute("entryId") ?? null, z = k.getAttribute("siteId") ?? null, K = T.createContainerElement("div", {
           class: "cke-entry-card",
-          "data-entry-id": L,
+          "data-entry-id": j,
           "data-site-id": z
         });
         return m(k, T, K), Ub(K, T);
@@ -846,14 +846,14 @@ class rv extends Tt {
     }), h.for("dataDowncast").elementToElement({
       model: "craftEntryModel",
       view: (k, { writer: T }) => {
-        const L = k.getAttribute("entryId") ?? null, z = k.getAttribute("siteId") ?? null;
+        const j = k.getAttribute("entryId") ?? null, z = k.getAttribute("siteId") ?? null;
         return T.createContainerElement("craft-entry", {
-          "data-entry-id": L,
+          "data-entry-id": j,
           "data-site-id": z
         });
       }
     });
-    const m = (k, T, L) => {
+    const m = (k, T, j) => {
       this._getCardHtml(k).then((z) => {
         const K = T.createRawElement(
           "div",
@@ -862,12 +862,12 @@ class rv extends Tt {
             Z.innerHTML = z.cardHtml, Craft.appendHeadHtml(z.headHtml), Craft.appendBodyHtml(z.bodyHtml);
           }
         );
-        T.insert(T.createPositionAt(L, 0), K);
-        const ue = this.editor;
-        ue.editing.view.focus(), setTimeout(() => {
-          Craft.cp.elementThumbLoader.load($(ue.ui.element));
-        }, 100), ue.model.change((Z) => {
-          ue.ui.update(), $(ue.sourceElement).trigger("keyup");
+        T.insert(T.createPositionAt(j, 0), K);
+        const ce = this.editor;
+        ce.editing.view.focus(), setTimeout(() => {
+          Craft.cp.elementThumbLoader.load($(ce.ui.element));
+        }, 100), ce.model.change((Z) => {
+          ce.ui.update(), $(ce.sourceElement).trigger("keyup");
         });
       });
     };
@@ -880,12 +880,12 @@ class rv extends Tt {
    * @private
    */
   async _getCardHtml(h) {
-    var K, ue, Z;
+    var K, ce, Z;
     let m = h.getAttribute("cardHtml") ?? null;
     if (m)
       return { cardHtml: m };
     let k = $(this.editor.sourceElement).parents(".field");
-    const T = $(k[0]).data("layout-element"), L = h.getAttribute("entryId") ?? null, z = h.getAttribute("siteId") ?? null;
+    const T = $(k[0]).data("layout-element"), j = h.getAttribute("entryId") ?? null, z = h.getAttribute("siteId") ?? null;
     try {
       const xe = this.editor, Te = $(xe.ui.view.element).closest(
         "form,.lp-editor-container"
@@ -896,7 +896,7 @@ class rv extends Tt {
         "ckeditor/ckeditor/entry-card-html",
         {
           data: {
-            entryId: L,
+            entryId: j,
             siteId: z,
             layoutElementUid: T
           }
@@ -904,7 +904,7 @@ class rv extends Tt {
       );
       return Le;
     } catch (xe) {
-      return console.error((K = xe == null ? void 0 : xe.response) == null ? void 0 : K.data), { cardHtml: '<div class="element card"><div class="card-content"><div class="card-heading"><div class="label error"><span>' + (((Z = (ue = xe == null ? void 0 : xe.response) == null ? void 0 : ue.data) == null ? void 0 : Z.message) || "An unknown error occurred.") + "</span></div></div></div></div>" };
+      return console.error((K = xe == null ? void 0 : xe.response) == null ? void 0 : K.data), { cardHtml: '<div class="element card"><div class="card-content"><div class="card-heading"><div class="label error"><span>' + (((Z = (ce = xe == null ? void 0 : xe.response) == null ? void 0 : ce.data) == null ? void 0 : Z.message) || "An unknown error occurred.") + "</span></div></div></div></div>" };
     }
   }
 }
@@ -920,7 +920,7 @@ class iv extends $t {
   constructor(h, m = {}) {
     super(h), this.set("isFocused", !1), this.entriesUi = m.entriesUi, this.editor = this.entriesUi.editor, this.entryType = m.entryType;
     const k = this.editor.commands.get("insertEntry");
-    let T = new Hn(), L = {
+    let T = new Hn(), j = {
       commandValue: this.entryType.model.commandValue,
       //entry type id
       label: this.entryType.model.label,
@@ -929,7 +929,7 @@ class iv extends $t {
         type: this.entryType.model.label
       })
     }, z = ["btn", "ck-reset_all-excluded"];
-    this.entryType.model.icon && z.push(["icon", "cp-icon"]), L.class = z.join(" "), this.entryType.model.withIcon && (L.icon = this.entryType.model.icon), T.set(L), this.listenTo(T, "execute", (K) => {
+    this.entryType.model.icon && z.push(["icon", "cp-icon"]), j.class = z.join(" "), this.entryType.model.withIcon && (j.icon = this.entryType.model.icon), T.set(j), this.listenTo(T, "execute", (K) => {
       this.entriesUi._showCreateEntrySlideout(K.source.commandValue);
     }), T.bind("isEnabled").to(k), this.setTemplate({
       tag: "div",
@@ -949,9 +949,9 @@ class av extends $t {
   constructor(h, m = {}) {
     super(h), this.bindTemplate, this.set("isFocused", !1), this.entriesUi = m.entriesUi, this.editor = this.entriesUi.editor;
     const k = m.entryTypes, T = this.editor.commands.get("insertEntry");
-    let L = new ro();
+    let j = new ro();
     k.forEach((K) => {
-      K.model.color && (K.model.class || (K.model.class = ""), K.model.class += "icon " + K.model.color), L.add(K);
+      K.model.color && (K.model.class || (K.model.class = ""), K.model.class += "icon " + K.model.color), j.add(K);
     });
     const z = oo(h);
     z.buttonView.set({
@@ -959,7 +959,7 @@ class av extends $t {
       icon: cp,
       tooltip: !0,
       withText: !1
-    }), z.bind("isEnabled").to(T), z.id = Craft.uuid(), Ti(z, () => L, {
+    }), z.bind("isEnabled").to(T), z.id = Craft.uuid(), Ti(z, () => j, {
       ariaLabel: Craft.t("ckeditor", "Entry types list")
     }), this.listenTo(z, "execute", (K) => {
       this.entriesUi._showCreateEntrySlideout(K.source.commandValue);
@@ -986,8 +986,8 @@ class sv extends $t {
       icon: cp,
       tooltip: !0,
       withText: !1
-    }), T.bind("isEnabled").to(k), T.id = Craft.uuid(), this.listenTo(T, "execute", (L) => {
-      this.entriesUi._showCreateEntrySlideout(L.source.commandValue);
+    }), T.bind("isEnabled").to(k), T.id = Craft.uuid(), this.listenTo(T, "execute", (j) => {
+      this.entriesUi._showCreateEntrySlideout(j.source.commandValue);
     }), this.setTemplate({
       tag: "div",
       attributes: {
@@ -1048,10 +1048,10 @@ class lv extends Tt {
     const h = this.editor.editing.view, m = h.document;
     h.addObserver(ov), this.editor.listenTo(m, "dblclick", (k, T) => {
       if (!this.editor.isReadOnly) {
-        const L = this.editor.editing.mapper.toModelElement(
+        const j = this.editor.editing.mapper.toModelElement(
           T.target.parent
         );
-        L.name === "craftEntryModel" && this._initEditEntrySlideout(T, L);
+        j.name === "craftEntryModel" && this._initEditEntrySlideout(T, j);
       }
     });
   }
@@ -1080,20 +1080,20 @@ class lv extends Tt {
       else {
         let k = this._getEntryTypeButtonsCollection(
           m ?? []
-        ), T = k.filter((z) => z.model.expanded), L = k.filter((z) => !z.model.expanded);
+        ), T = k.filter((z) => z.model.expanded), j = k.filter((z) => !z.model.expanded);
         T.forEach((z, K) => {
           this.editor.ui.componentFactory.add(
             `createEntry-${z.model.uid}`,
-            (ue) => new iv(this.editor.locale, {
+            (ce) => new iv(this.editor.locale, {
               entriesUi: this,
               entryType: z
             })
           );
-        }), L.length && this.editor.ui.componentFactory.add(
+        }), j.length && this.editor.ui.componentFactory.add(
           "createEntry",
           (z) => new av(this.editor.locale, {
             entriesUi: this,
-            entryTypes: L
+            entryTypes: j
           })
         );
       }
@@ -1174,9 +1174,9 @@ class lv extends Tt {
    * @private
    */
   _showEditEntrySlideout(h, m, k) {
-    const T = this.editor, L = T.model, z = this.getElementEditor();
+    const T = this.editor, j = T.model, z = this.getElementEditor();
     let K = this._getCardElement(h);
-    const ue = K.data("owner-id");
+    const ce = K.data("owner-id");
     let Z = {
       siteId: m
     }, xe = K.parents(".field");
@@ -1193,7 +1193,7 @@ class lv extends Tt {
         if (K !== null && Garnish.hasAttr(K, "data-owner-is-canonical") && (!z || !z.settings.isUnpublishedDraft)) {
           await ke.elementEditor.checkForm(!0, !0);
           let Te = $(T.sourceElement).attr("name");
-          z && Te && await z.setFormValue(Te, "*"), z && z.settings.draftId && ke.elementEditor.settings.draftId && (ke.elementEditor.settings.saveParams || (ke.elementEditor.settings.saveParams = {}), ke.elementEditor.settings.saveParams.action = "elements/save-nested-element-for-derivative", ke.elementEditor.settings.saveParams.newOwnerId = z.getDraftElementId(ue));
+          z && Te && await z.setFormValue(Te, "*"), z && z.settings.draftId && ke.elementEditor.settings.draftId && (ke.elementEditor.settings.saveParams || (ke.elementEditor.settings.saveParams = {}), ke.elementEditor.settings.saveParams.action = "elements/save-nested-element-for-derivative", ke.elementEditor.settings.saveParams.newOwnerId = z.getDraftElementId(ce));
         }
       },
       onSubmit: (Te) => {
@@ -1204,7 +1204,7 @@ class lv extends Tt {
       }
     });
     ke.on("beforeClose", () => {
-      L.change((Te) => {
+      j.change((Te) => {
         Te.setSelection(Te.createPositionAfter(k)), T.editing.view.focus();
       });
     }), ke.on("close", () => {
@@ -1219,12 +1219,12 @@ class lv extends Tt {
    */
   async _showCreateEntrySlideout(h) {
     var ke, Te;
-    const m = this.editor, k = m.model, L = k.document.selection.getFirstRange(), z = m.config.get(
+    const m = this.editor, k = m.model, j = k.document.selection.getFirstRange(), z = m.config.get(
       "nestedElementAttributes"
     ), K = Object.assign({}, z, {
       typeId: h
-    }), ue = this.getElementEditor();
-    ue && (await ue.markDeltaNameAsModified(m.sourceElement.name), K.ownerId = ue.getDraftElementId(
+    }), ce = this.getElementEditor();
+    ce && (await ce.markDeltaNameAsModified(m.sourceElement.name), K.ownerId = ce.getDraftElementId(
       z.ownerId
     ));
     let Z;
@@ -1258,7 +1258,7 @@ class lv extends Tt {
         Le.setSelection(
           Le.createPositionAt(
             m.model.document.getRoot(),
-            L.end.path[0]
+            j.end.path[0]
           )
         );
       }), m.editing.view.focus();
@@ -1311,12 +1311,12 @@ class uv extends Tt {
       h.for("downcast").attributeToElement({
         model: this.conversionData[m].model,
         view: (k, { writer: T }) => {
-          const L = T.createAttributeElement(
+          const j = T.createAttributeElement(
             "a",
             { [this.conversionData[m].view]: k },
             { priority: 5 }
           );
-          return T.setCustomProperty("link", !0, L), L;
+          return T.setCustomProperty("link", !0, j), j;
         }
       }), h.for("upcast").attributeToAttribute({
         view: {
@@ -1331,12 +1331,12 @@ class uv extends Tt {
     h.for("editingDowncast").add((m) => {
       m.on(
         "attribute:linkHref",
-        (k, T, { mapper: L, writer: z }) => {
+        (k, T, { mapper: j, writer: z }) => {
           if (!T.attributeNewValue || !T.item.is("$textProxy"))
             return;
-          const K = L.toViewRange(T.range);
-          for (const ue of K.getItems())
-            for (const Z of ue.getAncestors())
+          const K = j.toViewRange(T.range);
+          for (const ce of K.getItems())
+            for (const Z of ce.getAncestors())
               Z.is("attributeElement", "a") && Z.hasAttribute("href") && !Z.getCustomProperty("link") && z.setCustomProperty("link", !0, Z);
         },
         { priority: "low" }
@@ -1348,15 +1348,15 @@ class uv extends Tt {
     let k = !1;
     m.on(
       "execute",
-      (T, L) => {
+      (T, j) => {
         if (k) {
           k = !1;
           return;
         }
         T.stop(), k = !0;
-        const z = L[3] || {}, K = h.model.document.selection;
-        h.model.change((ue) => {
-          h.execute("link", ...L);
+        const z = j[3] || {}, K = h.model.document.selection;
+        h.model.change((ce) => {
+          h.execute("link", ...j);
           const Z = K.getFirstPosition();
           let xe = null;
           if (K.isCollapsed) {
@@ -1366,7 +1366,7 @@ class uv extends Tt {
               "linkHref",
               ke.getAttribute("linkHref"),
               h.model
-            ) : ue.createRangeOn(ke);
+            ) : ce.createRangeOn(ke);
           }
           this.conversionData.forEach((ke) => {
             const Te = fp(
@@ -1374,14 +1374,14 @@ class uv extends Tt {
               z[ke.model]
             );
             if (K.isCollapsed)
-              Te !== void 0 ? ue.setAttribute(ke.model, Te, xe) : ue.removeAttribute(ke.model, xe);
+              Te !== void 0 ? ce.setAttribute(ke.model, Te, xe) : ce.removeAttribute(ke.model, xe);
             else {
               const Le = h.model.schema.getValidRanges(
                 K.getRanges(),
                 ke.model
               );
               for (const it of Le)
-                Te !== void 0 ? ue.setAttribute(ke.model, Te, it) : ue.removeAttribute(ke.model, it);
+                Te !== void 0 ? ce.setAttribute(ke.model, Te, it) : ce.removeAttribute(ke.model, it);
             }
           });
         });
@@ -1391,26 +1391,26 @@ class uv extends Tt {
   }
   _adjustUnlinkCommand() {
     const h = this.editor, m = h.commands.get("unlink"), { model: k } = h, { selection: T } = k.document;
-    let L = !1;
+    let j = !1;
     m.on(
       "execute",
       (z) => {
-        L || (z.stop(), k.change(() => {
-          L = !0, h.execute("unlink"), L = !1, k.change((K) => {
-            let ue;
+        j || (z.stop(), k.change(() => {
+          j = !0, h.execute("unlink"), j = !1, k.change((K) => {
+            let ce;
             this.conversionData.forEach((Z) => {
-              T.isCollapsed ? ue = [
+              T.isCollapsed ? ce = [
                 rp(
                   T.getFirstPosition(),
                   Z.model,
                   T.getAttribute(Z.model),
                   k
                 )
-              ] : ue = k.schema.getValidRanges(
+              ] : ce = k.schema.getValidRanges(
                 T.getRanges(),
                 Z.model
               );
-              for (const xe of ue)
+              for (const xe of ce)
                 K.removeAttribute(Z.model, xe);
             });
           });
@@ -1451,8 +1451,8 @@ class dv extends $t {
     const h = this.linkUi, m = h._linkUI, k = this.linkOption;
     this.element.addEventListener("click", function(T) {
       if (this.children[0].classList.contains("add") || T.target.classList.contains("ck-button__label")) {
-        const L = m.formView.displayedTextInputView.fieldView.element.value;
-        m._hideUI(!1), h._showElementSelectorModal(k, L);
+        const j = m.formView.displayedTextInputView.fieldView.element.value;
+        m._hideUI(!1), h._showElementSelectorModal(k, j);
       }
     }), this.element.children.length == 0 && Craft.sendActionRequest(
       "POST",
@@ -1477,7 +1477,7 @@ class dv extends $t {
         }
       }
     ).then((T) => {
-      var L, z, K, ue;
+      var j, z, K, ce;
       if (Object.keys(T.data.elements).length > 0) {
         if (Craft.isMultiSite && this.linkUi.sitesView != null)
           for (const [ke, Te] of Object.entries(
@@ -1502,11 +1502,11 @@ class dv extends $t {
             }
           }
         ];
-        Craft.addActionsToChip(Z, xe), (z = (L = this.linkUi.sitesView) == null ? void 0 : L.siteDropdownView) != null && z.buttonView && ((K = this.linkUi.sitesView) == null || K.siteDropdownView.buttonView.set(
+        Craft.addActionsToChip(Z, xe), (z = (j = this.linkUi.sitesView) == null ? void 0 : j.siteDropdownView) != null && z.buttonView && ((K = this.linkUi.sitesView) == null || K.siteDropdownView.buttonView.set(
           "isVisible",
           !0
         )), h._alignFocus();
-      } else if (((ue = this.linkUi.previousLinkValue) == null ? void 0 : ue.length) > 0) {
+      } else if (((ce = this.linkUi.previousLinkValue) == null ? void 0 : ce.length) > 0) {
         const { formView: Z } = this.linkUi._linkUI;
         Z.urlInputView.fieldView.set(
           "value",
@@ -1519,8 +1519,8 @@ class dv extends $t {
           class: "btn add icon dashed"
         }), this.button.render(), this.element.innerHTML = this.button.element.outerHTML;
     }).catch((T) => {
-      var L, z, K, ue;
-      throw Craft.cp.displayError((z = (L = T == null ? void 0 : T.response) == null ? void 0 : L.data) == null ? void 0 : z.message), ((ue = (K = T == null ? void 0 : T.response) == null ? void 0 : K.data) == null ? void 0 : ue.message) ?? T;
+      var j, z, K, ce;
+      throw Craft.cp.displayError((z = (j = T == null ? void 0 : T.response) == null ? void 0 : j.data) == null ? void 0 : z.message), ((ce = (K = T == null ? void 0 : T.response) == null ? void 0 : K.data) == null ? void 0 : ce.message) ?? T;
     });
   }
 }
@@ -1579,18 +1579,18 @@ class pv extends $t {
         }
       ])
     ), this.siteDropdownView.on("execute", (T) => {
-      const L = this.linkUi._urlInputRefMatch(this.localizedRefHandleRE);
-      if (!L) {
+      const j = this.linkUi._urlInputRefMatch(this.localizedRefHandleRE);
+      if (!j) {
         console.warn(
           `No reference tag hash present in URL: ${this.linkUi._urlInputValue()}`
         );
         return;
       }
       const { siteId: z } = T.source;
-      let K = L[1];
+      let K = j[1];
       z && (K += `@${z}`), this.linkUi.previousLinkValue = this.linkUi._urlInputValue();
-      const ue = this.linkUi._urlInputValue().replace(L[0], K);
-      h.urlInputView.fieldView.set("value", ue), this._toggleSiteDropdownView();
+      const ce = this.linkUi._urlInputValue().replace(j[0], K);
+      h.urlInputView.fieldView.set("value", ce), this._toggleSiteDropdownView();
     }), this.listenTo(k, "change:value", () => {
       this._toggleSiteDropdownView();
     }), this.listenTo(k, "input", () => {
@@ -1649,8 +1649,8 @@ class fv extends $t {
     const { formView: m } = this.linkUi._linkUI;
     if (h.target.open) {
       const k = m._focusables.getIndex(this);
-      this.advancedChildren._items.forEach((T, L) => {
-        m._focusables.add(T, k + L + 1), m.focusTracker.add(T.element, k + L + 1);
+      this.advancedChildren._items.forEach((T, j) => {
+        m._focusables.add(T, k + j + 1), m.focusTracker.add(T.element, k + j + 1);
       });
     } else
       this.advancedChildren._items.forEach((k, T) => {
@@ -1683,9 +1683,9 @@ class hv extends Tt {
       `(.+)(#((?:${m})):(\\d+))(?:@(\\d+))?`
     ), this._modifyFormViewTemplate(), this._balloon.on(
       "set:visibleView",
-      (k, T, L, z) => {
+      (k, T, j, z) => {
         const { formView: K } = this._linkUI;
-        L === z || L !== K || this._alignFocus();
+        j === z || j !== K || this._alignFocus();
       }
     );
   }
@@ -1744,8 +1744,8 @@ class hv extends Tt {
       ])
     ), k.isEmpty && this._showLinkTypeForm("default"), this.linkTypeDropdownView.on("execute", (T) => {
       if (T.source.linkOption) {
-        const L = T.source.linkOption;
-        this._selectLinkTypeDropdownItem(L.refHandle), this._showLinkTypeForm(L, h);
+        const j = T.source.linkOption;
+        this._selectLinkTypeDropdownItem(j.refHandle), this._showLinkTypeForm(j, h);
       } else
         this._selectLinkTypeDropdownItem("default"), this._showLinkTypeForm("default");
     }), this.listenTo(k, "change:value", () => {
@@ -1824,9 +1824,9 @@ class hv extends Tt {
    * Place the link type fields in the form.
    */
   _showLinkTypeForm(h) {
-    var K, ue, Z, xe;
-    const { formView: m } = this._linkUI, { children: k } = m, { urlInputView: T } = m, { displayedTextInputView: L } = m;
-    L.focus(), this.linkTypeWrapperView !== null && k.remove(this.linkTypeWrapperView), h === "default" ? (this.elementInputView = T, this.sitesView !== null && (ue = (K = this.sitesView) == null ? void 0 : K.siteDropdownView) != null && ue.buttonView && this.sitesView.siteDropdownView.buttonView.set("isVisible", !1)) : (this.elementInputView = new dv(m.locale, {
+    var K, ce, Z, xe;
+    const { formView: m } = this._linkUI, { children: k } = m, { urlInputView: T } = m, { displayedTextInputView: j } = m;
+    j.focus(), this.linkTypeWrapperView !== null && k.remove(this.linkTypeWrapperView), h === "default" ? (this.elementInputView = T, this.sitesView !== null && (ce = (K = this.sitesView) == null ? void 0 : K.siteDropdownView) != null && ce.buttonView && this.sitesView.siteDropdownView.buttonView.set("isVisible", !1)) : (this.elementInputView = new dv(m.locale, {
       linkUi: this,
       linkOption: h,
       value: this._urlInputValue()
@@ -1865,12 +1865,12 @@ class hv extends Tt {
    * Show element selector modal for given element type (link option).
    */
   _showElementSelectorModal(h, m) {
-    const k = this.editor, T = k.model, L = T.document.selection, z = L.isCollapsed, K = L.getFirstRange(), ue = this._linkUI._getSelectedLinkElement(), Z = () => {
+    const k = this.editor, T = k.model, j = T.document.selection, z = j.isCollapsed, K = j.getFirstRange(), ce = this._linkUI._getSelectedLinkElement(), Z = () => {
       k.editing.view.focus(), !z && K && T.change((xe) => {
         xe.setSelection(K);
       }), this._linkUI._hideFakeVisualSelection();
     };
-    ue || this._linkUI._showFakeVisualSelection(), Craft.createElementSelectorModal(h.elementType, {
+    ce || this._linkUI._showFakeVisualSelection(), Craft.createElementSelectorModal(h.elementType, {
       storageKey: `ckeditor:${this.pluginName}:${h.elementType}`,
       sources: h.sources,
       criteria: h.criteria,
@@ -1880,7 +1880,7 @@ class hv extends Tt {
         var ke;
         if (xe.length) {
           const Te = xe[0], Le = ((ke = this.urlSuffixInputView) == null ? void 0 : ke.fieldView.element.value.trim()) ?? "", it = `${Te.url}${Le}#${h.refHandle}:${Te.id}@${Te.siteId}`;
-          if (k.editing.view.focus(), (!z || ue) && K) {
+          if (k.editing.view.focus(), (!z || ce) && K) {
             T.change((Ht) => {
               Ht.setSelection(K);
             });
@@ -1898,7 +1898,7 @@ class hv extends Tt {
                 mt !== void 0 && (Ht[Ye.model] = mt);
               });
               const wn = m || Te.label;
-              if (It.insertText(wn, Ht, L.getFirstPosition()), K instanceof Hb)
+              if (It.insertText(wn, Ht, j.getFirstPosition()), K instanceof Hb)
                 try {
                   const Ye = K.clone();
                   Ye.end.path[1] += wn.length, It.setSelection(Ye);
@@ -1933,44 +1933,44 @@ class hv extends Tt {
     this.advancedView = new fv(m.locale, {
       linkUi: this
     }), k.add(this.advancedView, 3);
-    for (const L of this.advancedLinkFields) {
-      let z = (T = L.conversion) == null ? void 0 : T.model;
+    for (const j of this.advancedLinkFields) {
+      let z = (T = j.conversion) == null ? void 0 : T.model;
       if (z && typeof m[z] > "u")
-        if (L.conversion.type === "bool") {
+        if (j.conversion.type === "bool") {
           const K = new Bb();
           K.set({
             withText: !0,
-            label: L.label,
+            label: j.label,
             isToggleable: !0
-          }), L.tooltip && (K.tooltip = L.tooltip), this.advancedView.advancedChildren.add(K), m[z] = K, m[z].bind("isOn").to(h, z, (ue) => ue === void 0 ? (m[z].element.value = "", !1) : (m[z].element.value = L.conversion.value, !0)), K.on("execute", () => {
-            K.isOn ? (K.isOn = !1, m[z].element.value = "") : (K.isOn = !0, m[z].element.value = L.conversion.value);
+          }), j.tooltip && (K.tooltip = j.tooltip), this.advancedView.advancedChildren.add(K), m[z] = K, m[z].bind("isOn").to(h, z, (ce) => ce === void 0 ? (m[z].element.value = "", !1) : (m[z].element.value = j.conversion.value, !0)), K.on("execute", () => {
+            K.isOn ? (K.isOn = !1, m[z].element.value = "") : (K.isOn = !0, m[z].element.value = j.conversion.value);
           });
         } else {
-          let K = this._addLabeledField(L);
+          let K = this._addLabeledField(j);
           m[z] = K, m[z].fieldView.bind("value").to(h, z), m[z].fieldView.element.value = h[z] || "";
         }
-      else if (L.value === "urlSuffix") {
-        this.urlSuffixInputView = this._addLabeledField(L), this.listenTo(
+      else if (j.value === "urlSuffix") {
+        this.urlSuffixInputView = this._addLabeledField(j), this.listenTo(
           this.urlSuffixInputView.fieldView,
           "change:isFocused",
-          (ue, Z, xe, ke) => {
+          (ce, Z, xe, ke) => {
             if (xe !== ke && !xe) {
               if (this._urlInputValue().trim() === "")
                 return;
-              this._applyUrlSuffix(ue.source.element.value);
+              this._applyUrlSuffix(ce.source.element.value);
             }
           }
-        ), this.listenTo(m.urlInputView.fieldView, "change:value", (ue) => {
+        ), this.listenTo(m.urlInputView.fieldView, "change:value", (ce) => {
           this._toggleUrlSuffixInputView(
             this.urlSuffixInputView,
-            ue.source.isEmpty
+            ce.source.isEmpty
           );
         });
         let K = !1;
         this.listenTo(
           m.urlInputView.fieldView,
           "change:isFocused",
-          (ue, Z, xe) => {
+          (ce, Z, xe) => {
             var Le;
             const ke = this._urlInputValue().trim() === "";
             if (xe && (K = ke), ke)
@@ -1982,7 +1982,7 @@ class hv extends Tt {
             }
             this._toggleUrlSuffixInputView(
               this.urlSuffixInputView,
-              ue.source.isEmpty
+              ce.source.isEmpty
             );
           }
         );
@@ -2027,7 +2027,7 @@ class hv extends Tt {
       let m = new URL(h);
       return m.search + m.hash;
     } catch {
-      let [k, T] = h.split("#"), [L, z] = k.split("?");
+      let [k, T] = h.split("#"), [j, z] = k.split("?");
       return T = T ? "#" + T : "", z = z ? "?" + z : "", z + T;
     }
   }
@@ -2041,13 +2041,13 @@ class hv extends Tt {
       let z = new URL(k);
       T = k.replace(z.hash, "").replace(z.search, "");
     } catch {
-      let [K, ue] = k.split("#"), [Z, xe] = K.split("?");
+      let [K, ce] = k.split("#"), [Z, xe] = K.split("?");
     }
-    const L = this._urlInputValue().replace(
+    const j = this._urlInputValue().replace(
       k,
       T + h
     );
-    m.urlInputView.fieldView.set("value", L);
+    m.urlInputView.fieldView.set("value", j);
   }
   /**
    * When link form is submitted, pass the advanced field values the link command.
@@ -2062,7 +2062,7 @@ class hv extends Tt {
         let T = this._getAdvancedFieldValues();
         m.once(
           "execute",
-          (L, z) => {
+          (j, z) => {
             z[3] = z[3] ? Object.assign(z[3], T) : T;
           },
           { priority: "highest" }
@@ -2094,7 +2094,7 @@ class hv extends Tt {
     }), m;
   }
 }
-class Nv extends Tt {
+class Pv extends Tt {
   static get requires() {
     return [uv, hv];
   }
@@ -2114,7 +2114,7 @@ function yv() {
         if (typeof document > "u") return;
         let T = document.createElement("style");
         k.styleId && (T.id = k.styleId);
-        for (let L of Object.keys(k.attributes || {})) T.setAttribute(L, k.attributes[L]);
+        for (let j of Object.keys(k.attributes || {})) T.setAttribute(j, k.attributes[j]);
         T.setAttribute("data-cke-inspector", "true"), T.appendChild(document.createTextNode(m)), document.head.appendChild(T);
       })(`.ck-inspector{--ck-inspector-color-tab-background-hover:#00000012;--ck-inspector-color-tab-active-border:#0dacef}.ck-inspector .ck-inspector-horizontal-nav{-webkit-user-select:none;user-select:none;flex-direction:row;align-self:stretch;display:flex}.ck-inspector .ck-inspector-horizontal-nav .ck-inspector-horizontal-nav__item{-webkit-appearance:none;background:0 0;border:0;border-bottom:2px solid #0000;align-self:stretch;padding:.5em 1em}.ck-inspector .ck-inspector-horizontal-nav .ck-inspector-horizontal-nav__item:hover{background:var(--ck-inspector-color-tab-background-hover)}.ck-inspector .ck-inspector-horizontal-nav .ck-inspector-horizontal-nav__item.ck-inspector-horizontal-nav__item_active{border-bottom-color:var(--ck-inspector-color-tab-active-border)}.ck-inspector{--ck-inspector-navbox-empty-background:#fafafa}.ck-inspector .ck-inspector-navbox{flex-direction:column;align-items:stretch;height:100%;display:flex}.ck-inspector .ck-inspector-navbox .ck-inspector-navbox__navigation{border-bottom:1px solid var(--ck-inspector-color-border);-webkit-user-select:none;user-select:none;flex-flow:row;align-items:center;width:100%;min-height:30px;max-height:30px;display:flex}.ck-inspector .ck-inspector-navbox .ck-inspector-navbox__content{flex-direction:row;height:100%;display:flex;overflow:hidden}.ck-inspector{--ck-inspector-icon-size:19px;--ck-inspector-button-size:calc(4px + var(--ck-inspector-icon-size));--ck-inspector-color-button:#777;--ck-inspector-color-button-hover:#222;--ck-inspector-color-button-on:#0f79e2}.ck-inspector .ck-inspector-button{width:var(--ck-inspector-button-size);height:var(--ck-inspector-button-size);color:var(--ck-inspector-color-button);border:0;border-radius:2px;padding:2px;overflow:hidden}.ck-inspector .ck-inspector-button.ck-inspector-button_on,.ck-inspector .ck-inspector-button.ck-inspector-button_on:hover{color:var(--ck-inspector-color-button-on);opacity:1}.ck-inspector .ck-inspector-button.ck-inspector-button_disabled{opacity:.3}.ck-inspector .ck-inspector-button>span{display:none}.ck-inspector .ck-inspector-button:hover{color:var(--ck-inspector-color-button-hover)}.ck-inspector .ck-inspector-button svg{width:var(--ck-inspector-icon-size);height:var(--ck-inspector-icon-size)}.ck-inspector .ck-inspector-button svg,.ck-inspector .ck-inspector-button svg *{fill:currentColor}.ck-inspector{--ck-inspector-explorer-width:300px}.ck-inspector .ck-inspector-pane{width:100%;display:flex}.ck-inspector .ck-inspector-pane.ck-inspector-pane_empty{background:var(--ck-inspector-navbox-empty-background);justify-content:center;align-items:center;padding:1em}.ck-inspector .ck-inspector-pane.ck-inspector-pane_empty p{text-align:center;align-self:center;width:100%}.ck-inspector .ck-inspector-pane>.ck-inspector-navbox:last-child{min-width:var(--ck-inspector-explorer-width);width:var(--ck-inspector-explorer-width)}.ck-inspector .ck-inspector-pane.ck-inspector-pane_vsplit>.ck-inspector-navbox:first-child{border-right:1px solid var(--ck-inspector-color-border);flex:auto;overflow:hidden}.ck-inspector .ck-inspector-pane.ck-inspector-pane_vsplit>.ck-inspector-navbox:first-child .ck-inspector-navbox__navigation{align-items:center}.ck-inspector .ck-inspector-pane.ck-inspector-pane_vsplit>.ck-inspector-navbox:first-child .ck-inspector-tree__config label{margin:0 .5em}.ck-inspector .ck-inspector-pane.ck-inspector-pane_vsplit>.ck-inspector-navbox:first-child .ck-inspector-tree__config input+label{margin-right:1em}.ck-inspector-side-pane{position:relative}.ck-inspector{--ck-inspector-color-tree-node-hover:#eaf2fb;--ck-inspector-color-tree-node-name:#882680;--ck-inspector-color-tree-node-attribute-name:#8a8a8a;--ck-inspector-color-tree-node-tag:#aaa;--ck-inspector-color-tree-node-attribute:#9a4819;--ck-inspector-color-tree-node-attribute-value:#2a43ac;--ck-inspector-color-tree-text-border:#b7b7b7;--ck-inspector-color-tree-node-border-hover:#b0c6e0;--ck-inspector-color-tree-content-delimiter:#ddd;--ck-inspector-color-tree-node-active-bg:#f5faff;--ck-inspector-color-tree-node-name-active-bg:#2b98f0;--ck-inspector-color-tree-node-inactive:#8a8a8a;--ck-inspector-color-tree-selection:#ff1744;--ck-inspector-color-tree-position:black;--ck-inspector-color-comment:green}.ck-inspector .ck-inspector-tree{background:var(--ck-inspector-color-white);-webkit-user-select:none;user-select:none;width:100%;height:100%;padding:1em;overflow:auto}.ck-inspector-tree .ck-inspector-tree-node__attribute{font:inherit;color:var(--ck-inspector-color-tree-node-tag);margin-left:.4em}.ck-inspector-tree .ck-inspector-tree-node__attribute .ck-inspector-tree-node__attribute__name{color:var(--ck-inspector-color-tree-node-attribute)}.ck-inspector-tree .ck-inspector-tree-node__attribute .ck-inspector-tree-node__attribute__value{color:var(--ck-inspector-color-tree-node-attribute-value)}.ck-inspector-tree .ck-inspector-tree-node__attribute .ck-inspector-tree-node__attribute__value:before{content:"=\\""}.ck-inspector-tree .ck-inspector-tree-node__attribute .ck-inspector-tree-node__attribute__value:after{content:"\\""}.ck-inspector-tree .ck-inspector-tree-node .ck-inspector-tree-node__name{color:var(--ck-inspector-color-tree-node-name);border-left:1px solid #0000;width:100%;padding:0 .1em;display:inline-block}.ck-inspector-tree .ck-inspector-tree-node .ck-inspector-tree-node__name:hover{background:var(--ck-inspector-color-tree-node-hover)}.ck-inspector-tree .ck-inspector-tree-node .ck-inspector-tree-node__content{border-left:1px solid var(--ck-inspector-color-tree-content-delimiter);white-space:pre-wrap;padding:1px .5em 1px 1.5em}.ck-inspector-tree .ck-inspector-tree-node:not(.ck-inspector-tree-node_tagless) .ck-inspector-tree-node__name>.ck-inspector-tree-node__name__bracket_open:after{content:"<";color:var(--ck-inspector-color-tree-node-tag)}.ck-inspector-tree .ck-inspector-tree-node:not(.ck-inspector-tree-node_tagless) .ck-inspector-tree-node__name .ck-inspector-tree-node__name__bracket_close:after{content:">";color:var(--ck-inspector-color-tree-node-tag)}.ck-inspector-tree .ck-inspector-tree-node:not(.ck-inspector-tree-node_tagless).ck-inspector-tree-node_empty .ck-inspector-tree-node__name:after{content:" />"}.ck-inspector-tree .ck-inspector-tree-node.ck-inspector-tree-node_tagless .ck-inspector-tree-node__content{display:none}.ck-inspector-tree .ck-inspector-tree-node.ck-inspector-tree-node_active>.ck-inspector-tree-node__name:not(.ck-inspector-tree-node__name_close),.ck-inspector-tree .ck-inspector-tree-node.ck-inspector-tree-node_active>.ck-inspector-tree-node__name:not(.ck-inspector-tree-node__name_close) :not(.ck-inspector-tree__position),.ck-inspector-tree .ck-inspector-tree-node.ck-inspector-tree-node_active>.ck-inspector-tree-node__name:not(.ck-inspector-tree-node__name_close)>.ck-inspector-tree-node__name__bracket:after{background:var(--ck-inspector-color-tree-node-name-active-bg);color:var(--ck-inspector-color-white)}.ck-inspector-tree .ck-inspector-tree-node.ck-inspector-tree-node_active>.ck-inspector-tree-node__content,.ck-inspector-tree .ck-inspector-tree-node.ck-inspector-tree-node_active>.ck-inspector-tree-node__name_close{background:var(--ck-inspector-color-tree-node-active-bg)}.ck-inspector-tree .ck-inspector-tree-node.ck-inspector-tree-node_active>.ck-inspector-tree-node__content{border-left-color:var(--ck-inspector-color-tree-node-name-active-bg)}.ck-inspector-tree .ck-inspector-tree-node.ck-inspector-tree-node_active>.ck-inspector-tree-node__name{border-left:1px solid var(--ck-inspector-color-tree-node-name-active-bg)}.ck-inspector-tree .ck-inspector-tree-node.ck-inspector-tree-node_disabled{opacity:.8}.ck-inspector-tree .ck-inspector-tree-node.ck-inspector-tree-node_disabled .ck-inspector-tree-node__name,.ck-inspector-tree .ck-inspector-tree-node.ck-inspector-tree-node_disabled .ck-inspector-tree-node__name *{color:var(--ck-inspector-color-tree-node-inactive)}.ck-inspector-tree .ck-inspector-tree-text{margin-bottom:1px;display:block}.ck-inspector-tree .ck-inspector-tree-text .ck-inspector-tree-node__content{border:1px dotted var(--ck-inspector-color-tree-text-border);word-break:break-all;border-radius:2px;margin-right:1px;padding:0 1px;display:inline-block}.ck-inspector-tree .ck-inspector-tree-text .ck-inspector-tree-text__attributes:not(:empty){margin-right:.5em}.ck-inspector-tree .ck-inspector-tree-text .ck-inspector-tree-text__attributes .ck-inspector-tree-node__attribute{background:var(--ck-inspector-color-tree-node-attribute-name);border-radius:2px;padding:0 .5em}.ck-inspector-tree .ck-inspector-tree-text .ck-inspector-tree-text__attributes .ck-inspector-tree-node__attribute+.ck-inspector-tree-node__attribute{margin-left:.2em}.ck-inspector-tree .ck-inspector-tree-text .ck-inspector-tree-text__attributes .ck-inspector-tree-node__attribute>*{color:var(--ck-inspector-color-white)}.ck-inspector-tree .ck-inspector-tree-text .ck-inspector-tree-text__attributes .ck-inspector-tree-node__attribute:first-child{margin-left:0}.ck-inspector-tree .ck-inspector-tree-text.ck-inspector-tree-node_active .ck-inspector-tree-node__content{border-style:solid;border-color:var(--ck-inspector-color-tree-node-name-active-bg)}.ck-inspector-tree .ck-inspector-tree-text.ck-inspector-tree-node_active .ck-inspector-tree-node__attribute{background:var(--ck-inspector-color-white)}.ck-inspector-tree .ck-inspector-tree-text.ck-inspector-tree-node_active .ck-inspector-tree-node__attribute>*{color:var(--ck-inspector-color-tree-node-name-active-bg)}.ck-inspector-tree .ck-inspector-tree-text.ck-inspector-tree-node_active>.ck-inspector-tree-node__content{background:var(--ck-inspector-color-tree-node-name-active-bg);color:var(--ck-inspector-color-white)}.ck-inspector-tree .ck-inspector-tree-text:not(.ck-inspector-tree-node_active) .ck-inspector-tree-node__content:hover{background:var(--ck-inspector-color-tree-node-hover);border-style:solid;border-color:var(--ck-inspector-color-tree-node-border-hover)}.ck-inspector-tree.ck-inspector-tree_text-direction_ltr .ck-inspector-tree-node__content{direction:ltr}.ck-inspector-tree.ck-inspector-tree_text-direction_rtl .ck-inspector-tree-node__content{direction:rtl}.ck-inspector-tree.ck-inspector-tree_text-direction_rtl .ck-inspector-tree-node__content .ck-inspector-tree-node__name{direction:ltr}.ck-inspector-tree.ck-inspector-tree_text-direction_rtl .ck-inspector-tree__position{transform:rotate(180deg)}.ck-inspector-tree .ck-inspector-tree-comment{color:var(--ck-inspector-color-comment);font-style:italic}.ck-inspector-tree .ck-inspector-tree-comment a{color:inherit;text-decoration:underline}.ck-inspector-tree_compact-text .ck-inspector-tree-text,.ck-inspector-tree_compact-text .ck-inspector-tree-text .ck-inspector-tree-node__content{display:inline}.ck-inspector .ck-inspector__tree__navigation{border-bottom:1px solid var(--ck-inspector-color-border);padding:.5em 1em}.ck-inspector .ck-inspector__tree__navigation label{margin-right:.5em}.ck-inspector-tree .ck-inspector-tree__position{cursor:default;pointer-events:none;vertical-align:top;height:100%;display:inline-block;position:relative}.ck-inspector-tree .ck-inspector-tree__position:after{content:"";border:1px solid var(--ck-inspector-color-tree-position);width:0;margin-left:-1px;position:absolute;top:0;bottom:0}.ck-inspector-tree .ck-inspector-tree__position:before{margin-left:-1px}.ck-inspector-tree .ck-inspector-tree__position.ck-inspector-tree__position_selection{z-index:2;--ck-inspector-color-tree-position:var(--ck-inspector-color-tree-selection)}.ck-inspector-tree .ck-inspector-tree__position.ck-inspector-tree__position_selection:before{content:"";border-top:2px solid var(--ck-inspector-color-tree-position);border-bottom:2px solid var(--ck-inspector-color-tree-position);width:8px;position:absolute;top:-1px;bottom:-1px;left:0}.ck-inspector-tree .ck-inspector-tree__position.ck-inspector-tree__position_selection.ck-inspector-tree__position_end:before{left:auto;right:-1px}.ck-inspector-tree .ck-inspector-tree__position.ck-inspector-tree__position_marker{z-index:1}.ck-inspector-tree .ck-inspector-tree__position.ck-inspector-tree__position_marker:before{content:"";cursor:default;border-style:solid;border-width:7px 7px 0 0;border-color:var(--ck-inspector-color-tree-position) transparent transparent transparent;width:0;height:0;display:block;position:absolute;top:-1px;left:0}.ck-inspector-tree .ck-inspector-tree__position.ck-inspector-tree__position_marker.ck-inspector-tree__position_end:before{border-width:0 7px 7px 0;border-color:transparent var(--ck-inspector-color-tree-position) transparent transparent;left:-5px}.ck-inspector .ck-inspector-checkbox{vertical-align:middle}.ck-inspector{--ck-inspector-color-property-list-property-name:#d0363f;--ck-inspector-color-property-list-property-value-true:green;--ck-inspector-color-property-list-property-value-false:red;--ck-inspector-color-property-list-property-value-unknown:#888;--ck-inspector-color-property-list-background:#f5f5f5;--ck-inspector-color-property-list-title-collapser:#727272}.ck-inspector .ck-inspector-property-list{background:var(--ck-inspector-color-white);grid-template-columns:auto 1fr;display:grid}.ck-inspector .ck-inspector-property-list>:nth-of-type(odd){background:var(--ck-inspector-color-property-list-background)}.ck-inspector .ck-inspector-property-list>:nth-of-type(2n){background:var(--ck-inspector-color-white)}.ck-inspector .ck-inspector-property-list dt{min-width:15em;padding:0 .7em 0 1.2em}.ck-inspector .ck-inspector-property-list dt.ck-inspector-property-list__title_collapsible button{vertical-align:middle;border-style:solid;border-width:3.5px 0 3.5px 6px;border-color:transparent transparent transparent var(--ck-inspector-color-property-list-title-collapser);width:0;height:0;margin-left:-9px;margin-right:.3em;transition:transform .2s ease-in-out;display:inline-block;overflow:hidden;transform:rotate(0)}.ck-inspector .ck-inspector-property-list dt.ck-inspector-property-list__title_expanded button{transform:rotate(90deg)}.ck-inspector .ck-inspector-property-list dt.ck-inspector-property-list__title_collapsed+dd+.ck-inspector-property-list{display:none}.ck-inspector .ck-inspector-property-list dt .ck-inspector-property-list__title__color-box{vertical-align:text-top;border:1px solid #000;border-radius:2px;width:12px;height:12px;margin-right:3px;display:inline-block}.ck-inspector .ck-inspector-property-list dt.ck-inspector-property-list__title_clickable label:hover{cursor:pointer;text-decoration:underline}.ck-inspector .ck-inspector-property-list dt label{color:var(--ck-inspector-color-property-list-property-name)}.ck-inspector .ck-inspector-property-list dd{padding-right:.7em}.ck-inspector .ck-inspector-property-list dd input{width:100%}.ck-inspector .ck-inspector-property-list dd input[value=false]{color:var(--ck-inspector-color-property-list-property-value-false)}.ck-inspector .ck-inspector-property-list dd input[value=true]{color:var(--ck-inspector-color-property-list-property-value-true)}.ck-inspector .ck-inspector-property-list dd input[value=undefined],.ck-inspector .ck-inspector-property-list dd input[value="function() {…}"]{color:var(--ck-inspector-color-property-list-property-value-unknown)}.ck-inspector .ck-inspector-property-list dd input[value="function() {…}"]{font-style:italic}.ck-inspector .ck-inspector-property-list .ck-inspector-property-list{background:0 0;grid-column:1/-1;margin-left:1em}.ck-inspector .ck-inspector-property-list .ck-inspector-property-list>:nth-of-type(odd),.ck-inspector .ck-inspector-property-list .ck-inspector-property-list>:nth-of-type(2n){background:0 0}.ck-inspector .ck-inspector__object-inspector{background:var(--ck-inspector-color-white);width:100%;overflow:auto}.ck-inspector .ck-inspector__object-inspector h2,.ck-inspector .ck-inspector__object-inspector h3{flex-flow:row;display:flex}.ck-inspector .ck-inspector__object-inspector h2{text-overflow:ellipsis;align-items:center;padding:1em;display:flex;overflow:hidden}.ck-inspector .ck-inspector__object-inspector h2>span{white-space:nowrap;text-overflow:ellipsis;margin-right:auto;display:block;overflow:hidden}.ck-inspector .ck-inspector__object-inspector h2>.ck-inspector-button{flex-shrink:0;margin-left:.5em}.ck-inspector .ck-inspector__object-inspector h2 a{color:var(--ck-inspector-color-tree-node-name);font-weight:700}.ck-inspector .ck-inspector__object-inspector h2 a,.ck-inspector .ck-inspector__object-inspector h2 a>*{cursor:pointer}.ck-inspector .ck-inspector__object-inspector h2 em:before,.ck-inspector .ck-inspector__object-inspector h2 em:after{content:"\\""}.ck-inspector .ck-inspector__object-inspector h3{align-items:center;padding:.4em .7em;font-size:12px;display:flex}.ck-inspector .ck-inspector__object-inspector h3 a{color:inherit;margin-right:auto;font-weight:700}.ck-inspector .ck-inspector__object-inspector h3 .ck-inspector-button{visibility:hidden}.ck-inspector .ck-inspector__object-inspector h3:hover .ck-inspector-button{visibility:visible}.ck-inspector .ck-inspector__object-inspector hr{border-top:1px solid var(--ck-inspector-color-border)}.ck-inspector-model-tree__hide-markers .ck-inspector-tree__position.ck-inspector-tree__position_marker{display:none}.ck-inspector-modal{--ck-inspector-set-data-modal-overlay:#00000080;--ck-inspector-set-data-modal-shadow:#0000000f;--ck-inspector-set-data-modal-button-background:#eee;--ck-inspector-set-data-modal-button-background-hover:#ddd;--ck-inspector-set-data-modal-save-button-background:#1976d2;--ck-inspector-set-data-modal-save-button-background-hover:#0b60b5}.ck-inspector-modal.ck-inspector-quick-actions__set-data-modal{z-index:999999;background-color:var(--ck-inspector-set-data-modal-overlay);position:fixed;inset:0}.ck-inspector-modal.ck-inspector-quick-actions__set-data-modal .ck-inspector-quick-actions__set-data-modal__content{border:1px solid var(--ck-inspector-color-border);background:var(--ck-inspector-color-white);box-shadow:0 1px 1px var(--ck-inspector-set-data-modal-shadow), 0 2px 2px var(--ck-inspector-set-data-modal-shadow), 0 4px 4px var(--ck-inspector-set-data-modal-shadow), 0 8px 8px var(--ck-inspector-set-data-modal-shadow), 0 16px 16px var(--ck-inspector-set-data-modal-shadow);border-radius:2px;outline:none;flex-direction:column;justify-content:space-between;width:100%;max-width:calc(100vw - 160px);height:100%;max-height:calc(100vh - 160px);display:flex;position:absolute;top:50%;left:50%;overflow:auto;transform:translate(-50%,-50%)}.ck-inspector-modal.ck-inspector-quick-actions__set-data-modal .ck-inspector-quick-actions__set-data-modal__content h2{background:var(--ck-inspector-color-background);border-bottom:1px solid var(--ck-inspector-color-border);margin:0;padding:12px 20px;font-size:14px;font-weight:700}.ck-inspector-modal.ck-inspector-quick-actions__set-data-modal .ck-inspector-quick-actions__set-data-modal__content textarea{border:1px solid var(--ck-inspector-color-border);resize:none;border-radius:2px;flex-grow:1;margin:20px;padding:10px;font-family:monospace;font-size:14px}.ck-inspector-modal.ck-inspector-quick-actions__set-data-modal .ck-inspector-quick-actions__set-data-modal__content button{white-space:nowrap;border:1px solid var(--ck-inspector-color-border);border-radius:2px;padding:10px 20px;font-size:14px}.ck-inspector-modal.ck-inspector-quick-actions__set-data-modal .ck-inspector-quick-actions__set-data-modal__content button:hover{background:var(--ck-inspector-set-data-modal-button-background-hover)}.ck-inspector-modal.ck-inspector-quick-actions__set-data-modal .ck-inspector-quick-actions__set-data-modal__content .ck-inspector-quick-actions__set-data-modal__buttons{justify-content:center;margin:0 20px 20px;display:flex}.ck-inspector-modal.ck-inspector-quick-actions__set-data-modal .ck-inspector-quick-actions__set-data-modal__content .ck-inspector-quick-actions__set-data-modal__buttons button+button{margin-left:20px}.ck-inspector-modal.ck-inspector-quick-actions__set-data-modal .ck-inspector-quick-actions__set-data-modal__content .ck-inspector-quick-actions__set-data-modal__buttons button:first-child{margin-right:auto}.ck-inspector-modal.ck-inspector-quick-actions__set-data-modal .ck-inspector-quick-actions__set-data-modal__content .ck-inspector-quick-actions__set-data-modal__buttons button:not(:first-child){flex-basis:20%}.ck-inspector-modal.ck-inspector-quick-actions__set-data-modal .ck-inspector-quick-actions__set-data-modal__content .ck-inspector-quick-actions__set-data-modal__buttons button:last-child{background:var(--ck-inspector-set-data-modal-save-button-background);border-color:var(--ck-inspector-set-data-modal-save-button-background);color:#fff;font-weight:700}.ck-inspector-modal.ck-inspector-quick-actions__set-data-modal .ck-inspector-quick-actions__set-data-modal__content .ck-inspector-quick-actions__set-data-modal__buttons button:last-child:hover{background:var(--ck-inspector-set-data-modal-save-button-background-hover)}.ck-inspector .ck-inspector-editor-quick-actions{flex-flow:row;place-content:center;align-items:center;display:flex}.ck-inspector .ck-inspector-editor-quick-actions>.ck-inspector-button{margin-left:.3em}.ck-inspector .ck-inspector-editor-quick-actions>.ck-inspector-button.ck-inspector-button_data-copied{color:green;animation-name:ck-inspector-bounce-in;animation-duration:.5s}@keyframes ck-inspector-bounce-in{0%{opacity:0;transform:scale3d(.5,.5,.5)}20%{transform:scale3d(1.1,1.1,1.1)}40%{transform:scale3d(.8,.8,.8)}60%{opacity:1;transform:scale3d(1.05,1.05,1.05)}to{opacity:1;transform:scale(1)}}.ck-inspector,.ck-inspector-portal{--ck-inspector-color-white:#fff;--ck-inspector-color-black:#000;--ck-inspector-color-background:#f3f3f3;--ck-inspector-color-link:#005cc6;--ck-inspector-code-font-size:11px;--ck-inspector-code-font-family:monaco,Consolas,Lucida Console,monospace;--ck-inspector-color-border:#d0d0d0}.ck-inspector,.ck-inspector :not(select),.ck-inspector-portal,.ck-inspector-portal :not(select){box-sizing:border-box;word-wrap:break-word;-webkit-font-smoothing:auto;background:0 0;border:0;width:auto;height:auto;margin:0;padding:0;font-family:Arial,Helvetica Neue,Helvetica,sans-serif;font-size:12px;font-weight:400;line-height:17px;text-decoration:none;transition:none;position:static}.ck-inspector{border-collapse:collapse;color:var(--ck-inspector-color-black);text-align:left;white-space:normal;cursor:auto;float:none;background:var(--ck-inspector-color-background);border-top:1px solid var(--ck-inspector-color-border);z-index:9999;overflow:hidden}.ck-inspector.ck-inspector_collapsed>.ck-inspector-navbox>.ck-inspector-navbox__navigation .ck-inspector-horizontal-nav{display:none}.ck-inspector .ck-inspector-navbox__navigation__logo{text-indent:100px;white-space:nowrap;background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg width='68' height='64' xmlns='http://www.w3.org/2000/svg'%3e%3cg fill='none' fill-rule='evenodd'%3e%3cpath d='M43.71 11.025a11.508 11.508 0 0 0-1.213 5.159c0 6.42 5.244 11.625 11.713 11.625.083 0 .167 0 .25-.002v16.282c0 1.955-1.05 3.761-2.756 4.739L30.986 60.7a5.548 5.548 0 0 1-5.512 0L4.756 48.828A5.464 5.464 0 0 1 2 44.089V20.344c0-1.955 1.05-3.76 2.756-4.738L25.474 3.733a5.548 5.548 0 0 1 5.512 0l12.724 7.292z' fill='%23FFF'/%3e%3cpath d='M45.684 8.79a12.604 12.604 0 0 0-1.329 5.65c0 7.032 5.744 12.733 12.829 12.733.091 0 .183-.001.274-.003v17.834c0 2.14-1.151 4.119-3.019 5.19L31.747 63.196a6.076 6.076 0 0 1-6.037 0L3.02 50.193A5.984 5.984 0 0 1 0 45.003V18.997c0-2.14 1.15-4.119 3.019-5.19L25.71.804a6.076 6.076 0 0 1 6.037 0l13.937 7.986zM16.244 20.68c-.834 0-1.51.671-1.51 1.498v.715c0 .828.676 1.498 1.51 1.498h25.489c.833 0 1.51-.67 1.51-1.498v-.715c0-.827-.677-1.498-1.51-1.498h-25.49zm0 9.227c-.834 0-1.51.671-1.51 1.498v.715c0 .828.676 1.498 1.51 1.498h18.479c.833 0 1.509-.67 1.509-1.498v-.715c0-.827-.676-1.498-1.51-1.498H16.244zm0 9.227c-.834 0-1.51.671-1.51 1.498v.715c0 .828.676 1.498 1.51 1.498h25.489c.833 0 1.51-.67 1.51-1.498v-.715c0-.827-.677-1.498-1.51-1.498h-25.49zm41.191-14.459c-5.835 0-10.565-4.695-10.565-10.486 0-5.792 4.73-10.487 10.565-10.487C63.27 3.703 68 8.398 68 14.19c0 5.791-4.73 10.486-10.565 10.486zm3.422-8.68c0-.467-.084-.875-.251-1.225a2.547 2.547 0 0 0-.686-.88 2.888 2.888 0 0 0-1.026-.531 4.418 4.418 0 0 0-1.259-.175c-.134 0-.283.006-.447.018a2.72 2.72 0 0 0-.446.07l.075-1.4h3.587v-1.8h-5.462l-.214 5.06c.319-.116.682-.21 1.089-.28.406-.071.77-.107 1.088-.107.218 0 .437.021.655.063.218.041.413.114.585.218s.313.244.422.419c.109.175.163.391.163.65 0 .424-.132.745-.396.961a1.434 1.434 0 0 1-.938.325c-.352 0-.656-.1-.912-.3-.256-.2-.43-.453-.523-.762l-1.925.588c.1.35.258.664.472.943.214.279.47.514.767.706.298.191.63.339.995.443.365.104.749.156 1.151.156.437 0 .86-.064 1.272-.193.41-.13.778-.323 1.1-.581.324-.258.582-.585.775-.981.193-.396.29-.864.29-1.405z' fill='%231EBC61' fill-rule='nonzero'/%3e%3c/g%3e%3c/svg%3e");background-position:50%;background-repeat:no-repeat;background-size:contain;align-self:center;width:1.8em;height:1.8em;margin-left:1em;margin-right:1em;display:block;overflow:hidden}.ck-inspector .ck-inspector-navbox__navigation__toggle{margin-right:1em}.ck-inspector .ck-inspector-navbox__navigation__toggle.ck-inspector-navbox__navigation__toggle_up{transform:rotate(180deg)}.ck-inspector .ck-inspector-editor-selector{margin-left:auto;margin-right:.3em}@media screen and (width<=680px){.ck-inspector .ck-inspector-editor-selector label{display:none}}.ck-inspector .ck-inspector-editor-selector select{margin-left:.5em}.ck-inspector .ck-inspector-code,.ck-inspector .ck-inspector-code *{font-size:var(--ck-inspector-code-font-size);font-family:var(--ck-inspector-code-font-family);cursor:default}.ck-inspector a{color:var(--ck-inspector-color-link);text-decoration:none}.ck-inspector a:hover{cursor:pointer;text-decoration:underline}.ck-inspector button{outline:0}.ck-inspector .ck-inspector-separator{border-right:1px solid var(--ck-inspector-color-border);vertical-align:middle;width:0;height:20px;margin:0 .5em;display:inline-block}html body.ck-inspector-body-expanded{margin-bottom:var(--ck-inspector-height)}html body.ck-inspector-body-collapsed{margin-bottom:var(--ck-inspector-collapsed-height)}.ck-inspector-wrapper *{box-sizing:border-box}
 /*$vite$:1*/`, {});
@@ -2122,12 +2122,12 @@ function yv() {
       de.exports = k();
     })(gv, function() {
       var Yi, Gi, Xi, Zi, Ji, ea, ta;
-      var m = Object.create, k = Object.defineProperty, T = Object.getOwnPropertyDescriptor, L = Object.getOwnPropertyNames, z = Object.getPrototypeOf, K = Object.prototype.hasOwnProperty, ue = (n, o) => () => (n && (o = n(n = 0)), o), Z = (n, o) => () => (o || (n((o = { exports: {} }).exports, o), n = null), o.exports), xe = (n, o) => {
+      var m = Object.create, k = Object.defineProperty, T = Object.getOwnPropertyDescriptor, j = Object.getOwnPropertyNames, z = Object.getPrototypeOf, K = Object.prototype.hasOwnProperty, ce = (n, o) => () => (n && (o = n(n = 0)), o), Z = (n, o) => () => (o || (n((o = { exports: {} }).exports, o), n = null), o.exports), xe = (n, o) => {
         let a = {};
         for (var l in n) k(a, l, { get: n[l], enumerable: !0 });
         return k(a, Symbol.toStringTag, { value: "Module" }), a;
       }, ke = (n, o, a, l) => {
-        if (o && typeof o == "object" || typeof o == "function") for (var c = L(o), d = 0, u = c.length, y; d < u; d++) y = c[d], !K.call(n, y) && y !== a && k(n, y, { get: ((b) => o[b]).bind(null, y), enumerable: !(l = T(o, y)) || l.enumerable });
+        if (o && typeof o == "object" || typeof o == "function") for (var c = j(o), d = 0, u = c.length, y; d < u; d++) y = c[d], !K.call(n, y) && y !== a && k(n, y, { get: ((b) => o[b]).bind(null, y), enumerable: !(l = T(o, y)) || l.enumerable });
         return n;
       }, Te = (n, o, a) => (a = n == null ? {} : m(z(n)), ke(!n || !n.__esModule ? k(a, "default", { value: n, enumerable: !0 }) : a, n)), Le = (n) => K.call(n, "module.exports") ? n["module.exports"] : ke(k({}, "__esModule", { value: !0 }), n), it = Z(((n, o) => {
         var a = Object.getOwnPropertySymbols, l = Object.prototype.hasOwnProperty, c = Object.prototype.propertyIsEnumerable;
@@ -4197,10 +4197,10 @@ function yv() {
                 } else {
                   Ae !== null && (Ae = Ae.next = { expirationTime: 1073741823, suspenseConfig: je.suspenseConfig, tag: je.tag, payload: je.payload, callback: je.callback, next: null }), Qd(f, je.suspenseConfig);
                   e: {
-                    var ot = e, j = je;
-                    switch (f = t, St = r, j.tag) {
+                    var ot = e, L = je;
+                    switch (f = t, St = r, L.tag) {
                       case 1:
-                        if (ot = j.payload, typeof ot == "function") {
+                        if (ot = L.payload, typeof ot == "function") {
                           F = ot.call(St, F, f);
                           break e;
                         }
@@ -4209,7 +4209,7 @@ function yv() {
                       case 3:
                         ot.effectTag = ot.effectTag & -4097 | 64;
                       case 0:
-                        if (ot = j.payload, f = typeof ot == "function" ? ot.call(St, F, f) : ot, f == null) break e;
+                        if (ot = L.payload, f = typeof ot == "function" ? ot.call(St, F, f) : ot, f == null) break e;
                         F = a({}, F, f);
                         break e;
                       case 2:
@@ -4295,129 +4295,129 @@ function yv() {
           if (e.type !== "textarea") throw Error(c(31, Object.prototype.toString.call(t) === "[object Object]" ? "object with keys {" + Object.keys(t).join(", ") + "}" : t, ""));
         }
         function sd(e) {
-          function t(j, I) {
+          function t(L, I) {
             if (e) {
-              var Q = j.lastEffect;
-              Q === null ? j.firstEffect = j.lastEffect = I : (Q.nextEffect = I, j.lastEffect = I), I.nextEffect = null, I.effectTag = 8;
+              var Q = L.lastEffect;
+              Q === null ? L.firstEffect = L.lastEffect = I : (Q.nextEffect = I, L.lastEffect = I), I.nextEffect = null, I.effectTag = 8;
             }
           }
-          function r(j, I) {
+          function r(L, I) {
             if (!e) return null;
-            for (; I !== null; ) t(j, I), I = I.sibling;
+            for (; I !== null; ) t(L, I), I = I.sibling;
             return null;
           }
-          function i(j, I) {
-            for (j = /* @__PURE__ */ new Map(); I !== null; ) I.key === null ? j.set(I.index, I) : j.set(I.key, I), I = I.sibling;
-            return j;
+          function i(L, I) {
+            for (L = /* @__PURE__ */ new Map(); I !== null; ) I.key === null ? L.set(I.index, I) : L.set(I.key, I), I = I.sibling;
+            return L;
           }
-          function s(j, I) {
-            return j = Fn(j, I), j.index = 0, j.sibling = null, j;
+          function s(L, I) {
+            return L = Fn(L, I), L.index = 0, L.sibling = null, L;
           }
-          function p(j, I, Q) {
-            return j.index = Q, e ? (Q = j.alternate, Q === null ? (j.effectTag = 2, I) : (Q = Q.index, Q < I ? (j.effectTag = 2, I) : Q)) : I;
+          function p(L, I, Q) {
+            return L.index = Q, e ? (Q = L.alternate, Q === null ? (L.effectTag = 2, I) : (Q = Q.index, Q < I ? (L.effectTag = 2, I) : Q)) : I;
           }
-          function f(j) {
-            return e && j.alternate === null && (j.effectTag = 2), j;
+          function f(L) {
+            return e && L.alternate === null && (L.effectTag = 2), L;
           }
-          function _(j, I, Q, ce) {
-            return I === null || I.tag !== 6 ? (I = Rs(Q, j.mode, ce), I.return = j, I) : (I = s(I, Q), I.return = j, I);
+          function _(L, I, Q, ue) {
+            return I === null || I.tag !== 6 ? (I = Rs(Q, L.mode, ue), I.return = L, I) : (I = s(I, Q), I.return = L, I);
           }
-          function F(j, I, Q, ce) {
-            return I !== null && I.elementType === Q.type ? (ce = s(I, Q.props), ce.ref = Kr(j, I, Q), ce.return = j, ce) : (ce = _i(Q.type, Q.key, Q.props, null, j.mode, ce), ce.ref = Kr(j, I, Q), ce.return = j, ce);
+          function F(L, I, Q, ue) {
+            return I !== null && I.elementType === Q.type ? (ue = s(I, Q.props), ue.ref = Kr(L, I, Q), ue.return = L, ue) : (ue = _i(Q.type, Q.key, Q.props, null, L.mode, ue), ue.ref = Kr(L, I, Q), ue.return = L, ue);
           }
-          function H(j, I, Q, ce) {
-            return I === null || I.tag !== 4 || I.stateNode.containerInfo !== Q.containerInfo || I.stateNode.implementation !== Q.implementation ? (I = Ms(Q, j.mode, ce), I.return = j, I) : (I = s(I, Q.children || []), I.return = j, I);
+          function H(L, I, Q, ue) {
+            return I === null || I.tag !== 4 || I.stateNode.containerInfo !== Q.containerInfo || I.stateNode.implementation !== Q.implementation ? (I = Ms(Q, L.mode, ue), I.return = L, I) : (I = s(I, Q.children || []), I.return = L, I);
           }
-          function me(j, I, Q, ce, fe) {
-            return I === null || I.tag !== 7 ? (I = bn(Q, j.mode, ce, fe), I.return = j, I) : (I = s(I, Q), I.return = j, I);
+          function me(L, I, Q, ue, fe) {
+            return I === null || I.tag !== 7 ? (I = bn(Q, L.mode, ue, fe), I.return = L, I) : (I = s(I, Q), I.return = L, I);
           }
-          function be(j, I, Q) {
-            if (typeof I == "string" || typeof I == "number") return I = Rs("" + I, j.mode, Q), I.return = j, I;
+          function be(L, I, Q) {
+            if (typeof I == "string" || typeof I == "number") return I = Rs("" + I, L.mode, Q), I.return = L, I;
             if (typeof I == "object" && I) {
               switch (I.$$typeof) {
                 case _o:
-                  return Q = _i(I.type, I.key, I.props, null, j.mode, Q), Q.ref = Kr(j, null, I), Q.return = j, Q;
+                  return Q = _i(I.type, I.key, I.props, null, L.mode, Q), Q.ref = Kr(L, null, I), Q.return = L, Q;
                 case Gn:
-                  return I = Ms(I, j.mode, Q), I.return = j, I;
+                  return I = Ms(I, L.mode, Q), I.return = L, I;
               }
-              if (Zo(I) || _r(I)) return I = bn(I, j.mode, Q, null), I.return = j, I;
-              Jo(j, I);
+              if (Zo(I) || _r(I)) return I = bn(I, L.mode, Q, null), I.return = L, I;
+              Jo(L, I);
             }
             return null;
           }
-          function Ae(j, I, Q, ce) {
+          function Ae(L, I, Q, ue) {
             var fe = I === null ? null : I.key;
-            if (typeof Q == "string" || typeof Q == "number") return fe === null ? _(j, I, "" + Q, ce) : null;
+            if (typeof Q == "string" || typeof Q == "number") return fe === null ? _(L, I, "" + Q, ue) : null;
             if (typeof Q == "object" && Q) {
               switch (Q.$$typeof) {
                 case _o:
-                  return Q.key === fe ? Q.type === Tn ? me(j, I, Q.props.children, ce, fe) : F(j, I, Q, ce) : null;
+                  return Q.key === fe ? Q.type === Tn ? me(L, I, Q.props.children, ue, fe) : F(L, I, Q, ue) : null;
                 case Gn:
-                  return Q.key === fe ? H(j, I, Q, ce) : null;
+                  return Q.key === fe ? H(L, I, Q, ue) : null;
               }
-              if (Zo(Q) || _r(Q)) return fe === null ? me(j, I, Q, ce, null) : null;
-              Jo(j, Q);
+              if (Zo(Q) || _r(Q)) return fe === null ? me(L, I, Q, ue, null) : null;
+              Jo(L, Q);
             }
             return null;
           }
-          function je(j, I, Q, ce, fe) {
-            if (typeof ce == "string" || typeof ce == "number") return j = j.get(Q) || null, _(I, j, "" + ce, fe);
-            if (typeof ce == "object" && ce) {
-              switch (ce.$$typeof) {
+          function je(L, I, Q, ue, fe) {
+            if (typeof ue == "string" || typeof ue == "number") return L = L.get(Q) || null, _(I, L, "" + ue, fe);
+            if (typeof ue == "object" && ue) {
+              switch (ue.$$typeof) {
                 case _o:
-                  return j = j.get(ce.key === null ? Q : ce.key) || null, ce.type === Tn ? me(I, j, ce.props.children, fe, ce.key) : F(I, j, ce, fe);
+                  return L = L.get(ue.key === null ? Q : ue.key) || null, ue.type === Tn ? me(I, L, ue.props.children, fe, ue.key) : F(I, L, ue, fe);
                 case Gn:
-                  return j = j.get(ce.key === null ? Q : ce.key) || null, H(I, j, ce, fe);
+                  return L = L.get(ue.key === null ? Q : ue.key) || null, H(I, L, ue, fe);
               }
-              if (Zo(ce) || _r(ce)) return j = j.get(Q) || null, me(I, j, ce, fe, null);
-              Jo(I, ce);
+              if (Zo(ue) || _r(ue)) return L = L.get(Q) || null, me(I, L, ue, fe, null);
+              Jo(I, ue);
             }
             return null;
           }
-          function St(j, I, Q, ce) {
+          function St(L, I, Q, ue) {
             for (var fe = null, ve = null, Ce = I, ze = I = 0, He = null; Ce !== null && ze < Q.length; ze++) {
               Ce.index > ze ? (He = Ce, Ce = null) : He = Ce.sibling;
-              var Me = Ae(j, Ce, Q[ze], ce);
+              var Me = Ae(L, Ce, Q[ze], ue);
               if (Me === null) {
                 Ce === null && (Ce = He);
                 break;
               }
-              e && Ce && Me.alternate === null && t(j, Ce), I = p(Me, I, ze), ve === null ? fe = Me : ve.sibling = Me, ve = Me, Ce = He;
+              e && Ce && Me.alternate === null && t(L, Ce), I = p(Me, I, ze), ve === null ? fe = Me : ve.sibling = Me, ve = Me, Ce = He;
             }
-            if (ze === Q.length) return r(j, Ce), fe;
+            if (ze === Q.length) return r(L, Ce), fe;
             if (Ce === null) {
-              for (; ze < Q.length; ze++) Ce = be(j, Q[ze], ce), Ce !== null && (I = p(Ce, I, ze), ve === null ? fe = Ce : ve.sibling = Ce, ve = Ce);
+              for (; ze < Q.length; ze++) Ce = be(L, Q[ze], ue), Ce !== null && (I = p(Ce, I, ze), ve === null ? fe = Ce : ve.sibling = Ce, ve = Ce);
               return fe;
             }
-            for (Ce = i(j, Ce); ze < Q.length; ze++) He = je(Ce, j, ze, Q[ze], ce), He !== null && (e && He.alternate !== null && Ce.delete(He.key === null ? ze : He.key), I = p(He, I, ze), ve === null ? fe = He : ve.sibling = He, ve = He);
+            for (Ce = i(L, Ce); ze < Q.length; ze++) He = je(Ce, L, ze, Q[ze], ue), He !== null && (e && He.alternate !== null && Ce.delete(He.key === null ? ze : He.key), I = p(He, I, ze), ve === null ? fe = He : ve.sibling = He, ve = He);
             return e && Ce.forEach(function(vn) {
-              return t(j, vn);
+              return t(L, vn);
             }), fe;
           }
-          function ot(j, I, Q, ce) {
+          function ot(L, I, Q, ue) {
             var fe = _r(Q);
             if (typeof fe != "function") throw Error(c(150));
             if (Q = fe.call(Q), Q == null) throw Error(c(151));
             for (var ve = fe = null, Ce = I, ze = I = 0, He = null, Me = Q.next(); Ce !== null && !Me.done; ze++, Me = Q.next()) {
               Ce.index > ze ? (He = Ce, Ce = null) : He = Ce.sibling;
-              var vn = Ae(j, Ce, Me.value, ce);
+              var vn = Ae(L, Ce, Me.value, ue);
               if (vn === null) {
                 Ce === null && (Ce = He);
                 break;
               }
-              e && Ce && vn.alternate === null && t(j, Ce), I = p(vn, I, ze), ve === null ? fe = vn : ve.sibling = vn, ve = vn, Ce = He;
+              e && Ce && vn.alternate === null && t(L, Ce), I = p(vn, I, ze), ve === null ? fe = vn : ve.sibling = vn, ve = vn, Ce = He;
             }
-            if (Me.done) return r(j, Ce), fe;
+            if (Me.done) return r(L, Ce), fe;
             if (Ce === null) {
-              for (; !Me.done; ze++, Me = Q.next()) Me = be(j, Me.value, ce), Me !== null && (I = p(Me, I, ze), ve === null ? fe = Me : ve.sibling = Me, ve = Me);
+              for (; !Me.done; ze++, Me = Q.next()) Me = be(L, Me.value, ue), Me !== null && (I = p(Me, I, ze), ve === null ? fe = Me : ve.sibling = Me, ve = Me);
               return fe;
             }
-            for (Ce = i(j, Ce); !Me.done; ze++, Me = Q.next()) Me = je(Ce, j, ze, Me.value, ce), Me !== null && (e && Me.alternate !== null && Ce.delete(Me.key === null ? ze : Me.key), I = p(Me, I, ze), ve === null ? fe = Me : ve.sibling = Me, ve = Me);
+            for (Ce = i(L, Ce); !Me.done; ze++, Me = Q.next()) Me = je(Ce, L, ze, Me.value, ue), Me !== null && (e && Me.alternate !== null && Ce.delete(Me.key === null ? ze : Me.key), I = p(Me, I, ze), ve === null ? fe = Me : ve.sibling = Me, ve = Me);
             return e && Ce.forEach(function(Ob) {
-              return t(j, Ob);
+              return t(L, Ob);
             }), fe;
           }
-          return function(j, I, Q, ce) {
+          return function(L, I, Q, ue) {
             var fe = typeof Q == "object" && !!Q && Q.type === Tn && Q.key === null;
             fe && (Q = Q.props.children);
             var ve = typeof Q == "object" && !!Q;
@@ -4429,50 +4429,50 @@ function yv() {
                       switch (fe.tag) {
                         case 7:
                           if (Q.type === Tn) {
-                            r(j, fe.sibling), I = s(fe, Q.props.children), I.return = j, j = I;
+                            r(L, fe.sibling), I = s(fe, Q.props.children), I.return = L, L = I;
                             break e;
                           }
                           break;
                         default:
                           if (fe.elementType === Q.type) {
-                            r(j, fe.sibling), I = s(fe, Q.props), I.ref = Kr(j, fe, Q), I.return = j, j = I;
+                            r(L, fe.sibling), I = s(fe, Q.props), I.ref = Kr(L, fe, Q), I.return = L, L = I;
                             break e;
                           }
                       }
-                      r(j, fe);
+                      r(L, fe);
                       break;
-                    } else t(j, fe);
+                    } else t(L, fe);
                     fe = fe.sibling;
                   }
-                  Q.type === Tn ? (I = bn(Q.props.children, j.mode, ce, Q.key), I.return = j, j = I) : (ce = _i(Q.type, Q.key, Q.props, null, j.mode, ce), ce.ref = Kr(j, I, Q), ce.return = j, j = ce);
+                  Q.type === Tn ? (I = bn(Q.props.children, L.mode, ue, Q.key), I.return = L, L = I) : (ue = _i(Q.type, Q.key, Q.props, null, L.mode, ue), ue.ref = Kr(L, I, Q), ue.return = L, L = ue);
                 }
-                return f(j);
+                return f(L);
               case Gn:
                 e: {
                   for (fe = Q.key; I !== null; ) {
                     if (I.key === fe) if (I.tag === 4 && I.stateNode.containerInfo === Q.containerInfo && I.stateNode.implementation === Q.implementation) {
-                      r(j, I.sibling), I = s(I, Q.children || []), I.return = j, j = I;
+                      r(L, I.sibling), I = s(I, Q.children || []), I.return = L, L = I;
                       break e;
                     } else {
-                      r(j, I);
+                      r(L, I);
                       break;
                     }
-                    else t(j, I);
+                    else t(L, I);
                     I = I.sibling;
                   }
-                  I = Ms(Q, j.mode, ce), I.return = j, j = I;
+                  I = Ms(Q, L.mode, ue), I.return = L, L = I;
                 }
-                return f(j);
+                return f(L);
             }
-            if (typeof Q == "string" || typeof Q == "number") return Q = "" + Q, I !== null && I.tag === 6 ? (r(j, I.sibling), I = s(I, Q), I.return = j, j = I) : (r(j, I), I = Rs(Q, j.mode, ce), I.return = j, j = I), f(j);
-            if (Zo(Q)) return St(j, I, Q, ce);
-            if (_r(Q)) return ot(j, I, Q, ce);
-            if (ve && Jo(j, Q), Q === void 0 && !fe) switch (j.tag) {
+            if (typeof Q == "string" || typeof Q == "number") return Q = "" + Q, I !== null && I.tag === 6 ? (r(L, I.sibling), I = s(I, Q), I.return = L, L = I) : (r(L, I), I = Rs(Q, L.mode, ue), I.return = L, L = I), f(L);
+            if (Zo(Q)) return St(L, I, Q, ue);
+            if (_r(Q)) return ot(L, I, Q, ue);
+            if (ve && Jo(L, Q), Q === void 0 && !fe) switch (L.tag) {
               case 1:
               case 0:
-                throw j = j.type, Error(c(152, j.displayName || j.name || "Component"));
+                throw L = L.type, Error(c(152, L.displayName || L.name || "Component"));
             }
-            return r(j, I);
+            return r(L, I);
           };
         }
         var lr = sd(!0), es = sd(!1), Qr = {}, jt = { current: Qr }, Yr = { current: Qr }, Gr = { current: Qr };
@@ -5880,8 +5880,8 @@ function yv() {
                     if (Ae) {
                       var ot = be.updateQueue;
                       if (ot === null) {
-                        var j = /* @__PURE__ */ new Set();
-                        j.add(F), be.updateQueue = j;
+                        var L = /* @__PURE__ */ new Set();
+                        L.add(F), be.updateQueue = L;
                       } else ot.add(F);
                       if (!(be.mode & 2)) {
                         if (be.effectTag |= 64, f.effectTag &= -2981, f.tag === 1) if (f.alternate === null) f.tag = 17;
@@ -5896,8 +5896,8 @@ function yv() {
                       var Q = s.pingCache;
                       if (Q === null ? (Q = s.pingCache = new ub(), _ = /* @__PURE__ */ new Set(), Q.set(F, _)) : (_ = Q.get(F), _ === void 0 && (_ = /* @__PURE__ */ new Set(), Q.set(F, _))), !_.has(f)) {
                         _.add(f);
-                        var ce = bb.bind(null, s, F, f);
-                        F.then(ce, ce);
+                        var ue = bb.bind(null, s, F, f);
+                        F.then(ue, ue);
                       }
                       be.effectTag |= 4096, be.expirationTime = t;
                       break e;
@@ -6017,15 +6017,15 @@ Add a <Suspense fallback=...> component higher in the tree to provide a loading 
                     _ = null;
                     break e;
                   }
-                  var be = 0, Ae = -1, je = -1, St = 0, ot = 0, j = f, I = null;
+                  var be = 0, Ae = -1, je = -1, St = 0, ot = 0, L = f, I = null;
                   t: for (; ; ) {
-                    for (var Q; j !== _ || H !== 0 && j.nodeType !== 3 || (Ae = be + H), j !== me || F !== 0 && j.nodeType !== 3 || (je = be + F), j.nodeType === 3 && (be += j.nodeValue.length), (Q = j.firstChild) !== null; ) I = j, j = Q;
+                    for (var Q; L !== _ || H !== 0 && L.nodeType !== 3 || (Ae = be + H), L !== me || F !== 0 && L.nodeType !== 3 || (je = be + F), L.nodeType === 3 && (be += L.nodeValue.length), (Q = L.firstChild) !== null; ) I = L, L = Q;
                     for (; ; ) {
-                      if (j === f) break t;
-                      if (I === _ && ++St === H && (Ae = be), I === me && ++ot === F && (je = be), (Q = j.nextSibling) !== null) break;
-                      j = I, I = j.parentNode;
+                      if (L === f) break t;
+                      if (I === _ && ++St === H && (Ae = be), I === me && ++ot === F && (je = be), (Q = L.nextSibling) !== null) break;
+                      L = I, I = L.parentNode;
                     }
-                    j = Q;
+                    L = Q;
                   }
                   _ = Ae === -1 || je === -1 ? null : { start: Ae, end: je };
                 } else _ = null;
@@ -6045,15 +6045,15 @@ Add a <Suspense fallback=...> component higher in the tree to provide a loading 
             do
               try {
                 for (f = e, _ = t; _e !== null; ) {
-                  var ce = _e.effectTag;
-                  if (ce & 16 && xr(_e.stateNode, ""), ce & 128) {
+                  var ue = _e.effectTag;
+                  if (ue & 16 && xr(_e.stateNode, ""), ue & 128) {
                     var fe = _e.alternate;
                     if (fe !== null) {
                       var ve = fe.ref;
                       ve !== null && (typeof ve == "function" ? ve(null) : ve.current = null);
                     }
                   }
-                  switch (ce & 1038) {
+                  switch (ue & 1038) {
                     case 2:
                       Ad(_e), _e.effectTag &= -3;
                       break;
@@ -6079,16 +6079,16 @@ Add a <Suspense fallback=...> component higher in the tree to provide a loading 
                 Vn(_e, Me), _e = _e.nextEffect;
               }
             while (_e !== null);
-            if (ve = Ra, fe = fu(), ce = ve.focusedElem, _ = ve.selectionRange, fe !== ce && ce && ce.ownerDocument && pu(ce.ownerDocument.documentElement, ce)) {
-              for (_ !== null && Na(ce) && (fe = _.start, ve = _.end, ve === void 0 && (ve = fe), "selectionStart" in ce ? (ce.selectionStart = fe, ce.selectionEnd = Math.min(ve, ce.value.length)) : (ve = (fe = ce.ownerDocument || document) && fe.defaultView || window, ve.getSelection && (ve = ve.getSelection(), H = ce.textContent.length, f = Math.min(_.start, H), _ = _.end === void 0 ? f : Math.min(_.end, H), !ve.extend && f > _ && (H = _, _ = f, f = H), H = du(ce, f), me = du(ce, _), H && me && (ve.rangeCount !== 1 || ve.anchorNode !== H.node || ve.anchorOffset !== H.offset || ve.focusNode !== me.node || ve.focusOffset !== me.offset) && (fe = fe.createRange(), fe.setStart(H.node, H.offset), ve.removeAllRanges(), f > _ ? (ve.addRange(fe), ve.extend(me.node, me.offset)) : (fe.setEnd(me.node, me.offset), ve.addRange(fe)))))), fe = [], ve = ce; ve = ve.parentNode; ) ve.nodeType === 1 && fe.push({ element: ve, left: ve.scrollLeft, top: ve.scrollTop });
-              for (typeof ce.focus == "function" && ce.focus(), ce = 0; ce < fe.length; ce++) ve = fe[ce], ve.element.scrollLeft = ve.left, ve.element.scrollTop = ve.top;
+            if (ve = Ra, fe = fu(), ue = ve.focusedElem, _ = ve.selectionRange, fe !== ue && ue && ue.ownerDocument && pu(ue.ownerDocument.documentElement, ue)) {
+              for (_ !== null && Na(ue) && (fe = _.start, ve = _.end, ve === void 0 && (ve = fe), "selectionStart" in ue ? (ue.selectionStart = fe, ue.selectionEnd = Math.min(ve, ue.value.length)) : (ve = (fe = ue.ownerDocument || document) && fe.defaultView || window, ve.getSelection && (ve = ve.getSelection(), H = ue.textContent.length, f = Math.min(_.start, H), _ = _.end === void 0 ? f : Math.min(_.end, H), !ve.extend && f > _ && (H = _, _ = f, f = H), H = du(ue, f), me = du(ue, _), H && me && (ve.rangeCount !== 1 || ve.anchorNode !== H.node || ve.anchorOffset !== H.offset || ve.focusNode !== me.node || ve.focusOffset !== me.offset) && (fe = fe.createRange(), fe.setStart(H.node, H.offset), ve.removeAllRanges(), f > _ ? (ve.addRange(fe), ve.extend(me.node, me.offset)) : (fe.setEnd(me.node, me.offset), ve.addRange(fe)))))), fe = [], ve = ue; ve = ve.parentNode; ) ve.nodeType === 1 && fe.push({ element: ve, left: ve.scrollLeft, top: ve.scrollTop });
+              for (typeof ue.focus == "function" && ue.focus(), ue = 0; ue < fe.length; ue++) ve = fe[ue], ve.element.scrollLeft = ve.left, ve.element.scrollTop = ve.top;
             }
             Io = !!Ia, Ra = Ia = null, e.current = r, _e = s;
             do
               try {
-                for (ce = e; _e !== null; ) {
+                for (ue = e; _e !== null; ) {
                   var Ce = _e.effectTag;
-                  if (Ce & 36 && cb(ce, _e.alternate, _e), Ce & 128) {
+                  if (Ce & 36 && cb(ue, _e.alternate, _e), Ce & 128) {
                     fe = void 0;
                     var ze = _e.ref;
                     if (ze !== null) {
@@ -10321,7 +10321,7 @@ https://fb.me/react-async-component-lifecycle-hooks`);
         }
         return n;
       }
-      var vg = ue((() => {
+      var vg = ce((() => {
         yc.__suppressDeprecationWarning = !0, bc.__suppressDeprecationWarning = !0, vc.__suppressDeprecationWarning = !0;
       })), kg = Z(((n) => {
         Object.defineProperty(n, "__esModule", { value: !0 }), n.bodyOpenClassName = n.portalClassName = void 0;
@@ -10615,7 +10615,7 @@ const vv = /* @__PURE__ */ mv(bv);
  * @license GPL-3.0-or-later
  */
 const kv = function(de) {
-  const h = de.plugins.get(up), m = $(de.ui.view.element), k = $(de.sourceElement), T = `ckeditor${Math.floor(Math.random() * 1e9)}`, L = [
+  const h = de.plugins.get(up), m = $(de.ui.view.element), k = $(de.sourceElement), T = `ckeditor${Math.floor(Math.random() * 1e9)}`, j = [
     "keypress",
     "keyup",
     "change",
@@ -10631,7 +10631,7 @@ const kv = function(de) {
     );
     if (h.isSourceEditingMode) {
       let K = z.attr("data-value");
-      z.on(L, () => {
+      z.on(j, () => {
         K !== (K = z.attr("data-value")) && k.val(K);
       });
     } else
@@ -10660,16 +10660,39 @@ const kv = function(de) {
       () => de.execute("heading", { value: "heading6" })
     ), m.find((k) => k.model === "paragraph") !== void 0 && de.keystrokes.set("Ctrl+Alt+p", "paragraph");
   }
-}, Ev = function(de, h) {
+}, Ev = function(de) {
+  const h = de.commands.get("toggleFullscreen");
+  if (!h)
+    return;
+  const m = (j) => {
+    j.keyCode === Garnish.ESC_KEY ? j.stopPropagation() : j.keyCode === Garnish.S_KEY && Garnish.isCtrlKeyPressed(j) && (j.preventDefault(), j.stopPropagation());
+  };
+  let k = null;
+  const T = () => {
+    k == null || k.abort(), k = null;
+  };
+  h.on("change:value", (j, z, K) => {
+    if (T(), !!K) {
+      k = new AbortController();
+      for (const ce of [
+        h.fullscreenHandler.getWrapper(),
+        de.ui.view.body.bodyCollectionContainer
+      ])
+        ce.addEventListener("keydown", m, {
+          signal: k.signal
+        });
+    }
+  }), de.on("destroy", T);
+}, _v = function(de, h) {
   let m = null;
   const k = de.editing.view.document, T = de.plugins.get("ClipboardPipeline");
-  k.on("clipboardOutput", (L, z) => {
+  k.on("clipboardOutput", (j, z) => {
     m = de.id;
-  }), k.on("clipboardInput", async (L, z) => {
+  }), k.on("clipboardInput", async (j, z) => {
     let K = z.dataTransfer.getData("text/html");
     if (K && K.includes("<craft-entry") && !(z.method == "drop" && m === de.id)) {
       if (z.method == "paste" || z.method == "drop" && m !== de.id) {
-        let ue = K, Z = !1;
+        let ce = K, Z = !1;
         const xe = Craft.siteId;
         let ke = null, Te = null;
         const Le = de.getData(), it = [
@@ -10677,7 +10700,7 @@ const kv = function(de) {
             /data-entry-id="([0-9]+)[^>]*data-site-id="([0-9]+)/g
           )
         ];
-        L.stop();
+        j.stop();
         const It = $(de.ui.view.element);
         let Ht = It.parents("form").data("elementEditor");
         await Ht.ensureIsDraftOrRevision();
@@ -10714,10 +10737,10 @@ const kv = function(de) {
                   }
                 }
               ).then((at) => {
-                at.data.newEntryId && (ue = ue.replace(
+                at.data.newEntryId && (ce = ce.replace(
                   'data-entry-id="' + mt + '"',
                   'data-entry-id="' + at.data.newEntryId + '"'
-                )), at.data.newSiteId && (ue = ue.replace(
+                )), at.data.newSiteId && (ce = ce.replace(
                   'data-site-id="' + v + '"',
                   'data-site-id="' + at.data.newSiteId + '"'
                 ));
@@ -10728,20 +10751,20 @@ const kv = function(de) {
             }
           }
         }
-        Z || (z.content = de.data.htmlProcessor.toView(ue), T.fire("inputTransformation", z));
+        Z || (z.content = de.data.htmlProcessor.toView(ce), T.fire("inputTransformation", z));
       }
     }
   });
-}, Pv = async function(de, h) {
+}, Dv = async function(de, h) {
   typeof de == "string" && (de = document.querySelector(`#${de}`)), h.licenseKey = h.licenseKey || "GPL", h.attachTo = de;
   const m = await Kb.create(h);
   Craft.showCkeditorInspector && Craft.userIsAdmin && vv.attach(m), m.editing.view.change((z) => {
     const K = m.editing.view.document.getRoot();
     if (typeof h.accessibleFieldName < "u" && h.accessibleFieldName.length) {
-      let ue = K.getAttribute("aria-label");
+      let ce = K.getAttribute("aria-label");
       z.setAttribute(
         "aria-label",
-        h.accessibleFieldName + ", " + ue,
+        h.accessibleFieldName + ", " + ce,
         K
       );
     }
@@ -10751,37 +10774,37 @@ const kv = function(de) {
       K
     );
   });
-  let L = $(m.ui.view.element).parents("form").data("elementEditor");
-  if (!L)
+  let j = $(m.ui.view.element).parents("form").data("elementEditor");
+  if (!j)
     m.updateSourceElement();
   else {
     const z = m.sourceElement.name, K = $(m.sourceElement).val();
-    L.pause(), m.updateSourceElement();
-    const ue = $(m.sourceElement).val();
-    if (K !== ue) {
-      const Z = L.$container.data(
+    j.pause(), m.updateSourceElement();
+    const ce = $(m.sourceElement).val();
+    if (K !== ce) {
+      const Z = j.$container.data(
         "initialSerializedValue"
       );
-      typeof Z == "string" && L.$container.data(
+      typeof Z == "string" && j.$container.data(
         "initialSerializedValue",
         Z.replace(
           $.param({ [z]: K }),
-          $.param({ [z]: ue })
+          $.param({ [z]: ce })
         )
       );
     }
-    L.resume();
+    j.resume();
   }
   return m.model.document.on("change:data", () => {
     m.updateSourceElement();
-  }), h.plugins.includes(up) && kv(m), h.plugins.includes(Qb) && wv(m, h), Ev(m, h.plugins), m;
+  }), h.plugins.includes(up) && kv(m), h.plugins.includes(Qb) && wv(m, h), _v(m, h.plugins), Ev(m), m;
 };
 export {
   cv as CraftEntries,
-  Sv as CraftImageInsertUI,
-  Cv as CraftImageTextAlternativeUI,
-  Nv as CraftLink,
-  Ov as ImageEditor,
-  Tv as ImageTransform,
-  Pv as create
+  Tv as CraftImageInsertUI,
+  Sv as CraftImageTextAlternativeUI,
+  Pv as CraftLink,
+  Nv as ImageEditor,
+  Ov as ImageTransform,
+  Dv as create
 };
