@@ -493,7 +493,7 @@ You may need to build up the top-level config object from `field.options`, `fiel
 
 ## Development workbench
 
-The workbench runs a persistent Craft 6 application with SQLite. It seeds an Articles section with plain text, CKEditor, nested Quote entries, and Photo entries backed by a local image volume.
+The workbench runs a persistent Craft 6 application with SQLite. It seeds an Articles section with plain text, CKEditor, nested Quote entries, and Photo entries backed by a local image volume. Articles have URLs, so they can be previewed, and the Body field’s toolbar includes the Fullscreen button.
 
 With PHP 8.5, Composer, and Node installed, run:
 

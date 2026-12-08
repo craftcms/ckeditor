@@ -64,7 +64,7 @@ class EditorSeeder extends Seeder
         $photo = $type('Photo', 'photo', [$image, $plain]);
         $body = Fields::createField([
             'type' => Field::class, 'name' => 'Body', 'handle' => 'body',
-            'toolbar' => ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'insertImage', 'createEntry', 'sourceEditing', 'undo', 'redo'],
+            'toolbar' => ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'insertImage', 'createEntry', 'sourceEditing', 'undo', 'redo', 'fullscreen'],
             'entryTypes' => [['uid' => $quote->uid]],
             'defaultUploadLocationVolume' => $volume->uid,
         ]);
@@ -83,7 +83,12 @@ class EditorSeeder extends Seeder
         $section = new Section([
             'name' => 'Articles', 'handle' => 'articles', 'type' => SectionType::Channel,
             'entryTypes' => [$article->id],
-            'siteSettings' => [new SectionSiteSettings(['siteId' => Sites::getPrimarySite()->id])],
+            'siteSettings' => [new SectionSiteSettings([
+                'siteId' => Sites::getPrimarySite()->id,
+                'hasUrls' => true,
+                'uriFormat' => 'articles/{slug}',
+                'template' => 'article',
+            ])],
         ]);
         $save(Sections::saveSection($section));
         $entry = new Entry(['sectionId' => $section->id, 'typeId' => $article->id, 'title' => 'Autumn in Brussels']);
