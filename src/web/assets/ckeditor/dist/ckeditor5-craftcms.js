@@ -2091,7 +2091,7 @@ class hv extends Tt {
     }
     const L = this._urlInputValue().replace(
       k,
-      T + f
+      T.trim() + f.trim()
     );
     h.urlInputView.fieldView.set(
       "value",

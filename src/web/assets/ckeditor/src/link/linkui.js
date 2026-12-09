@@ -880,9 +880,10 @@ export default class CraftLinkUI extends Plugin {
       baseUrl = inputValue.split('#')[0].split('?')[0];
     }
 
+    // trim both, so no whitespace ends up inside the URL
     const newUrl = this._urlInputValue().replace(
       inputValue,
-      baseUrl + urlSuffix,
+      baseUrl.trim() + urlSuffix.trim(),
     );
     // restore the text link option's prefix, so it stays selected
     // (the change:value listener strips it from the input again)
