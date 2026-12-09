@@ -154,6 +154,27 @@ class FieldTest extends Unit
         ], $config['textLinkOptions']);
     }
 
+    #[DataProvider('textLinkProvider')]
+    public function testKeepsTextLinks(string $href, string $expected): void
+    {
+        $field = $this->createCkeditorField(['toolbar' => ['link']]);
+
+        $serialized = $field->serializeValue("<p><a href=\"$href\">Link</a></p>", null);
+
+        self::assertSame("<p><a href=\"$expected\">Link</a></p>", $serialized);
+    }
+
+    public static function textLinkProvider(): array
+    {
+        return [
+            'email' => ['mailto:anna@example.com?subject=Hi', 'mailto:anna@example.com?subject=Hi'],
+            // HTML Purifier strips everything but digits and + from phone numbers
+            'phone' => ['tel:+48 123 456 789', 'tel:+48123456789'],
+            'sms' => ['sms:+48600100200', 'sms:+48600100200'],
+            'sms with a body' => ['sms:+48600100200?body=Hi%20there', 'sms:+48600100200?body=Hi%20there'],
+        ];
+    }
+
     public function testLetsPluginsRemoveAndReorderTextLinkOptions(): void
     {
         Event::on(Field::class, Field::EVENT_DEFINE_LINK_OPTIONS, function(DefineLinkOptionsEvent $event) {

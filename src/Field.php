@@ -80,6 +80,8 @@ use GraphQL\Type\Definition\Type;
 use HTMLPurifier_Config;
 use HTMLPurifier_Exception;
 use HTMLPurifier_HTMLDefinition;
+use HTMLPurifier_URIScheme_mailto;
+use HTMLPurifier_URISchemeRegistry;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Throwable;
@@ -2936,6 +2938,14 @@ JS;
                 $purifierConfig->set('HTML.TargetNoreferrer', false);
             }
         }
+
+        // allow SMS links, which HTML Purifier has no scheme for
+        // (validated like mailto: links, which have no host either)
+        HTMLPurifier_URISchemeRegistry::instance()->register('sms', new HTMLPurifier_URIScheme_mailto());
+        $purifierConfig->set('URI.AllowedSchemes', [
+            ...$purifierConfig->get('URI.AllowedSchemes'),
+            'sms' => true,
+        ]);
 
         // we have to get the HTML definition AFTER setting HTML.TargetNoopener, HTML.TargetNoreferrer
         // otherwise none of the adjustments below will work!
