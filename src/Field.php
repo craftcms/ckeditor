@@ -2946,6 +2946,9 @@ JS;
             ...$purifierConfig->get('URI.AllowedSchemes'),
             'sms' => true,
         ]);
+        // only allow the schemes in URI.AllowedSchemes, not every registered one
+        // (the sms scheme is registered for every purifier in the request)
+        $purifierConfig->set('URI.OverrideAllowedSchemes', false);
 
         // we have to get the HTML definition AFTER setting HTML.TargetNoopener, HTML.TargetNoreferrer
         // otherwise none of the adjustments below will work!

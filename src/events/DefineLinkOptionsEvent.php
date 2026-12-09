@@ -31,6 +31,9 @@ class DefineLinkOptionsEvent extends Event
      * - `prefix` – the prefix that gets added to the link, e.g. `mailto:`
      * - `inputMode` – the `inputmode` attribute value for the link input, e.g. `email`
      *
+     * Options with a new prefix (e.g. `skype:`) also need an HTML Purifier URI scheme for it,
+     * allowed via `URI.AllowedSchemes`. Otherwise their URLs are removed when the field is saved.
+     *
      * @since 5.12.0
      */
     public array $textLinkOptions = [];

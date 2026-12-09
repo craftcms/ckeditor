@@ -175,6 +175,19 @@ class FieldTest extends Unit
         ];
     }
 
+    public function testLetsPluginsDisallowSmsLinks(): void
+    {
+        Event::on(Field::class, Field::EVENT_MODIFY_PURIFIER_CONFIG, function(ModifyPurifierConfigEvent $event) {
+            $schemes = $event->config->get('URI.AllowedSchemes');
+            unset($schemes['sms']);
+            $event->config->set('URI.AllowedSchemes', $schemes);
+        });
+
+        $field = $this->createCkeditorField(['toolbar' => ['link']]);
+
+        self::assertSame('<p><a>Link</a></p>', $field->serializeValue('<p><a href="sms:+48600100200">Link</a></p>', null));
+    }
+
     public function testLetsPluginsRemoveAndReorderTextLinkOptions(): void
     {
         Event::on(Field::class, Field::EVENT_DEFINE_LINK_OPTIONS, function(DefineLinkOptionsEvent $event) {

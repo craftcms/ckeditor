@@ -300,11 +300,19 @@ export default class CraftLinkUI extends Plugin {
           : value;
         fieldView.element.value = prefix + unprefixedValue;
 
-        // if there's no displayed text, link the value without its prefix (e.g. an email address)
+        // if there's no displayed text, or it's the old address without its prefix,
+        // link the new value without its prefix (e.g. an email address)
         const {displayedTextInputView} = formView;
+        const displayedText = displayedTextInputView.fieldView.element.value;
+        const oldHref = this.editor.commands.get('link').value ?? '';
+        const oldOption = this.textLinkOptions.find((option) =>
+          this._hasTextLinkPrefix(oldHref, option),
+        );
         if (
           displayedTextInputView.isEnabled &&
-          displayedTextInputView.fieldView.element.value === ''
+          (displayedText === '' ||
+            (oldOption &&
+              displayedText === oldHref.slice(oldOption.prefix.length)))
         ) {
           displayedTextInputView.fieldView.element.value = unprefixedValue;
         }
