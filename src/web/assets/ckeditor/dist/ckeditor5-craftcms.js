@@ -1678,7 +1678,12 @@ class hv extends Tt {
         "ftps?",
         "mailto"
       ],
-      ...this.editor.config.get("textLinkOptions").map((f) => f.prefix.replace(/:$/, ""))
+      ...this.editor.config.get("textLinkOptions").map(
+        (f) => (
+          // escaped, as CKEditor joins these into a regular expression
+          f.prefix.replace(/:$/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        )
+      )
     ]);
   }
   init() {

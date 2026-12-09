@@ -71,9 +71,10 @@ export default class CraftLinkUI extends Plugin {
         'ftps?',
         'mailto',
       ]),
-      ...this.editor.config
-        .get('textLinkOptions')
-        .map((option) => option.prefix.replace(/:$/, '')),
+      ...this.editor.config.get('textLinkOptions').map((option) =>
+        // escaped, as CKEditor joins these into a regular expression
+        option.prefix.replace(/:$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+      ),
     ]);
   }
 
