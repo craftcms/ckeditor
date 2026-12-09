@@ -8,8 +8,11 @@ use Codeception\Test\Unit;
 use Craft;
 use craft\ckeditor\data\Entry as EntryChunk;
 use craft\ckeditor\data\FieldData;
+use craft\ckeditor\events\DefineLinkOptionsEvent;
+use craft\ckeditor\events\ModifyConfigEvent;
 use craft\ckeditor\Field;
 use craft\elements\Entry;
+use craft\elements\User;
 use craft\enums\PropagationMethod;
 use craft\htmlfield\events\ModifyPurifierConfigEvent;
 use yii\base\Event;
@@ -140,6 +143,31 @@ class FieldTest extends Unit
         self::assertSame('<p>Hello</p>', $field->serializeValue('<p><strong>Hello</strong></p>', null));
     }
 
+    public function testOffersEmailPhoneAndSmsLinks(): void
+    {
+        $config = $this->editorConfig($this->createCkeditorField(['toolbar' => ['link']]));
+
+        self::assertSame([
+            ['id' => 'email', 'label' => 'Email', 'prefix' => 'mailto:', 'inputMode' => 'email'],
+            ['id' => 'tel', 'label' => 'Phone', 'prefix' => 'tel:', 'inputMode' => 'tel'],
+            ['id' => 'sms', 'label' => 'SMS', 'prefix' => 'sms:', 'inputMode' => 'tel'],
+        ], $config['textLinkOptions']);
+    }
+
+    public function testLetsPluginsRemoveAndReorderTextLinkOptions(): void
+    {
+        Event::on(Field::class, Field::EVENT_DEFINE_LINK_OPTIONS, function(DefineLinkOptionsEvent $event) {
+            // leaves a gap in the keys, which must not turn the list into a JS object
+            $options = array_filter($event->textLinkOptions, fn(array $option) => $option['id'] !== 'email');
+            $event->textLinkOptions = array_reverse($options, true);
+        });
+
+        $config = $this->editorConfig($this->createCkeditorField(['toolbar' => ['link']]));
+
+        self::assertSame(['sms', 'tel'], array_column($config['textLinkOptions'], 'id'));
+        self::assertTrue(array_is_list($config['textLinkOptions']));
+    }
+
     public function testPreservesPageBreaks(): void
     {
         $field = $this->createCkeditorField(['toolbar' => ['pageBreak']]);
@@ -247,5 +275,25 @@ class FieldTest extends Unit
 
         self::assertTrue(Craft::$app->getElements()->deleteElement($owner));
         self::assertFalse(Entry::find()->id($nested->id)->status(null)->exists());
+    }
+
+    /**
+     * Returns the config the field passes to CKEditor when its input is rendered.
+     */
+    private function editorConfig(Field $field): array
+    {
+        $config = null;
+        Event::on(Field::class, Field::EVENT_MODIFY_CONFIG, function(ModifyConfigEvent $event) use (&$config) {
+            $config = $event->baseConfig;
+        });
+
+        Craft::$app->getUser()->setIdentity(User::find()->admin()->one());
+        try {
+            $field->getInputHtml(null, null);
+        } finally {
+            Craft::$app->getUser()->setIdentity(null);
+        }
+
+        return $config;
     }
 }
