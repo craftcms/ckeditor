@@ -60,6 +60,21 @@ export default class CraftLinkUI extends Plugin {
     this.editor.config.define('linkOptions', []);
     this.editor.config.define('textLinkOptions', []);
     this.editor.config.define('advancedLinkFields', []);
+
+    // allow the text link options' protocols (e.g. tel), so CKEditor doesn't replace
+    // their URLs with "#" in the editing view and link preview.
+    // (this runs before LinkEditing reads the setting in its init())
+    this.editor.config.set('link.allowedProtocols', [
+      // CKEditor's defaults, which apply when the setting isn't set
+      ...(this.editor.config.get('link.allowedProtocols') ?? [
+        'https?',
+        'ftps?',
+        'mailto',
+      ]),
+      ...this.editor.config
+        .get('textLinkOptions')
+        .map((option) => option.prefix.replace(/:$/, '')),
+    ]);
   }
 
   init() {

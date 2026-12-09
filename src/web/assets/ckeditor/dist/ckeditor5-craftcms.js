@@ -1671,7 +1671,15 @@ class hv extends Tt {
     return "CraftLinkUI";
   }
   constructor() {
-    super(...arguments), this.linkTypeWrapperView = null, this.advancedView = null, this.elementInputView = null, this.sitesView = null, this.urlSuffixInputView = null, this.previousLinkValue = null, this.linkTypeDropdownView = null, this.linkTypeDropdownItemModels = [], this.elementTypeRefHandleRE = null, this.textLinkOption = null, this.urlWithRefHandleRE = null, this.conversionData = [], this.linkOptions = [], this.textLinkOptions = [], this.advancedLinkFields = [], this.editor.config.define("linkOptions", []), this.editor.config.define("textLinkOptions", []), this.editor.config.define("advancedLinkFields", []);
+    super(...arguments), this.linkTypeWrapperView = null, this.advancedView = null, this.elementInputView = null, this.sitesView = null, this.urlSuffixInputView = null, this.previousLinkValue = null, this.linkTypeDropdownView = null, this.linkTypeDropdownItemModels = [], this.elementTypeRefHandleRE = null, this.textLinkOption = null, this.urlWithRefHandleRE = null, this.conversionData = [], this.linkOptions = [], this.textLinkOptions = [], this.advancedLinkFields = [], this.editor.config.define("linkOptions", []), this.editor.config.define("textLinkOptions", []), this.editor.config.define("advancedLinkFields", []), this.editor.config.set("link.allowedProtocols", [
+      // CKEditor's defaults, which apply when the setting isn't set
+      ...this.editor.config.get("link.allowedProtocols") ?? [
+        "https?",
+        "ftps?",
+        "mailto"
+      ],
+      ...this.editor.config.get("textLinkOptions").map((f) => f.prefix.replace(/:$/, ""))
+    ]);
   }
   init() {
     const f = this.editor;
