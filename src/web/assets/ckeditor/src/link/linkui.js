@@ -47,13 +47,18 @@ export default class CraftLinkUI extends Plugin {
     this.linkTypeDropdownItemModels = [];
     this.elementTypeRefHandleRE = null;
 
+    // the selected text link option (e.g. Email), or null for URL and element links
+    this.textLinkOption = null;
+
     this.urlWithRefHandleRE = null;
 
     this.conversionData = [];
     this.linkOptions = [];
+    this.textLinkOptions = [];
     this.advancedLinkFields = [];
 
     this.editor.config.define('linkOptions', []);
+    this.editor.config.define('textLinkOptions', []);
     this.editor.config.define('advancedLinkFields', []);
   }
 
@@ -62,6 +67,7 @@ export default class CraftLinkUI extends Plugin {
     this._linkUI = editor.plugins.get(LinkUI);
     this._balloon = editor.plugins.get(ContextualBalloon);
     this.linkOptions = editor.config.get('linkOptions');
+    this.textLinkOptions = editor.config.get('textLinkOptions');
     this.advancedLinkFields = editor.config.get('advancedLinkFields');
 
     this.conversionData = this.advancedLinkFields
@@ -144,9 +150,7 @@ export default class CraftLinkUI extends Plugin {
       'ck-vertical-form',
     );
 
-    if (this.linkOptions && this.linkOptions.length) {
-      this._linkOptionsDropdown();
-    }
+    this._linkOptionsDropdown();
 
     if (this.advancedLinkFields && this.advancedLinkFields.length) {
       this._advancedLinkFields();
@@ -211,18 +215,33 @@ export default class CraftLinkUI extends Plugin {
       // if an element type was selected - we show the modal
       if (evt.source.linkOption) {
         const linkOption = evt.source.linkOption;
+        this.textLinkOption = null;
         this._selectLinkTypeDropdownItem(linkOption.refHandle);
         this._showLinkTypeForm(linkOption, formView);
       } else {
-        // if the default link (URL) was selected,
-        // we want to clear our the input field value, hide sites dropdown and ensure "URL" is selected
-        this._selectLinkTypeDropdownItem('default');
+        // if URL or a text link option (e.g. Email) was selected,
+        // hide sites dropdown and show the URL input
+        this.textLinkOption = evt.source.textLinkOption ?? null;
+        this._selectLinkTypeDropdownItem(evt.source.handle);
         this._showLinkTypeForm('default');
       }
     });
 
     // react when the default URL field value changes
+    // (CKEditor sets it when the form opens, and resets it when it closes)
     this.listenTo(fieldView, 'change:value', () => {
+      // if it's a text link option (e.g. mailto:), select it and show the value without the prefix
+      const value = this._urlInputValue();
+      this.textLinkOption =
+        this.textLinkOptions.find((type) =>
+          value.toLowerCase().startsWith(type.prefix),
+        ) ?? null;
+      if (this.textLinkOption) {
+        fieldView.element.value = value.slice(
+          this.textLinkOption.prefix.length,
+        );
+      }
+
       this._toggleLinkTypeDropdownView();
       const elementRefHandle = this._getLinkElementRefHandle();
       if (elementRefHandle) {
@@ -232,7 +251,7 @@ export default class CraftLinkUI extends Plugin {
       } else {
         // if we don't have elementRefHandle and the input value is actually empty
         // default to showing the first option from the linkOptions menu (e.g. Entry)
-        if (this._urlInputValue().length == 0) {
+        if (this._urlInputValue().length == 0 && this.linkOptions.length) {
           this._selectLinkTypeDropdownItem(this.linkOptions[0].refHandle);
           this._showLinkTypeForm(this.linkOptions[0]);
         } else {
@@ -245,6 +264,29 @@ export default class CraftLinkUI extends Plugin {
     this.listenTo(fieldView, 'input', () => {
       this._toggleLinkTypeDropdownView();
     });
+
+    // add the text link option's prefix back when the link is saved
+    formView.on(
+      'submit',
+      () => {
+        if (!this.textLinkOption || !formView.isValid()) {
+          return;
+        }
+
+        const {prefix} = this.textLinkOption;
+        this.editor.commands.get('link').once(
+          'execute',
+          (evt, args) => {
+            // CKEditor might have added it already (it prepends mailto: to email addresses)
+            if (!args[0].toLowerCase().startsWith(prefix)) {
+              args[0] = prefix + args[0];
+            }
+          },
+          {priority: 'highest'},
+        );
+      },
+      {priority: 'high'},
+    );
   }
 
   /**
@@ -306,8 +348,12 @@ export default class CraftLinkUI extends Plugin {
       this.linkTypeDropdownView.buttonView.set('isVisible', true);
       this._selectLinkTypeDropdownItem(elementRefHandle);
     } else {
-      // if we're adding a new link - pre-select the default link type - URL
-      this._selectLinkTypeDropdownItem('default');
+      // otherwise select the text link option (e.g. Email), or URL
+      this._selectLinkTypeDropdownItem(
+        this.textLinkOption
+          ? this._textLinkTypeHandle(this.textLinkOption)
+          : 'default',
+      );
     }
   }
 
@@ -327,6 +373,14 @@ export default class CraftLinkUI extends Plugin {
     Object.values(this.linkTypeDropdownItemModels).forEach((model) => {
       model.set('isOn', model.handle === itemModel.handle);
     });
+  }
+
+  /**
+   * Get the link type dropdown handle for a text link option.
+   * (Prefixed so it can't clash with an element type's ref handle.)
+   */
+  _textLinkTypeHandle(textLinkOption) {
+    return `text:${textLinkOption.id}`;
   }
 
   /**
@@ -354,6 +408,17 @@ export default class CraftLinkUI extends Plugin {
       }),
     );
 
+    for (const type of this.textLinkOptions) {
+      itemDefinitions.push(
+        new ViewModel({
+          label: type.label,
+          handle: this._textLinkTypeHandle(type),
+          textLinkOption: type,
+          withText: true,
+        }),
+      );
+    }
+
     return itemDefinitions;
   }
 
@@ -378,6 +443,8 @@ export default class CraftLinkUI extends Plugin {
     // if default URL was selected, we need to give it extra classes
     if (linkOption === 'default') {
       this.elementInputView = urlInputView;
+      urlInputView.fieldView.inputMode =
+        this.textLinkOption?.inputMode ?? 'url';
       if (this.sitesView !== null) {
         if (this.sitesView?.siteDropdownView?.buttonView) {
           this.sitesView.siteDropdownView.buttonView.set('isVisible', false);

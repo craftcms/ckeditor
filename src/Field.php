@@ -124,6 +124,25 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
 
     /**
      * @event DefineLinkOptionsEvent The event that is triggered when registering the link options for the field.
+     *
+     * Text link options (Email, Phone, and SMS) can be removed or reordered via `$event->textLinkOptions`:
+     *
+     * ```php
+     * use craft\ckeditor\events\DefineLinkOptionsEvent;
+     * use craft\ckeditor\Field;
+     * use yii\base\Event;
+     *
+     * Event::on(
+     *     Field::class,
+     *     Field::EVENT_DEFINE_LINK_OPTIONS,
+     *     function(DefineLinkOptionsEvent $event) {
+     *         // remove SMS and show Phone before Email
+     *         $options = array_column($event->textLinkOptions, null, 'id');
+     *         $event->textLinkOptions = [$options['tel'], $options['email']];
+     *     }
+     * );
+     * ```
+     *
      * @since 3.0.0
      */
     public const EVENT_DEFINE_LINK_OPTIONS = 'defineLinkOptions';
@@ -1849,7 +1868,7 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
             'imageFieldHandle' => $this->getImageField()?->handle,
             'assetSelectionCriteria' => $this->_assetSelectionCriteria(),
             'defaultUploadFolderId' => $this->_defaultUploadFolderId($element),
-            'linkOptions' => $this->_linkOptions($element),
+            ...$this->_linkOptions($element),
             'advancedLinkFields' => $this->_advancedLinkFields(),
             'table' => [
                 'contentToolbar' => [
@@ -2435,7 +2454,7 @@ JS;
     }
 
     /**
-     * Returns the link options available to the field.
+     * Returns the link options and text link options available to the field.
      *
      * Each link option is represented by an array with the following keys:
      * - `label` (required) – the user-facing option label that appears in the Link dropdown menu
@@ -2443,8 +2462,10 @@ JS;
      * - `sources` (optional) – the sources that the user should be able to select elements from
      * - `criteria` (optional) – any specific element criteria parameters that should limit which elements the user can select
      *
+     * See [[DefineLinkOptionsEvent::$textLinkOptions]] for the text link option keys.
+     *
      * @param ElementInterface|null $element The element the field is associated with, if there is one
-     * @return array
+     * @return array{linkOptions: array, textLinkOptions: array}
      */
     private function _linkOptions(?ElementInterface $element): array
     {
@@ -2487,6 +2508,11 @@ JS;
         // Give plugins a chance to add their own
         $event = new DefineLinkOptionsEvent([
             'linkOptions' => $linkOptions,
+            'textLinkOptions' => [
+                ['id' => 'email', 'label' => Craft::t('app', 'Email'), 'prefix' => 'mailto:', 'inputMode' => 'email'],
+                ['id' => 'tel', 'label' => Craft::t('app', 'Phone'), 'prefix' => 'tel:', 'inputMode' => 'tel'],
+                ['id' => 'sms', 'label' => 'SMS', 'prefix' => 'sms:', 'inputMode' => 'tel'],
+            ],
         ]);
         $this->trigger(self::EVENT_DEFINE_LINK_OPTIONS, $event);
         $linkOptions = $event->linkOptions;
@@ -2500,7 +2526,10 @@ JS;
             }
         }
 
-        return $linkOptions;
+        return [
+            'linkOptions' => $linkOptions,
+            'textLinkOptions' => array_values($event->textLinkOptions),
+        ];
     }
 
     /**
