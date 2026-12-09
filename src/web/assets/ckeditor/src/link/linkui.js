@@ -233,8 +233,8 @@ export default class CraftLinkUI extends Plugin {
       // if it's a text link option (e.g. mailto:), select it and show the value without the prefix
       const value = this._urlInputValue();
       this.textLinkOption =
-        this.textLinkOptions.find((type) =>
-          value.toLowerCase().startsWith(type.prefix),
+        this.textLinkOptions.find((option) =>
+          this._hasTextLinkPrefix(value, option),
         ) ?? null;
       if (this.textLinkOption) {
         fieldView.element.value = value.slice(
@@ -272,12 +272,26 @@ export default class CraftLinkUI extends Plugin {
       'submit',
       () => {
         const value = this._urlInputValue();
+        if (!this.textLinkOption || value === '') {
+          return;
+        }
+
+        const {prefix} = this.textLinkOption;
+        const unprefixedValue = this._hasTextLinkPrefix(
+          value,
+          this.textLinkOption,
+        )
+          ? value.slice(prefix.length)
+          : value;
+        fieldView.element.value = prefix + unprefixedValue;
+
+        // if there's no displayed text, link the value without its prefix (e.g. an email address)
+        const {displayedTextInputView} = formView;
         if (
-          this.textLinkOption &&
-          value !== '' &&
-          !value.toLowerCase().startsWith(this.textLinkOption.prefix)
+          displayedTextInputView.isEnabled &&
+          displayedTextInputView.fieldView.element.value === ''
         ) {
-          fieldView.element.value = this.textLinkOption.prefix + value;
+          displayedTextInputView.fieldView.element.value = unprefixedValue;
         }
       },
       {priority: 'high'},
@@ -368,6 +382,13 @@ export default class CraftLinkUI extends Plugin {
     Object.values(this.linkTypeDropdownItemModels).forEach((model) => {
       model.set('isOn', model.handle === itemModel.handle);
     });
+  }
+
+  /**
+   * Returns whether the value starts with the text link option's prefix (in any case).
+   */
+  _hasTextLinkPrefix(value, textLinkOption) {
+    return value.toLowerCase().startsWith(textLinkOption.prefix.toLowerCase());
   }
 
   /**
