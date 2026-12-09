@@ -80,7 +80,7 @@ class Sv extends Db {
     } catch (xe) {
       throw Craft.cp.displayError((Z = (ue = xe == null ? void 0 : xe.response) == null ? void 0 : ue.data) == null ? void 0 : Z.message), xe;
     }
-    const T = k.data.siteId ?? m.siteId, L = k.data.alt ?? "", A = `${L}#asset:${m.assetId}${T ? `@${T}` : ""}:alt`, K = this._form.labeledInput.fieldView;
+    const T = k.data.siteId ?? m.siteId, L = k.data.alt ?? "", z = `${L}#asset:${m.assetId}${T ? `@${T}` : ""}:alt`, K = this._form.labeledInput.fieldView;
     if (K.value == L) {
       Craft.cp.displaySuccess(
         Craft.t("ckeditor", "The alternative text was already in sync.")
@@ -88,7 +88,7 @@ class Sv extends Db {
       return;
     }
     K.value = K.element.value = L, this.editor.execute("imageTextAlternative", {
-      newValue: A
+      newValue: z
     }), Craft.cp.displaySuccess(
       Craft.t("ckeditor", "The alternative text was synced from the asset.")
     );
@@ -166,8 +166,8 @@ class Tv extends Rb {
       transforms: k.get("transforms"),
       autoFocusSearchBox: !1,
       multiSelect: !0,
-      onSelect: (L, A) => {
-        this._processSelectedAssets(L, A).then(() => {
+      onSelect: (L, z) => {
+        this._processSelectedAssets(L, z).then(() => {
           m.editing.view.focus();
         });
       },
@@ -181,20 +181,20 @@ class Tv extends Rb {
     if (!f.length)
       return;
     if (this._imageMode === "entries") {
-      for (const A of f)
-        await this._createImageEntry(A.id);
+      for (const z of f)
+        await this._createImageEntry(z.id);
       return;
     }
     const k = this.editor, T = k.config.get("defaultTransform"), L = [];
-    for (const A of f) {
-      const K = A.siteId ?? k.config.get("elementSiteId"), ue = `${A.$element.data("alt") ?? ""}#asset:${A.id}${K ? `@${K}` : ""}:alt`, Z = this._isTransformUrl(A.url);
+    for (const z of f) {
+      const K = z.siteId ?? k.config.get("elementSiteId"), ue = `${z.$element.data("alt") ?? ""}#asset:${z.id}${K ? `@${K}` : ""}:alt`, Z = this._isTransformUrl(z.url);
       if (!Z && T) {
-        const xe = await this._getTransformUrl(A.id, T);
+        const xe = await this._getTransformUrl(z.id, T);
         L.push({ src: xe, alt: ue });
       } else {
         const xe = this._buildAssetUrl(
-          A.id,
-          A.url,
+          z.id,
+          z.url,
           Z ? m : T
         );
         L.push({ src: xe, alt: ue });
@@ -207,10 +207,10 @@ class Tv extends Rb {
     k && T && await k.setFormValue(T, "*");
     const L = m.config.get(
       "nestedElementAttributes"
-    ), A = {
+    ), z = {
       ...L
     };
-    k && (await k.markDeltaNameAsModified(m.sourceElement.name), A.ownerId = k.getDraftElementId(
+    k && (await k.markDeltaNameAsModified(m.sourceElement.name), z.ownerId = k.getDraftElementId(
       L.ownerId
     ));
     let K;
@@ -220,7 +220,7 @@ class Tv extends Rb {
         "ckeditor/ckeditor/create-image-entry",
         {
           data: {
-            ...A,
+            ...z,
             assetIds: [f]
           }
         }
@@ -299,9 +299,9 @@ class Tv extends Rb {
       "drop",
       async (k, T) => {
         f.editing.view, f.model;
-        const L = f.editing.mapper, A = T.dropRange;
-        if (A) {
-          const K = A.start, ue = L.toModelPosition(K);
+        const L = f.editing.mapper, z = T.dropRange;
+        if (z) {
+          const K = z.start, ue = L.toModelPosition(K);
           f.model.change((Z) => {
             Z.setSelection(ue, 0);
           });
@@ -336,12 +336,12 @@ class Tv extends Rb {
       return;
     }
     const T = this.editor.config.get("defaultTransform"), L = this._isTransformUrl(k.url);
-    let A;
-    !k.url || !L && T ? A = await this._getTransformUrl(k.assetId, T) : A = this._buildAssetUrl(
+    let z;
+    !k.url || !L && T ? z = await this._getTransformUrl(k.assetId, T) : z = this._buildAssetUrl(
       k.assetId,
       k.url,
       L ? transform : T
-    ), this.editor.execute("insertImage", { source: A, breakBlock: !0 });
+    ), this.editor.execute("insertImage", { source: z, breakBlock: !0 });
   }
   /**
    * On Upload Failure.
@@ -349,9 +349,9 @@ class Tv extends Rb {
   _onUploadFailure(f, m = null) {
     var ue, Z;
     const k = f instanceof CustomEvent ? f.detail : (ue = m == null ? void 0 : m.jqXHR) == null ? void 0 : ue.responseJSON;
-    let { message: T, filename: L, errors: A } = k || {};
+    let { message: T, filename: L, errors: z } = k || {};
     L = L || ((Z = m == null ? void 0 : m.files) == null ? void 0 : Z[0].name);
-    let K = A ? Object.values(A).flat() : [];
+    let K = z ? Object.values(z).flat() : [];
     T || (K.length ? T = K.join(`
 `) : L ? T = Craft.t("app", "Upload failed for “{filename}”.", { filename: L }) : T = Craft.t("app", "Upload failed.")), Craft.cp.displayError(T), this.progressBar.hideProgressBar(), this.$container.removeClass("uploading");
   }
@@ -406,9 +406,9 @@ class Gb extends Vs {
     if (this.value = {
       transform: f.transform
     }, L) {
-      const A = `#asset:${L.assetId}` + (f.transform ? `:transform:${f.transform}` : "");
+      const z = `#asset:${L.assetId}` + (f.transform ? `:transform:${f.transform}` : "");
       k.change((K) => {
-        const ue = L.src.replace(/#.*/, "") + A;
+        const ue = L.src.replace(/#.*/, "") + z;
         K.setAttribute("src", ue, T);
       }), Craft.sendActionRequest("post", "ckeditor/ckeditor/image-url", {
         data: {
@@ -417,7 +417,7 @@ class Gb extends Vs {
         }
       }).then(({ data: K }) => {
         k.change((ue) => {
-          const Z = K.url + A;
+          const Z = K.url + z;
           ue.setAttribute("src", Z, T), K.width && ue.setAttribute("width", K.width, T), K.height && ue.setAttribute("height", K.height, T);
         });
       });
@@ -478,7 +478,7 @@ class Zb extends Tt {
         name: `transformImage:${K.handle}`,
         value: K.handle
       }))
-    ], A = (K) => {
+    ], z = (K) => {
       const ue = m.commands.get("transformImage"), Z = oo(K, Ab), xe = Z.buttonView;
       return xe.set({
         tooltip: k("Resize image"),
@@ -507,7 +507,7 @@ class Zb extends Tt {
         }), m.editing.view.focus();
       }), Z;
     };
-    m.ui.componentFactory.add("transformImage", A);
+    m.ui.componentFactory.add("transformImage", z);
   }
   /**
    * A helper function for creating an option label value string.
@@ -636,31 +636,31 @@ class ev extends Vs {
    */
   _reloadImage(f, m) {
     let T = this.editor.model;
-    this._getAllImageAssets().forEach((A) => {
-      if (A.srcInfo.assetId == f)
-        if (A.srcInfo.transform) {
+    this._getAllImageAssets().forEach((z) => {
+      if (z.srcInfo.assetId == f)
+        if (z.srcInfo.transform) {
           let K = {
-            assetId: A.srcInfo.assetId,
-            handle: A.srcInfo.transform
+            assetId: z.srcInfo.assetId,
+            handle: z.srcInfo.transform
           };
           Craft.sendActionRequest("POST", "assets/generate-transform", {
             data: K
           }).then((ue) => {
-            let Z = this._getNewSrc(ue.data, A);
+            let Z = this._getNewSrc(ue.data, z);
             T.change((xe) => {
-              xe.setAttribute("src", Z, A.element);
+              xe.setAttribute("src", Z, z.element);
             });
           });
         } else {
           let K = {
-            assetId: A.srcInfo.assetId
+            assetId: z.srcInfo.assetId
           };
           Craft.sendActionRequest("POST", "ckeditor/ckeditor/image-url", {
             data: K
           }).then((ue) => {
-            let Z = this._getNewSrc(ue.data, A);
+            let Z = this._getNewSrc(ue.data, z);
             T.change((xe) => {
-              xe.setAttribute("src", Z, A.element);
+              xe.setAttribute("src", Z, z.element);
             });
           });
         }
@@ -681,10 +681,10 @@ class ev extends Vs {
     let T = [];
     for (const L of k.getWalker({ ignoreElementEnd: !0 }))
       if (L.item.is("element") && L.item.name === "imageBlock") {
-        let A = this._srcInfo(L.item);
-        A && T.push({
+        let z = this._srcInfo(L.item);
+        z && T.push({
           element: L.item,
-          srcInfo: A
+          srcInfo: z
         });
       }
     return T;
@@ -732,7 +732,7 @@ class tv extends Tt {
       return L.set({
         label: m("Edit Image"),
         withText: !0
-      }), L.bind("isEnabled").to(k), this.listenTo(L, "execute", (A) => {
+      }), L.bind("isEnabled").to(k), this.listenTo(L, "execute", (z) => {
         f.execute("imageEditor"), f.editing.view.focus();
       }), L;
     };
@@ -762,13 +762,13 @@ class nv extends Vs {
       });
     }
     m.model.change((L) => {
-      const A = L.createElement("craftEntryModel", {
+      const z = L.createElement("craftEntryModel", {
         ...Object.fromEntries(k.getAttributes()),
         cardHtml: f.cardHtml,
         entryId: f.entryId,
         siteId: f.siteId
       });
-      m.model.insertObject(A, null, null, {
+      m.model.insertObject(z, null, null, {
         setSelection: "on"
       });
     });
@@ -826,40 +826,40 @@ class rv extends Tt {
         // has to be lower case
       },
       model: (k, { writer: T }) => {
-        const L = k.getAttribute("data-card-html"), A = k.getAttribute("data-entry-id"), K = k.getAttribute("data-site-id") ?? null;
+        const L = k.getAttribute("data-card-html"), z = k.getAttribute("data-entry-id"), K = k.getAttribute("data-site-id") ?? null;
         return T.createElement("craftEntryModel", {
           cardHtml: L,
-          entryId: A,
+          entryId: z,
           siteId: K
         });
       }
     }), f.for("editingDowncast").elementToElement({
       model: "craftEntryModel",
       view: (k, { writer: T }) => {
-        const L = k.getAttribute("entryId") ?? null, A = k.getAttribute("siteId") ?? null, K = T.createContainerElement("div", {
+        const L = k.getAttribute("entryId") ?? null, z = k.getAttribute("siteId") ?? null, K = T.createContainerElement("div", {
           class: "cke-entry-card",
           "data-entry-id": L,
-          "data-site-id": A
+          "data-site-id": z
         });
         return m(k, T, K), Vb(K, T);
       }
     }), f.for("dataDowncast").elementToElement({
       model: "craftEntryModel",
       view: (k, { writer: T }) => {
-        const L = k.getAttribute("entryId") ?? null, A = k.getAttribute("siteId") ?? null;
+        const L = k.getAttribute("entryId") ?? null, z = k.getAttribute("siteId") ?? null;
         return T.createContainerElement("craft-entry", {
           "data-entry-id": L,
-          "data-site-id": A
+          "data-site-id": z
         });
       }
     });
     const m = (k, T, L) => {
-      this._getCardHtml(k).then((A) => {
+      this._getCardHtml(k).then((z) => {
         const K = T.createRawElement(
           "div",
           null,
           function(Z) {
-            Z.innerHTML = A.cardHtml, Craft.appendHeadHtml(A.headHtml), Craft.appendBodyHtml(A.bodyHtml);
+            Z.innerHTML = z.cardHtml, Craft.appendHeadHtml(z.headHtml), Craft.appendBodyHtml(z.bodyHtml);
           }
         );
         T.insert(T.createPositionAt(L, 0), K);
@@ -885,7 +885,7 @@ class rv extends Tt {
     if (m)
       return { cardHtml: m };
     let k = $(this.editor.sourceElement).parents(".field");
-    const T = $(k[0]).data("layout-element"), L = f.getAttribute("entryId") ?? null, A = f.getAttribute("siteId") ?? null;
+    const T = $(k[0]).data("layout-element"), L = f.getAttribute("entryId") ?? null, z = f.getAttribute("siteId") ?? null;
     try {
       const xe = this.editor, Ce = $(xe.ui.view.element).closest(
         "form,.lp-editor-container"
@@ -897,7 +897,7 @@ class rv extends Tt {
         {
           data: {
             entryId: L,
-            siteId: A,
+            siteId: z,
             layoutElementUid: T
           }
         }
@@ -928,8 +928,8 @@ class iv extends $t {
       tooltip: Craft.t("app", "New {type}", {
         type: this.entryType.model.label
       })
-    }, A = ["btn", "ck-reset_all-excluded"];
-    this.entryType.model.icon && A.push(["icon", "cp-icon"]), L.class = A.join(" "), this.entryType.model.withIcon && (L.icon = this.entryType.model.icon), T.set(L), this.listenTo(T, "execute", (K) => {
+    }, z = ["btn", "ck-reset_all-excluded"];
+    this.entryType.model.icon && z.push(["icon", "cp-icon"]), L.class = z.join(" "), this.entryType.model.withIcon && (L.icon = this.entryType.model.icon), T.set(L), this.listenTo(T, "execute", (K) => {
       this.entriesUi._showCreateEntrySlideout(K.source.commandValue);
     }), T.bind("isEnabled").to(k), this.setTemplate({
       tag: "div",
@@ -953,15 +953,15 @@ class av extends $t {
     k.forEach((K) => {
       K.model.color && (K.model.class || (K.model.class = ""), K.model.class += "icon " + K.model.color), L.add(K);
     });
-    const A = oo(f);
-    A.buttonView.set({
+    const z = oo(f);
+    z.buttonView.set({
       label: Craft.t("ckeditor", "Add nested content"),
       icon: cp,
       tooltip: !0,
       withText: !1
-    }), A.bind("isEnabled").to(T), A.id = Craft.uuid(), Ti(A, () => L, {
+    }), z.bind("isEnabled").to(T), z.id = Craft.uuid(), Ti(z, () => L, {
       ariaLabel: Craft.t("ckeditor", "Entry types list")
-    }), this.listenTo(A, "execute", (K) => {
+    }), this.listenTo(z, "execute", (K) => {
       this.entriesUi._showCreateEntrySlideout(K.source.commandValue);
     }), this.setTemplate({
       tag: "div",
@@ -969,7 +969,7 @@ class av extends $t {
         // ck-reset_all-excluded class is needed so that CKE doesn't mess with the styles we already have
         class: ["entry-type-button"]
       },
-      children: [A]
+      children: [z]
     });
   }
   // this is needed so that the dropdown button is focusable
@@ -1080,18 +1080,18 @@ class lv extends Tt {
       else {
         let k = this._getEntryTypeButtonsCollection(
           m ?? []
-        ), T = k.filter((A) => A.model.expanded), L = k.filter((A) => !A.model.expanded);
-        T.forEach((A, K) => {
+        ), T = k.filter((z) => z.model.expanded), L = k.filter((z) => !z.model.expanded);
+        T.forEach((z, K) => {
           this.editor.ui.componentFactory.add(
-            `createEntry-${A.model.uid}`,
+            `createEntry-${z.model.uid}`,
             (ue) => new iv(this.editor.locale, {
               entriesUi: this,
-              entryType: A
+              entryType: z
             })
           );
         }), L.length && this.editor.ui.componentFactory.add(
           "createEntry",
-          (A) => new av(this.editor.locale, {
+          (z) => new av(this.editor.locale, {
             entriesUi: this,
             entryTypes: L
           })
@@ -1174,7 +1174,7 @@ class lv extends Tt {
    * @private
    */
   _showEditEntrySlideout(f, m, k) {
-    const T = this.editor, L = T.model, A = this.getElementEditor();
+    const T = this.editor, L = T.model, z = this.getElementEditor();
     let K = this._getCardElement(f);
     const ue = K.data("owner-id");
     let Z = {
@@ -1190,10 +1190,10 @@ class lv extends Tt {
         });
       },
       onBeforeSubmit: async () => {
-        if (K !== null && Garnish.hasAttr(K, "data-owner-is-canonical") && (!A || !A.settings.isUnpublishedDraft)) {
+        if (K !== null && Garnish.hasAttr(K, "data-owner-is-canonical") && (!z || !z.settings.isUnpublishedDraft)) {
           await ke.elementEditor.checkForm(!0, !0);
           let Ce = $(T.sourceElement).attr("name");
-          A && Ce && await A.setFormValue(Ce, "*"), A && A.settings.draftId && ke.elementEditor.settings.draftId && (ke.elementEditor.settings.saveParams || (ke.elementEditor.settings.saveParams = {}), ke.elementEditor.settings.saveParams.action = "elements/save-nested-element-for-derivative", ke.elementEditor.settings.saveParams.newOwnerId = A.getDraftElementId(ue));
+          z && Ce && await z.setFormValue(Ce, "*"), z && z.settings.draftId && ke.elementEditor.settings.draftId && (ke.elementEditor.settings.saveParams || (ke.elementEditor.settings.saveParams = {}), ke.elementEditor.settings.saveParams.action = "elements/save-nested-element-for-derivative", ke.elementEditor.settings.saveParams.newOwnerId = z.getDraftElementId(ue));
         }
       },
       onSubmit: (Ce) => {
@@ -1219,13 +1219,13 @@ class lv extends Tt {
    */
   async _showCreateEntrySlideout(f) {
     var ke, Ce;
-    const m = this.editor, k = m.model, L = k.document.selection.getFirstRange(), A = m.config.get(
+    const m = this.editor, k = m.model, L = k.document.selection.getFirstRange(), z = m.config.get(
       "nestedElementAttributes"
-    ), K = Object.assign({}, A, {
+    ), K = Object.assign({}, z, {
       typeId: f
     }), ue = this.getElementEditor();
     ue && (await ue.markDeltaNameAsModified(m.sourceElement.name), K.ownerId = ue.getDraftElementId(
-      A.ownerId
+      z.ownerId
     ));
     let Z;
     try {
@@ -1331,13 +1331,13 @@ class uv extends Tt {
     f.for("editingDowncast").add((m) => {
       m.on(
         "attribute:linkHref",
-        (k, T, { mapper: L, writer: A }) => {
+        (k, T, { mapper: L, writer: z }) => {
           if (!T.attributeNewValue || !T.item.is("$textProxy"))
             return;
           const K = L.toViewRange(T.range);
           for (const ue of K.getItems())
             for (const Z of ue.getAncestors())
-              Z.is("attributeElement", "a") && Z.hasAttribute("href") && !Z.getCustomProperty("link") && A.setCustomProperty("link", !0, Z);
+              Z.is("attributeElement", "a") && Z.hasAttribute("href") && !Z.getCustomProperty("link") && z.setCustomProperty("link", !0, Z);
         },
         { priority: "low" }
       );
@@ -1354,7 +1354,7 @@ class uv extends Tt {
           return;
         }
         T.stop(), k = !0;
-        const A = L[3] || {}, K = f.model.document.selection;
+        const z = L[3] || {}, K = f.model.document.selection;
         f.model.change((ue) => {
           f.execute("link", ...L);
           const Z = K.getFirstPosition();
@@ -1371,7 +1371,7 @@ class uv extends Tt {
           this.conversionData.forEach((ke) => {
             const Ce = fp(
               ke,
-              A[ke.model]
+              z[ke.model]
             );
             if (K.isCollapsed)
               Ce !== void 0 ? ue.setAttribute(ke.model, Ce, xe) : ue.removeAttribute(ke.model, xe);
@@ -1394,8 +1394,8 @@ class uv extends Tt {
     let L = !1;
     m.on(
       "execute",
-      (A) => {
-        L || (A.stop(), k.change(() => {
+      (z) => {
+        L || (z.stop(), k.change(() => {
           L = !0, f.execute("unlink"), L = !1, k.change((K) => {
             let ue;
             this.conversionData.forEach((Z) => {
@@ -1477,7 +1477,7 @@ class dv extends $t {
         }
       }
     ).then((T) => {
-      var L, A, K, ue;
+      var L, z, K, ue;
       if (Object.keys(T.data.elements).length > 0) {
         if (Craft.isMultiSite && this.linkUi.sitesView != null)
           for (const [ke, Ce] of Object.entries(
@@ -1502,7 +1502,7 @@ class dv extends $t {
             }
           }
         ];
-        Craft.addActionsToChip(Z, xe), (A = (L = this.linkUi.sitesView) == null ? void 0 : L.siteDropdownView) != null && A.buttonView && ((K = this.linkUi.sitesView) == null || K.siteDropdownView.buttonView.set(
+        Craft.addActionsToChip(Z, xe), (z = (L = this.linkUi.sitesView) == null ? void 0 : L.siteDropdownView) != null && z.buttonView && ((K = this.linkUi.sitesView) == null || K.siteDropdownView.buttonView.set(
           "isVisible",
           !0
         )), f._alignFocus();
@@ -1519,8 +1519,8 @@ class dv extends $t {
           class: "btn add icon dashed"
         }), this.button.render(), this.element.innerHTML = this.button.element.outerHTML;
     }).catch((T) => {
-      var L, A, K, ue;
-      throw Craft.cp.displayError((A = (L = T == null ? void 0 : T.response) == null ? void 0 : L.data) == null ? void 0 : A.message), ((ue = (K = T == null ? void 0 : T.response) == null ? void 0 : K.data) == null ? void 0 : ue.message) ?? T;
+      var L, z, K, ue;
+      throw Craft.cp.displayError((z = (L = T == null ? void 0 : T.response) == null ? void 0 : L.data) == null ? void 0 : z.message), ((ue = (K = T == null ? void 0 : T.response) == null ? void 0 : K.data) == null ? void 0 : ue.message) ?? T;
     });
   }
 }
@@ -1586,9 +1586,9 @@ class pv extends $t {
         );
         return;
       }
-      const { siteId: A } = T.source;
+      const { siteId: z } = T.source;
       let K = L[1];
-      A && (K += `@${A}`), this.linkUi.previousLinkValue = this.linkUi._urlInputValue();
+      z && (K += `@${z}`), this.linkUi.previousLinkValue = this.linkUi._urlInputValue();
       const ue = this.linkUi._urlInputValue().replace(L[0], K);
       f.urlInputView.fieldView.set("value", ue), this._toggleSiteDropdownView();
     }), this.listenTo(k, "change:value", () => {
@@ -1683,9 +1683,9 @@ class hv extends Tt {
       `(.+)(#((?:${m})):(\\d+))(?:@(\\d+))?`
     ), this._modifyFormViewTemplate(), this._balloon.on(
       "set:visibleView",
-      (k, T, L, A) => {
+      (k, T, L, z) => {
         const { formView: K } = this._linkUI;
-        L === A || L !== K || this._alignFocus();
+        L === z || L !== K || this._alignFocus();
       }
     );
   }
@@ -1751,7 +1751,7 @@ class hv extends Tt {
     }), this.listenTo(k, "change:value", () => {
       const T = this._urlInputValue();
       this.textLinkOption = this.textLinkOptions.find(
-        (A) => T.toLowerCase().startsWith(A.prefix)
+        (z) => T.toLowerCase().startsWith(z.prefix)
       ) ?? null, this.textLinkOption && (k.element.value = T.slice(
         this.textLinkOption.prefix.length
       )), this._toggleLinkTypeDropdownView();
@@ -1764,16 +1764,8 @@ class hv extends Tt {
     }), f.on(
       "submit",
       () => {
-        if (!this.textLinkOption || !f.isValid())
-          return;
-        const { prefix: T } = this.textLinkOption;
-        this.editor.commands.get("link").once(
-          "execute",
-          (L, A) => {
-            A[0].toLowerCase().startsWith(T) || (A[0] = T + A[0]);
-          },
-          { priority: "highest" }
-        );
+        const T = this._urlInputValue();
+        this.textLinkOption && T !== "" && !T.toLowerCase().startsWith(this.textLinkOption.prefix) && (k.element.value = this.textLinkOption.prefix + T);
       },
       { priority: "high" }
     );
@@ -1870,7 +1862,7 @@ class hv extends Tt {
       linkOption: f,
       value: this._urlInputValue()
     }), this.sitesView !== null && (ke = (xe = this.sitesView) == null ? void 0 : xe.siteDropdownView) != null && ke.buttonView && this.sitesView.siteDropdownView.buttonView.set("isVisible", !1));
-    let A = [
+    let z = [
       this.linkTypeDropdownView,
       this.elementInputView
     ];
@@ -1884,11 +1876,11 @@ class hv extends Tt {
         attributes: {
           class: ["break"]
         }
-      }), A.push(Ce, this.sitesView);
+      }), z.push(Ce, this.sitesView);
     }
     this.linkTypeWrapperView = new $t(), this.linkTypeWrapperView.setTemplate({
       tag: "div",
-      children: A,
+      children: z,
       attributes: {
         class: [
           "ck",
@@ -1904,8 +1896,8 @@ class hv extends Tt {
    * Show element selector modal for given element type (link option).
    */
   _showElementSelectorModal(f, m) {
-    const k = this.editor, T = k.model, L = T.document.selection, A = L.isCollapsed, K = L.getFirstRange(), ue = this._linkUI._getSelectedLinkElement(), Z = () => {
-      k.editing.view.focus(), !A && K && T.change((xe) => {
+    const k = this.editor, T = k.model, L = T.document.selection, z = L.isCollapsed, K = L.getFirstRange(), ue = this._linkUI._getSelectedLinkElement(), Z = () => {
+      k.editing.view.focus(), !z && K && T.change((xe) => {
         xe.setSelection(K);
       }), this._linkUI._hideFakeVisualSelection();
     };
@@ -1919,7 +1911,7 @@ class hv extends Tt {
         var ke;
         if (xe.length) {
           const Ce = xe[0], je = ((ke = this.urlSuffixInputView) == null ? void 0 : ke.fieldView.element.value.trim()) ?? "", it = `${Ce.url}${je}#${f.refHandle}:${Ce.id}@${Ce.siteId}`;
-          if (k.editing.view.focus(), (!A || ue) && K) {
+          if (k.editing.view.focus(), (!z || ue) && K) {
             T.change((Ht) => {
               Ht.setSelection(K);
             });
@@ -1973,20 +1965,20 @@ class hv extends Tt {
       linkUi: this
     }), k.add(this.advancedView, 3);
     for (const L of this.advancedLinkFields) {
-      let A = (T = L.conversion) == null ? void 0 : T.model;
-      if (A && typeof m[A] > "u")
+      let z = (T = L.conversion) == null ? void 0 : T.model;
+      if (z && typeof m[z] > "u")
         if (L.conversion.type === "bool") {
           const K = new Bb();
           K.set({
             withText: !0,
             label: L.label,
             isToggleable: !0
-          }), L.tooltip && (K.tooltip = L.tooltip), this.advancedView.advancedChildren.add(K), m[A] = K, m[A].bind("isOn").to(f, A, (ue) => ue === void 0 ? (m[A].element.value = "", !1) : (m[A].element.value = L.conversion.value, !0)), K.on("execute", () => {
-            K.isOn ? (K.isOn = !1, m[A].element.value = "") : (K.isOn = !0, m[A].element.value = L.conversion.value);
+          }), L.tooltip && (K.tooltip = L.tooltip), this.advancedView.advancedChildren.add(K), m[z] = K, m[z].bind("isOn").to(f, z, (ue) => ue === void 0 ? (m[z].element.value = "", !1) : (m[z].element.value = L.conversion.value, !0)), K.on("execute", () => {
+            K.isOn ? (K.isOn = !1, m[z].element.value = "") : (K.isOn = !0, m[z].element.value = L.conversion.value);
           });
         } else {
           let K = this._addLabeledField(L);
-          m[A] = K, m[A].fieldView.bind("value").to(f, A), m[A].fieldView.element.value = f[A] || "";
+          m[z] = K, m[z].fieldView.bind("value").to(f, z), m[z].fieldView.element.value = f[z] || "";
         }
       else if (L.value === "urlSuffix") {
         this.urlSuffixInputView = this._addLabeledField(L), this.listenTo(
@@ -2066,15 +2058,15 @@ class hv extends Tt {
       let m = new URL(f);
       return m.search + m.hash;
     } catch {
-      let [k, T] = f.split("#"), [L, A] = k.split("?");
-      return T = T ? "#" + T : "", A = A ? "?" + A : "", A + T;
+      let [k, T] = f.split("#"), [L, z] = k.split("?");
+      return T = T ? "#" + T : "", z = z ? "?" + z : "", z + T;
     }
   }
   /**
    * Replace the query params and anchor in the URL field value with given URL suffix.
    */
   _applyUrlSuffix(f) {
-    var A;
+    var z;
     const { formView: m } = this._linkUI, k = this._getUrlWithoutRefTag();
     let T;
     try {
@@ -2089,7 +2081,7 @@ class hv extends Tt {
     );
     m.urlInputView.fieldView.set(
       "value",
-      (((A = this.textLinkOption) == null ? void 0 : A.prefix) ?? "") + L
+      (((z = this.textLinkOption) == null ? void 0 : z.prefix) ?? "") + L
     );
   }
   /**
@@ -2105,8 +2097,8 @@ class hv extends Tt {
         let T = this._getAdvancedFieldValues();
         m.once(
           "execute",
-          (L, A) => {
-            A[3] = A[3] ? Object.assign(A[3], T) : T;
+          (L, z) => {
+            z[3] = z[3] ? Object.assign(z[3], T) : T;
           },
           { priority: "highest" }
         );
@@ -2165,14 +2157,14 @@ function yv() {
       de.exports = k();
     })(gv, function() {
       var Yi, Gi, Xi, Zi, Ji, ea, ta;
-      var m = Object.create, k = Object.defineProperty, T = Object.getOwnPropertyDescriptor, L = Object.getOwnPropertyNames, A = Object.getPrototypeOf, K = Object.prototype.hasOwnProperty, ue = (n, o) => () => (n && (o = n(n = 0)), o), Z = (n, o) => () => (o || (n((o = { exports: {} }).exports, o), n = null), o.exports), xe = (n, o) => {
+      var m = Object.create, k = Object.defineProperty, T = Object.getOwnPropertyDescriptor, L = Object.getOwnPropertyNames, z = Object.getPrototypeOf, K = Object.prototype.hasOwnProperty, ue = (n, o) => () => (n && (o = n(n = 0)), o), Z = (n, o) => () => (o || (n((o = { exports: {} }).exports, o), n = null), o.exports), xe = (n, o) => {
         let a = {};
         for (var l in n) k(a, l, { get: n[l], enumerable: !0 });
         return k(a, Symbol.toStringTag, { value: "Module" }), a;
       }, ke = (n, o, a, l) => {
         if (o && typeof o == "object" || typeof o == "function") for (var c = L(o), d = 0, u = c.length, y; d < u; d++) y = c[d], !K.call(n, y) && y !== a && k(n, y, { get: ((b) => o[b]).bind(null, y), enumerable: !(l = T(o, y)) || l.enumerable });
         return n;
-      }, Ce = (n, o, a) => (a = n == null ? {} : m(A(n)), ke(!n || !n.__esModule ? k(a, "default", { value: n, enumerable: !0 }) : a, n)), je = (n) => K.call(n, "module.exports") ? n["module.exports"] : ke(k({}, "__esModule", { value: !0 }), n), it = Z(((n, o) => {
+      }, Ce = (n, o, a) => (a = n == null ? {} : m(z(n)), ke(!n || !n.__esModule ? k(a, "default", { value: n, enumerable: !0 }) : a, n)), je = (n) => K.call(n, "module.exports") ? n["module.exports"] : ke(k({}, "__esModule", { value: !0 }), n), it = Z(((n, o) => {
         var a = Object.getOwnPropertySymbols, l = Object.prototype.hasOwnProperty, c = Object.prototype.propertyIsEnumerable;
         function d(y) {
           if (y == null) throw TypeError("Object.assign cannot be called with null or undefined");
@@ -2234,10 +2226,10 @@ function yv() {
         }
         var ye = pe.prototype = new ae();
         ye.constructor = pe, o(ye, ie.prototype), ye.isPureReactComponent = !0;
-        var J = { current: null }, we = Object.prototype.hasOwnProperty, z = { key: !0, ref: !0, __self: !0, __source: !0 };
+        var J = { current: null }, we = Object.prototype.hasOwnProperty, A = { key: !0, ref: !0, __self: !0, __source: !0 };
         function U(C, V, oe) {
           var he, Ee = {}, Ie = null, Oe = null;
-          if (V != null) for (he in V.ref !== void 0 && (Oe = V.ref), V.key !== void 0 && (Ie = "" + V.key), V) we.call(V, he) && !z.hasOwnProperty(he) && (Ee[he] = V[he]);
+          if (V != null) for (he in V.ref !== void 0 && (Oe = V.ref), V.key !== void 0 && (Ie = "" + V.key), V) we.call(V, he) && !A.hasOwnProperty(he) && (Ee[he] = V[he]);
           var Te = arguments.length - 2;
           if (Te === 1) Ee.children = oe;
           else if (1 < Te) {
@@ -2347,7 +2339,7 @@ function yv() {
           var he = o({}, C.props), Ee = C.key, Ie = C.ref, Oe = C._owner;
           if (V != null) {
             if (V.ref !== void 0 && (Ie = V.ref, Oe = J.current), V.key !== void 0 && (Ee = "" + V.key), C.type && C.type.defaultProps) var Te = C.type.defaultProps;
-            for (Ue in V) we.call(V, Ue) && !z.hasOwnProperty(Ue) && (he[Ue] = V[Ue] === void 0 && Te !== void 0 ? Te[Ue] : V[Ue]);
+            for (Ue in V) we.call(V, Ue) && !A.hasOwnProperty(Ue) && (he[Ue] = V[Ue] === void 0 && Te !== void 0 ? Te[Ue] : V[Ue]);
           }
           var Ue = arguments.length - 2;
           if (Ue === 1) he.children = oe;
@@ -2467,7 +2459,7 @@ function yv() {
             else break e;
           }
         }
-        function z(P) {
+        function A(P) {
           return P = P[0], P === void 0 ? null : P;
         }
         function U(P) {
@@ -2493,17 +2485,17 @@ function yv() {
         }
         var D = [], w = [], M = 1, G = null, le = 3, q = !1, ee = !1, ge = !1;
         function X(P) {
-          for (var B = z(w); B !== null; ) {
+          for (var B = A(w); B !== null; ) {
             if (B.callback === null) U(w);
             else if (B.startTime <= P) U(w), B.sortIndex = B.expirationTime, we(D, B);
             else break;
-            B = z(w);
+            B = A(w);
           }
         }
         function De(P) {
-          if (ge = !1, X(P), !ee) if (z(D) !== null) ee = !0, o(W);
+          if (ge = !1, X(P), !ee) if (A(D) !== null) ee = !0, o(W);
           else {
-            var B = z(w);
+            var B = A(w);
             B !== null && a(De, B.startTime - P);
           }
         }
@@ -2511,18 +2503,18 @@ function yv() {
           ee = !1, ge && (ge = !1, l()), q = !0;
           var C = le;
           try {
-            for (X(B), G = z(D); G !== null && (!(G.expirationTime > B) || P && !c()); ) {
+            for (X(B), G = A(D); G !== null && (!(G.expirationTime > B) || P && !c()); ) {
               var V = G.callback;
               if (V !== null) {
                 G.callback = null, le = G.priorityLevel;
                 var oe = V(G.expirationTime <= B);
-                B = n.unstable_now(), typeof oe == "function" ? G.callback = oe : G === z(D) && U(D), X(B);
+                B = n.unstable_now(), typeof oe == "function" ? G.callback = oe : G === A(D) && U(D), X(B);
               } else U(D);
-              G = z(D);
+              G = A(D);
             }
             if (G !== null) var he = !0;
             else {
-              var Ee = z(w);
+              var Ee = A(w);
               Ee !== null && a(De, Ee.startTime - B), he = !1;
             }
             return he;
@@ -2552,7 +2544,7 @@ function yv() {
         }, n.unstable_getCurrentPriorityLevel = function() {
           return le;
         }, n.unstable_getFirstCallbackNode = function() {
-          return z(D);
+          return A(D);
         }, n.unstable_next = function(P) {
           switch (le) {
             case 1:
@@ -2595,11 +2587,11 @@ function yv() {
             var oe = C.delay;
             oe = typeof oe == "number" && 0 < oe ? V + oe : V, C = typeof C.timeout == "number" ? C.timeout : re(P);
           } else C = re(P), oe = V;
-          return C = oe + C, P = { id: M++, callback: B, priorityLevel: P, startTime: oe, expirationTime: C, sortIndex: -1 }, oe > V ? (P.sortIndex = oe, we(w, P), z(D) === null && P === z(w) && (ge ? l() : ge = !0, a(De, oe - V))) : (P.sortIndex = C, we(D, P), ee || q || (ee = !0, o(W))), P;
+          return C = oe + C, P = { id: M++, callback: B, priorityLevel: P, startTime: oe, expirationTime: C, sortIndex: -1 }, oe > V ? (P.sortIndex = oe, we(w, P), A(D) === null && P === A(w) && (ge ? l() : ge = !0, a(De, oe - V))) : (P.sortIndex = C, we(D, P), ee || q || (ee = !0, o(W))), P;
         }, n.unstable_shouldYield = function() {
           var P = n.unstable_now();
           X(P);
-          var B = z(D);
+          var B = A(D);
           return B !== G && G !== null && B !== null && B.callback !== null && B.startTime <= P && B.expirationTime < G.expirationTime || c();
         }, n.unstable_wrapCallback = function(P) {
           var B = le;
@@ -2673,9 +2665,9 @@ function yv() {
         }
         function pe(e, t, r) {
           if (we[e]) throw Error(c(100, e));
-          we[e] = t, z[e] = t.eventTypes[r].dependencies;
+          we[e] = t, A[e] = t.eventTypes[r].dependencies;
         }
-        var ye = [], J = {}, we = {}, z = {};
+        var ye = [], J = {}, we = {}, A = {};
         function U(e) {
           var t = !1, r;
           for (r in e) if (e.hasOwnProperty(r)) {
@@ -3487,7 +3479,7 @@ function yv() {
         function Wt(e, t) {
           e = e.nodeType === 9 || e.nodeType === 11 ? e : e.ownerDocument;
           var r = ha(e);
-          t = z[t];
+          t = A[t];
           for (var i = 0; i < t.length; i++) ya(t[i], e, r);
         }
         function Mo() {
@@ -3914,7 +3906,7 @@ function yv() {
         var My = { eventTypes: Lu, extractEvents: function(e, t, r, i, s, p) {
           if (s = p || (i.window === i ? i.document : i.nodeType === 9 ? i : i.ownerDocument), !(p = !s)) {
             e: {
-              s = ha(s), p = z.onSelect;
+              s = ha(s), p = A.onSelect;
               for (var h = 0; h < p.length; h++) if (!s.has(p[h])) {
                 s = !1;
                 break e;
@@ -6970,11 +6962,11 @@ Add a <Suspense fallback=...> component higher in the tree to provide a loading 
             var pe = E(se);
             x && (pe = pe.concat(x(se)));
             for (var ye = b(Y), J = b(se), we = 0; we < pe.length; ++we) {
-              var z = pe[we];
-              if (!c[z] && !(ie && ie[z]) && !(J && J[z]) && !(ye && ye[z])) {
-                var U = N(se, z);
+              var A = pe[we];
+              if (!c[A] && !(ie && ie[A]) && !(J && J[A]) && !(ye && ye[A])) {
+                var U = N(se, A);
                 try {
-                  g(Y, z, U);
+                  g(Y, A, U);
                 } catch {
                 }
               }
@@ -7066,7 +7058,7 @@ Add a <Suspense fallback=...> component higher in the tree to provide a loading 
         var S = a.forwardRef, O = S === void 0 ? !1 : S, R = a.context, Y = R === void 0 ? Us : R, se = so(a, Op), ie = Y;
         return function(ae) {
           var pe = ae.displayName || ae.name || "Component", ye = c(pe), J = Zt({}, se, { getDisplayName: c, methodName: u, renderCountProp: b, shouldHandleStateChanges: E, storeKey: N, displayName: ye, wrappedComponentName: pe, WrappedComponent: ae }), we = se.pure;
-          function z(M) {
+          function A(M) {
             return n(M.dispatch, J);
           }
           var U = we ? v.useMemo : function(M) {
@@ -7081,7 +7073,7 @@ Add a <Suspense fallback=...> component higher in the tree to provide a loading 
             }, [le, ie]), X = (0, v.useContext)(ge), De = !!M.store && !!M.store.getState && !!M.store.dispatch;
             X && X.store;
             var W = De ? M.store : X.store, re = (0, v.useMemo)(function() {
-              return z(W);
+              return A(W);
             }, [W]), ne = (0, v.useMemo)(function() {
               if (!E) return Dp;
               var Qe = Hs(W, De ? null : X.subscription);
@@ -7251,10 +7243,10 @@ Add a <Suspense fallback=...> component higher in the tree to provide a loading 
         var o = {}, a = o.connectHOC, l = a === void 0 ? zp : a, c = o.mapStateToPropsFactories, d = c === void 0 ? Bp : c, u = o.mapDispatchToPropsFactories, y = u === void 0 ? Fp : u, b = o.mergePropsFactories, g = b === void 0 ? Yp : b, E = o.selectorFactory, x = E === void 0 ? Jp : E;
         return function(N, S, O, R) {
           R === void 0 && (R = {});
-          var Y = R, se = Y.pure, ie = se === void 0 ? !0 : se, ae = Y.areStatesEqual, pe = ae === void 0 ? tf : ae, ye = Y.areOwnPropsEqual, J = ye === void 0 ? Oi : ye, we = Y.areStatePropsEqual, z = we === void 0 ? Oi : we, U = Y.areMergedPropsEqual, te = U === void 0 ? Oi : U, D = so(Y, ef), w = Pi(N, d, "mapStateToProps"), M = Pi(S, y, "mapDispatchToProps"), G = Pi(O, g, "mergeProps");
+          var Y = R, se = Y.pure, ie = se === void 0 ? !0 : se, ae = Y.areStatesEqual, pe = ae === void 0 ? tf : ae, ye = Y.areOwnPropsEqual, J = ye === void 0 ? Oi : ye, we = Y.areStatePropsEqual, A = we === void 0 ? Oi : we, U = Y.areMergedPropsEqual, te = U === void 0 ? Oi : U, D = so(Y, ef), w = Pi(N, d, "mapStateToProps"), M = Pi(S, y, "mapDispatchToProps"), G = Pi(O, g, "mergeProps");
           return l(x, Zt({ methodName: "connect", getDisplayName: function(le) {
             return "Connect(" + le + ")";
-          }, shouldHandleStateChanges: !!N, initMapStateToProps: w, initMapDispatchToProps: M, initMergeProps: G, pure: ie, areStatesEqual: pe, areOwnPropsEqual: J, areStatePropsEqual: z, areMergedPropsEqual: te }, D));
+          }, shouldHandleStateChanges: !!N, initMapStateToProps: w, initMapDispatchToProps: M, initMergeProps: G, pure: ie, areStatesEqual: pe, areOwnPropsEqual: J, areStatePropsEqual: A, areMergedPropsEqual: te }, D));
         };
       }
       var qe = nf();
@@ -7549,32 +7541,32 @@ ${b}`);
         Object.defineProperty(n, "__esModule", { value: !0 }), n.stringify = void 0;
         var o = yf(), a = lo(), l = Symbol("root");
         function c(u, y, b, g = {}) {
-          let E = typeof b == "string" ? b : " ".repeat(b || 0), x = [], N = /* @__PURE__ */ new Set(), S = /* @__PURE__ */ new Map(), O = /* @__PURE__ */ new Map(), R = 0, { maxDepth: Y = 100, references: se = !1, skipUndefinedProperties: ie = !1, maxValues: ae = 1e5 } = g, pe = d(y), ye = (z, U) => {
-            if (++R > ae || ie && z === void 0 || x.length > Y) return;
-            if (U === void 0) return pe(z, E, ye, U);
+          let E = typeof b == "string" ? b : " ".repeat(b || 0), x = [], N = /* @__PURE__ */ new Set(), S = /* @__PURE__ */ new Map(), O = /* @__PURE__ */ new Map(), R = 0, { maxDepth: Y = 100, references: se = !1, skipUndefinedProperties: ie = !1, maxValues: ae = 1e5 } = g, pe = d(y), ye = (A, U) => {
+            if (++R > ae || ie && A === void 0 || x.length > Y) return;
+            if (U === void 0) return pe(A, E, ye, U);
             x.push(U);
-            let te = J(z, U === l ? void 0 : U);
+            let te = J(A, U === l ? void 0 : U);
             return x.pop(), te;
-          }, J = se ? (z, U) => {
-            if (z !== null && (typeof z == "object" || typeof z == "function" || typeof z == "symbol")) {
-              if (S.has(z)) return O.set(x.slice(1), S.get(z)), pe(void 0, E, ye, U);
-              S.set(z, x.slice(1));
+          }, J = se ? (A, U) => {
+            if (A !== null && (typeof A == "object" || typeof A == "function" || typeof A == "symbol")) {
+              if (S.has(A)) return O.set(x.slice(1), S.get(A)), pe(void 0, E, ye, U);
+              S.set(A, x.slice(1));
             }
-            return pe(z, E, ye, U);
-          } : (z, U) => {
-            if (N.has(z)) return;
-            N.add(z);
-            let te = pe(z, E, ye, U);
-            return N.delete(z), te;
+            return pe(A, E, ye, U);
+          } : (A, U) => {
+            if (N.has(A)) return;
+            N.add(A);
+            let te = pe(A, E, ye, U);
+            return N.delete(A), te;
           }, we = ye(u, l);
           if (O.size) {
-            let z = E ? " " : "", U = E ? `
-` : "", te = `var x${z}=${z}${we};${U}`;
+            let A = E ? " " : "", U = E ? `
+` : "", te = `var x${A}=${A}${we};${U}`;
             for (let [D, w] of O.entries()) {
               let M = a.stringifyPath(D, ye), G = a.stringifyPath(w, ye);
-              te += `x${M}${z}=${z}x${G};${U}`;
+              te += `x${M}${A}=${A}x${G};${U}`;
             }
-            return `(function${z}()${z}{${U}${te}return x;${U}}())`;
+            return `(function${A}()${A}{${U}${te}return x;${U}}())`;
           }
           return we;
         }
@@ -8184,7 +8176,7 @@ ${b}`);
             return M && typeof Symbol == "function" && M.constructor === Symbol && M !== Symbol.prototype ? "symbol" : typeof M;
           }, o(w);
         }
-        Object.defineProperty(n, "__esModule", { value: !0 }), n.matchesSelector = E, n.matchesSelectorAndParentsTo = x, n.addEvent = N, n.removeEvent = S, n.outerHeight = O, n.outerWidth = R, n.innerHeight = Y, n.innerWidth = se, n.offsetXYFromParent = ie, n.createCSSTransform = ae, n.createSVGTransform = pe, n.getTranslation = ye, n.getTouch = J, n.getTouchIdentifier = we, n.addUserSelectStyles = z, n.removeUserSelectStyles = U, n.addClassName = te, n.removeClassName = D;
+        Object.defineProperty(n, "__esModule", { value: !0 }), n.matchesSelector = E, n.matchesSelectorAndParentsTo = x, n.addEvent = N, n.removeEvent = S, n.outerHeight = O, n.outerWidth = R, n.innerHeight = Y, n.innerWidth = se, n.offsetXYFromParent = ie, n.createCSSTransform = ae, n.createSVGTransform = pe, n.getTranslation = ye, n.getTouch = J, n.getTouchIdentifier = we, n.addUserSelectStyles = A, n.removeUserSelectStyles = U, n.addClassName = te, n.removeClassName = D;
         var a = fo(), l = d(wh());
         function c() {
           if (typeof WeakMap != "function") return null;
@@ -8298,7 +8290,7 @@ ${b}`);
           if (w.targetTouches && w.targetTouches[0]) return w.targetTouches[0].identifier;
           if (w.changedTouches && w.changedTouches[0]) return w.changedTouches[0].identifier;
         }
-        function z(w) {
+        function A(w) {
           if (w) {
             var M = w.getElementById("react-draggable-style-el");
             M || (M = w.createElement("style"), M.type = "text/css", M.id = "react-draggable-style-el", M.innerHTML = `.react-draggable-transparent-selection *::-moz-selection {all: inherit;}
@@ -8475,10 +8467,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
               var De = D(this).constructor;
               X = Reflect.construct(ge, arguments, De);
             } else X = ge.apply(this, arguments);
-            return z(this, X);
+            return A(this, X);
           };
         }
-        function z(q, ee) {
+        function A(q, ee) {
           return ee && (x(ee) === "object" || typeof ee == "function") ? ee : U(q);
         }
         function U(q) {
@@ -8699,7 +8691,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           }
           return ne;
         }
-        function z(W) {
+        function A(W) {
           for (var re = 1; re < arguments.length; re++) {
             var ne = arguments[re] == null ? {} : arguments[re];
             re % 2 ? we(Object(ne), !0).forEach(function(P) {
@@ -8772,7 +8764,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           var re = G(ne);
           D(ne, null, [{ key: "getDerivedStateFromProps", value: function(P, B) {
             var C = P.position, V = B.prevPropsPosition;
-            return C && (!V || C.x !== V.x || C.y !== V.y) ? ((0, g.default)("Draggable: getDerivedStateFromProps %j", { position: C, prevPropsPosition: V }), { x: C.x, y: C.y, prevPropsPosition: z({}, C) }) : null;
+            return C && (!V || C.x !== V.x || C.y !== V.y) ? ((0, g.default)("Draggable: getDerivedStateFromProps %j", { position: C, prevPropsPosition: V }), { x: C.x, y: C.y, prevPropsPosition: A({}, C) }) : null;
           } }]);
           function ne(P) {
             var B;
@@ -8800,7 +8792,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                 oe.x = Ee, oe.y = Ie;
               }
               B.setState(oe);
-            }), B.state = { dragging: !1, dragged: !1, x: P.position ? P.position.x : P.defaultPosition.x, y: P.position ? P.position.y : P.defaultPosition.y, prevPropsPosition: z({}, P.position), slackX: 0, slackY: 0, isElementSVG: !1 }, P.position && !(P.onDrag || P.onStop) && console.warn("A `position` was applied to this <Draggable>, without drag handlers. This will make this component effectively undraggable. Please attach `onDrag` or `onStop` handlers so you can adjust the `position` of this element."), B;
+            }), B.state = { dragging: !1, dragged: !1, x: P.position ? P.position.x : P.defaultPosition.x, y: P.position ? P.position.y : P.defaultPosition.y, prevPropsPosition: A({}, P.position), slackX: 0, slackY: 0, isElementSVG: !1 }, P.position && !(P.onDrag || P.onStop) && console.warn("A `position` was applied to this <Draggable>, without drag handlers. This will make this component effectively undraggable. Please attach `onDrag` or `onStop` handlers so you can adjust the `position` of this element."), B;
           }
           return D(ne, [{ key: "componentDidMount", value: function() {
             window.SVGElement !== void 0 && this.findDOMNode() instanceof window.SVGElement && this.setState({ isElementSVG: !0 });
@@ -8816,10 +8808,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             var Te = R(B, ["axis", "bounds", "children", "defaultPosition", "defaultClassName", "defaultClassNameDragging", "defaultClassNameDragged", "position", "positionOffset", "scale"]), Ue = {}, Ke = null, Qe = !Ie || this.state.dragging, tn = Ie || V, Eo = { x: (0, u.canDragX)(this) && Qe ? this.state.x : tn.x, y: (0, u.canDragY)(this) && Qe ? this.state.y : tn.y };
             this.state.isElementSVG ? Ke = (0, d.createSVGTransform)(Eo, Oe) : Ue = (0, d.createCSSTransform)(Eo, Oe);
             var st = (0, c.default)(C.props.className || "", oe, (P = {}, X(P, he, this.state.dragging), X(P, Ee, this.state.dragged), P));
-            return o.createElement(b.default, O({}, Te, { onStart: this.onDragStart, onDrag: this.onDrag, onStop: this.onDragStop }), o.cloneElement(o.Children.only(C), { className: st, style: z(z({}, C.props.style), Ue), transform: Ke }));
+            return o.createElement(b.default, O({}, Te, { onStart: this.onDragStart, onDrag: this.onDrag, onStop: this.onDragStop }), o.cloneElement(o.Children.only(C), { className: st, style: A(A({}, C.props.style), Ue), transform: Ke }));
           } }]), ne;
         })(o.Component);
-        n.default = De, X(De, "displayName", "Draggable"), X(De, "propTypes", z(z({}, b.default.propTypes), {}, { axis: a.default.oneOf(["both", "x", "y", "none"]), bounds: a.default.oneOfType([a.default.shape({ left: a.default.number, right: a.default.number, top: a.default.number, bottom: a.default.number }), a.default.string, a.default.oneOf([!1])]), defaultClassName: a.default.string, defaultClassNameDragging: a.default.string, defaultClassNameDragged: a.default.string, defaultPosition: a.default.shape({ x: a.default.number, y: a.default.number }), positionOffset: a.default.shape({ x: a.default.oneOfType([a.default.number, a.default.string]), y: a.default.oneOfType([a.default.number, a.default.string]) }), position: a.default.shape({ x: a.default.number, y: a.default.number }), className: y.dontSetMe, style: y.dontSetMe, transform: y.dontSetMe })), X(De, "defaultProps", z(z({}, b.default.defaultProps), {}, { axis: "both", bounds: !1, defaultClassName: "react-draggable", defaultClassNameDragging: "react-draggable-dragging", defaultClassNameDragged: "react-draggable-dragged", defaultPosition: { x: 0, y: 0 }, position: null, scale: 1 }));
+        n.default = De, X(De, "displayName", "Draggable"), X(De, "propTypes", A(A({}, b.default.propTypes), {}, { axis: a.default.oneOf(["both", "x", "y", "none"]), bounds: a.default.oneOfType([a.default.shape({ left: a.default.number, right: a.default.number, top: a.default.number, bottom: a.default.number }), a.default.string, a.default.oneOf([!1])]), defaultClassName: a.default.string, defaultClassNameDragging: a.default.string, defaultClassNameDragged: a.default.string, defaultPosition: a.default.shape({ x: a.default.number, y: a.default.number }), positionOffset: a.default.shape({ x: a.default.oneOfType([a.default.number, a.default.string]), y: a.default.oneOfType([a.default.number, a.default.string]) }), position: a.default.shape({ x: a.default.number, y: a.default.number }), className: y.dontSetMe, style: y.dontSetMe, transform: y.dontSetMe })), X(De, "defaultProps", A(A({}, b.default.defaultProps), {}, { axis: "both", bounds: !1, defaultClassName: "react-draggable", defaultClassNameDragging: "react-draggable-dragging", defaultClassNameDragged: "react-draggable-dragged", defaultPosition: { x: 0, y: 0 }, position: null, scale: 1 }));
       })), xh = Ce(Z(((n, o) => {
         var a = _h(), l = a.default, c = a.DraggableCore;
         o.exports = l, o.exports.default = l, o.exports.DraggableCore = c;
@@ -9090,8 +9082,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             c = Y.maxWidth, d = Y.maxHeight, u = Y.minWidth, y = Y.minHeight;
             var se = this.calculateNewSizeFromDirection(b, g), ie = se.newHeight, ae = se.newWidth, pe = this.calculateNewMaxFromBoundary(c, d), ye = this.calculateNewSizeFromAspectRatio(ae, ie, { width: pe.maxWidth, height: pe.maxHeight }, { width: u, height: y });
             if (ae = ye.newWidth, ie = ye.newHeight, this.props.grid) {
-              var J = nc(ae, this.props.grid[0]), we = nc(ie, this.props.grid[1]), z = this.props.snapGap || 0;
-              ae = z === 0 || Math.abs(J - ae) <= z ? J : ae, ie = z === 0 || Math.abs(we - ie) <= z ? we : ie;
+              var J = nc(ae, this.props.grid[0]), we = nc(ie, this.props.grid[1]), A = this.props.snapGap || 0;
+              ae = A === 0 || Math.abs(J - ae) <= A ? J : ae, ie = A === 0 || Math.abs(we - ie) <= A ? we : ie;
             }
             this.props.snap && this.props.snap.x && (ae = rc(ae, this.props.snap.x, this.props.snapGap)), this.props.snap && this.props.snap.y && (ie = rc(ie, this.props.snap.y, this.props.snapGap));
             var U = { width: ae - N.width, height: ie - N.height };
@@ -9234,7 +9226,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
               return this.setState({ bounds: { top: ae, right: S, bottom: O, left: ie } });
             } else u = document.querySelector(this.props.bounds);
             if (!(!(u instanceof HTMLElement) || !(c instanceof HTMLElement))) {
-              var pe = u.getBoundingClientRect(), ye = pe.left, J = pe.top, we = c.getBoundingClientRect(), z = we.left, U = we.top, te = (ye - z) / d, D = J - U;
+              var pe = u.getBoundingClientRect(), ye = pe.left, J = pe.top, we = c.getBoundingClientRect(), A = we.left, U = we.top, te = (ye - A) / d, D = J - U;
               if (this.resizable) {
                 this.updateOffsetFromParent();
                 var w = this.offsetFromParent;
@@ -9269,12 +9261,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                 var R = Number(S.replace("%", "")) / 100;
                 S = O.width * R;
               } else S.endsWith("px") && (S = Number(S.replace("px", "")));
-              var Y = E.getBoundingClientRect(), se = Y.left, ie = Y.top, ae = this.props.bounds === "window" ? { left: 0, top: 0 } : g.getBoundingClientRect(), pe = ae.left, ye = ae.top, J = this.getOffsetWidth(g), we = this.getOffsetHeight(g), z = l.toLowerCase().endsWith("left"), U = l.toLowerCase().endsWith("right"), te = l.startsWith("top"), D = l.startsWith("bottom");
-              if (z && this.resizable) {
+              var Y = E.getBoundingClientRect(), se = Y.left, ie = Y.top, ae = this.props.bounds === "window" ? { left: 0, top: 0 } : g.getBoundingClientRect(), pe = ae.left, ye = ae.top, J = this.getOffsetWidth(g), we = this.getOffsetHeight(g), A = l.toLowerCase().endsWith("left"), U = l.toLowerCase().endsWith("right"), te = l.startsWith("top"), D = l.startsWith("bottom");
+              if (A && this.resizable) {
                 var w = (se - pe) / d + this.resizable.size.width;
                 this.setState({ maxWidth: w > Number(N) ? N : w });
               }
-              if (U || this.props.lockAspectRatio && !z) {
+              if (U || this.props.lockAspectRatio && !A) {
                 var w = J + (pe - se) / d;
                 this.setState({ maxWidth: w > Number(N) ? N : w });
               }
@@ -9310,12 +9302,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }, o.prototype.render = function() {
           var a = this.props, l = a.disableDragging, c = a.style, d = a.dragHandleClassName, u = a.position, y = a.onMouseDown, b = a.onMouseUp, g = a.dragAxis, E = a.dragGrid, x = a.bounds, N = a.enableUserSelectHack, S = a.cancel, O = a.children;
           a.onResizeStart, a.onResize, a.onResizeStop, a.onDragStart, a.onDrag, a.onDragStop;
-          var R = a.resizeHandleStyles, Y = a.resizeHandleClasses, se = a.resizeHandleComponent, ie = a.enableResizing, ae = a.resizeGrid, pe = a.resizeHandleWrapperClass, ye = a.resizeHandleWrapperStyle, J = a.scale, we = a.allowAnyClick, z = Ah(a, "disableDragging.style.dragHandleClassName.position.onMouseDown.onMouseUp.dragAxis.dragGrid.bounds.enableUserSelectHack.cancel.children.onResizeStart.onResize.onResizeStop.onDragStart.onDrag.onDragStop.resizeHandleStyles.resizeHandleClasses.resizeHandleComponent.enableResizing.resizeGrid.resizeHandleWrapperClass.resizeHandleWrapperStyle.scale.allowAnyClick".split(".")), U = this.props.default ? Nt({}, this.props.default) : void 0;
-          delete z.default;
+          var R = a.resizeHandleStyles, Y = a.resizeHandleClasses, se = a.resizeHandleComponent, ie = a.enableResizing, ae = a.resizeGrid, pe = a.resizeHandleWrapperClass, ye = a.resizeHandleWrapperStyle, J = a.scale, we = a.allowAnyClick, A = Ah(a, "disableDragging.style.dragHandleClassName.position.onMouseDown.onMouseUp.dragAxis.dragGrid.bounds.enableUserSelectHack.cancel.children.onResizeStart.onResize.onResizeStop.onDragStart.onDrag.onDragStop.resizeHandleStyles.resizeHandleClasses.resizeHandleComponent.enableResizing.resizeGrid.resizeHandleWrapperClass.resizeHandleWrapperStyle.scale.allowAnyClick".split(".")), U = this.props.default ? Nt({}, this.props.default) : void 0;
+          delete A.default;
           var te = l || d ? { cursor: "auto" } : { cursor: "move" }, D = Nt(Nt(Nt({}, Lh), te), c), w = this.offsetFromParent, M = w.left, G = w.top, le;
           u && (le = { x: u.x - M, y: u.y - G });
           var q = this.resizing ? void 0 : le, ee = this.resizing ? "both" : g;
-          return (0, v.createElement)(zh, { ref: this.refDraggable, handle: d ? "." + d : void 0, defaultPosition: U, onMouseDown: y, onMouseUp: b, onStart: this.onDragStart, onDrag: this.onDrag, onStop: this.onDragStop, axis: ee, disabled: l, grid: E, bounds: x ? this.state.bounds : void 0, position: q, enableUserSelectHack: N, cancel: S, scale: J, allowAnyClick: we, nodeRef: this.resizableElement }, (0, v.createElement)(Rh, Nt({}, z, { ref: this.refResizable, defaultSize: U, size: this.props.size, enable: typeof ie == "boolean" ? jh(ie) : ie, onResizeStart: this.onResizeStart, onResize: this.onResize, onResizeStop: this.onResizeStop, style: D, minWidth: this.props.minWidth, minHeight: this.props.minHeight, maxWidth: this.resizing ? this.state.maxWidth : this.props.maxWidth, maxHeight: this.resizing ? this.state.maxHeight : this.props.maxHeight, grid: ae, handleWrapperClass: pe, handleWrapperStyle: ye, lockAspectRatio: this.props.lockAspectRatio, lockAspectRatioExtraWidth: this.props.lockAspectRatioExtraWidth, lockAspectRatioExtraHeight: this.props.lockAspectRatioExtraHeight, handleStyles: R, handleClasses: Y, handleComponent: se, scale: this.props.scale }), O));
+          return (0, v.createElement)(zh, { ref: this.refDraggable, handle: d ? "." + d : void 0, defaultPosition: U, onMouseDown: y, onMouseUp: b, onStart: this.onDragStart, onDrag: this.onDrag, onStop: this.onDragStop, axis: ee, disabled: l, grid: E, bounds: x ? this.state.bounds : void 0, position: q, enableUserSelectHack: N, cancel: S, scale: J, allowAnyClick: we, nodeRef: this.resizableElement }, (0, v.createElement)(Rh, Nt({}, A, { ref: this.refResizable, defaultSize: U, size: this.props.size, enable: typeof ie == "boolean" ? jh(ie) : ie, onResizeStart: this.onResizeStart, onResize: this.onResize, onResizeStop: this.onResizeStop, style: D, minWidth: this.props.minWidth, minHeight: this.props.minHeight, maxWidth: this.resizing ? this.state.maxWidth : this.props.maxWidth, maxHeight: this.resizing ? this.state.maxHeight : this.props.maxHeight, grid: ae, handleWrapperClass: pe, handleWrapperStyle: ye, lockAspectRatio: this.props.lockAspectRatio, lockAspectRatioExtraWidth: this.props.lockAspectRatioExtraWidth, lockAspectRatioExtraHeight: this.props.lockAspectRatioExtraHeight, handleStyles: R, handleClasses: Y, handleComponent: se, scale: this.props.scale }), O));
         }, o.defaultProps = { maxWidth: 2 ** 53 - 1, maxHeight: 2 ** 53 - 1, scale: 1, onResizeStart: function() {
         }, onResize: function() {
         }, onResizeStop: function() {
@@ -10196,54 +10188,54 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         o.default.subscribe(g);
       })), gg = Z(((n, o) => {
         Object.defineProperty(n, "__esModule", { value: !0 });
-        var a = Object.assign || function(z) {
+        var a = Object.assign || function(A) {
           for (var U = 1; U < arguments.length; U++) {
             var te = arguments[U];
-            for (var D in te) Object.prototype.hasOwnProperty.call(te, D) && (z[D] = te[D]);
+            for (var D in te) Object.prototype.hasOwnProperty.call(te, D) && (A[D] = te[D]);
           }
-          return z;
-        }, l = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(z) {
-          return typeof z;
-        } : function(z) {
-          return z && typeof Symbol == "function" && z.constructor === Symbol && z !== Symbol.prototype ? "symbol" : typeof z;
+          return A;
+        }, l = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(A) {
+          return typeof A;
+        } : function(A) {
+          return A && typeof Symbol == "function" && A.constructor === Symbol && A !== Symbol.prototype ? "symbol" : typeof A;
         }, c = /* @__PURE__ */ (function() {
-          function z(U, te) {
+          function A(U, te) {
             for (var D = 0; D < te.length; D++) {
               var w = te[D];
               w.enumerable = w.enumerable || !1, w.configurable = !0, "value" in w && (w.writable = !0), Object.defineProperty(U, w.key, w);
             }
           }
           return function(U, te, D) {
-            return te && z(U.prototype, te), D && z(U, D), U;
+            return te && A(U.prototype, te), D && A(U, D), U;
           };
         })(), d = Et(), u = R(ao()), y = O(ug()), b = R(dg()), g = O(mc()), E = O(hg()), x = Ki(), N = R(x), S = R(gc());
         mg();
-        function O(z) {
-          if (z && z.__esModule) return z;
+        function O(A) {
+          if (A && A.__esModule) return A;
           var U = {};
-          if (z != null) for (var te in z) Object.prototype.hasOwnProperty.call(z, te) && (U[te] = z[te]);
-          return U.default = z, U;
+          if (A != null) for (var te in A) Object.prototype.hasOwnProperty.call(A, te) && (U[te] = A[te]);
+          return U.default = A, U;
         }
-        function R(z) {
-          return z && z.__esModule ? z : { default: z };
+        function R(A) {
+          return A && A.__esModule ? A : { default: A };
         }
-        function Y(z, U) {
-          if (!(z instanceof U)) throw TypeError("Cannot call a class as a function");
+        function Y(A, U) {
+          if (!(A instanceof U)) throw TypeError("Cannot call a class as a function");
         }
-        function se(z, U) {
-          if (!z) throw ReferenceError("this hasn't been initialised - super() hasn't been called");
-          return U && (typeof U == "object" || typeof U == "function") ? U : z;
+        function se(A, U) {
+          if (!A) throw ReferenceError("this hasn't been initialised - super() hasn't been called");
+          return U && (typeof U == "object" || typeof U == "function") ? U : A;
         }
-        function ie(z, U) {
+        function ie(A, U) {
           if (typeof U != "function" && U !== null) throw TypeError("Super expression must either be null or a function, not " + typeof U);
-          z.prototype = Object.create(U && U.prototype, { constructor: { value: z, enumerable: !1, writable: !0, configurable: !0 } }), U && (Object.setPrototypeOf ? Object.setPrototypeOf(z, U) : z.__proto__ = U);
+          A.prototype = Object.create(U && U.prototype, { constructor: { value: A, enumerable: !1, writable: !0, configurable: !0 } }), U && (Object.setPrototypeOf ? Object.setPrototypeOf(A, U) : A.__proto__ = U);
         }
-        var ae = { overlay: "ReactModal__Overlay", content: "ReactModal__Content" }, pe = function(z) {
-          return z.code === "Tab" || z.keyCode === 9;
-        }, ye = function(z) {
-          return z.code === "Escape" || z.keyCode === 27;
-        }, J = 0, we = (function(z) {
-          ie(U, z);
+        var ae = { overlay: "ReactModal__Overlay", content: "ReactModal__Content" }, pe = function(A) {
+          return A.code === "Tab" || A.keyCode === 9;
+        }, ye = function(A) {
+          return A.code === "Escape" || A.keyCode === 27;
+        }, J = 0, we = (function(A) {
+          ie(U, A);
           function U(te) {
             Y(this, U);
             var D = se(this, (U.__proto__ || Object.getPrototypeOf(U)).call(this, te));
@@ -10368,53 +10360,53 @@ https://fb.me/react-async-component-lifecycle-hooks`);
         yc.__suppressDeprecationWarning = !0, bc.__suppressDeprecationWarning = !0, vc.__suppressDeprecationWarning = !0;
       })), kg = Z(((n) => {
         Object.defineProperty(n, "__esModule", { value: !0 }), n.bodyOpenClassName = n.portalClassName = void 0;
-        var o = Object.assign || function(z) {
+        var o = Object.assign || function(A) {
           for (var U = 1; U < arguments.length; U++) {
             var te = arguments[U];
-            for (var D in te) Object.prototype.hasOwnProperty.call(te, D) && (z[D] = te[D]);
+            for (var D in te) Object.prototype.hasOwnProperty.call(te, D) && (A[D] = te[D]);
           }
-          return z;
+          return A;
         }, a = /* @__PURE__ */ (function() {
-          function z(U, te) {
+          function A(U, te) {
             for (var D = 0; D < te.length; D++) {
               var w = te[D];
               w.enumerable = w.enumerable || !1, w.configurable = !0, "value" in w && (w.writable = !0), Object.defineProperty(U, w.key, w);
             }
           }
           return function(U, te, D) {
-            return te && z(U.prototype, te), D && z(U, D), U;
+            return te && A(U.prototype, te), D && A(U, D), U;
           };
         })(), l = Et(), c = S(l), d = S(mt()), u = S(ao()), y = S(gg()), b = N(mc()), g = Ki(), E = S(g), x = (vg(), je(yg));
-        function N(z) {
-          if (z && z.__esModule) return z;
+        function N(A) {
+          if (A && A.__esModule) return A;
           var U = {};
-          if (z != null) for (var te in z) Object.prototype.hasOwnProperty.call(z, te) && (U[te] = z[te]);
-          return U.default = z, U;
+          if (A != null) for (var te in A) Object.prototype.hasOwnProperty.call(A, te) && (U[te] = A[te]);
+          return U.default = A, U;
         }
-        function S(z) {
-          return z && z.__esModule ? z : { default: z };
+        function S(A) {
+          return A && A.__esModule ? A : { default: A };
         }
-        function O(z, U) {
-          if (!(z instanceof U)) throw TypeError("Cannot call a class as a function");
+        function O(A, U) {
+          if (!(A instanceof U)) throw TypeError("Cannot call a class as a function");
         }
-        function R(z, U) {
-          if (!z) throw ReferenceError("this hasn't been initialised - super() hasn't been called");
-          return U && (typeof U == "object" || typeof U == "function") ? U : z;
+        function R(A, U) {
+          if (!A) throw ReferenceError("this hasn't been initialised - super() hasn't been called");
+          return U && (typeof U == "object" || typeof U == "function") ? U : A;
         }
-        function Y(z, U) {
+        function Y(A, U) {
           if (typeof U != "function" && U !== null) throw TypeError("Super expression must either be null or a function, not " + typeof U);
-          z.prototype = Object.create(U && U.prototype, { constructor: { value: z, enumerable: !1, writable: !0, configurable: !0 } }), U && (Object.setPrototypeOf ? Object.setPrototypeOf(z, U) : z.__proto__ = U);
+          A.prototype = Object.create(U && U.prototype, { constructor: { value: A, enumerable: !1, writable: !0, configurable: !0 } }), U && (Object.setPrototypeOf ? Object.setPrototypeOf(A, U) : A.__proto__ = U);
         }
-        var se = n.portalClassName = "ReactModalPortal", ie = n.bodyOpenClassName = "ReactModal__Body--open", ae = g.canUseDOM && d.default.createPortal !== void 0, pe = function(z) {
-          return document.createElement(z);
+        var se = n.portalClassName = "ReactModalPortal", ie = n.bodyOpenClassName = "ReactModal__Body--open", ae = g.canUseDOM && d.default.createPortal !== void 0, pe = function(A) {
+          return document.createElement(A);
         }, ye = function() {
           return ae ? d.default.createPortal : d.default.unstable_renderSubtreeIntoContainer;
         };
-        function J(z) {
-          return z();
+        function J(A) {
+          return A();
         }
-        var we = (function(z) {
-          Y(U, z);
+        var we = (function(A) {
+          Y(U, A);
           function U() {
             var te, D, w, M;
             O(this, U);
@@ -10454,10 +10446,10 @@ https://fb.me/react-async-component-lifecycle-hooks`);
         })(l.Component);
         we.propTypes = { isOpen: u.default.bool.isRequired, style: u.default.shape({ content: u.default.object, overlay: u.default.object }), portalClassName: u.default.string, bodyOpenClassName: u.default.string, htmlOpenClassName: u.default.string, className: u.default.oneOfType([u.default.string, u.default.shape({ base: u.default.string.isRequired, afterOpen: u.default.string.isRequired, beforeClose: u.default.string.isRequired })]), overlayClassName: u.default.oneOfType([u.default.string, u.default.shape({ base: u.default.string.isRequired, afterOpen: u.default.string.isRequired, beforeClose: u.default.string.isRequired })]), appElement: u.default.oneOfType([u.default.instanceOf(E.default), u.default.instanceOf(g.SafeHTMLCollection), u.default.instanceOf(g.SafeNodeList), u.default.arrayOf(u.default.instanceOf(E.default))]), onAfterOpen: u.default.func, onRequestClose: u.default.func, closeTimeoutMS: u.default.number, ariaHideApp: u.default.bool, shouldFocusAfterRender: u.default.bool, shouldCloseOnOverlayClick: u.default.bool, shouldReturnFocusAfterClose: u.default.bool, preventScroll: u.default.bool, parentSelector: u.default.func, aria: u.default.object, data: u.default.object, role: u.default.string, contentLabel: u.default.string, shouldCloseOnEsc: u.default.bool, overlayRef: u.default.func, contentRef: u.default.func, id: u.default.string, overlayElement: u.default.func, contentElement: u.default.func }, we.defaultProps = { isOpen: !1, portalClassName: se, bodyOpenClassName: ie, role: "dialog", ariaHideApp: !0, closeTimeoutMS: 0, shouldFocusAfterRender: !0, shouldCloseOnEsc: !0, shouldCloseOnOverlayClick: !0, shouldReturnFocusAfterClose: !0, preventScroll: !1, parentSelector: function() {
           return document.body;
-        }, overlayElement: function(z, U) {
-          return c.default.createElement("div", z, U);
-        }, contentElement: function(z, U) {
-          return c.default.createElement("div", z, U);
+        }, overlayElement: function(A, U) {
+          return c.default.createElement("div", A, U);
+        }, contentElement: function(A, U) {
+          return c.default.createElement("div", A, U);
         } }, we.defaultStyles = { overlay: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(255, 255, 255, 0.75)" }, content: { position: "absolute", top: "40px", left: "40px", right: "40px", bottom: "40px", border: "1px solid #ccc", background: "#fff", overflow: "auto", WebkitOverflowScrolling: "touch", borderRadius: "4px", outline: "none", padding: "20px" } }, (0, x.polyfill)(we), n.default = we;
       })), wg = Z(((n, o) => {
         Object.defineProperty(n, "__esModule", { value: !0 });
@@ -10667,18 +10659,18 @@ const kv = function(de) {
     "click",
     "mousedown",
     "mouseup"
-  ].map((A) => `${A}.${T}`).join(" ");
+  ].map((z) => `${z}.${T}`).join(" ");
   f.on("change:isSourceEditingMode", () => {
-    const A = m.find(
+    const z = m.find(
       ".ck-source-editing-area"
     );
     if (f.isSourceEditingMode) {
-      let K = A.attr("data-value");
-      A.on(L, () => {
-        K !== (K = A.attr("data-value")) && k.val(K);
+      let K = z.attr("data-value");
+      z.on(L, () => {
+        K !== (K = z.attr("data-value")) && k.val(K);
       });
     } else
-      A.off(`.${T}`);
+      z.off(`.${T}`);
   });
 }, wv = function(de, f) {
   if (f.heading !== void 0) {
@@ -10714,7 +10706,7 @@ const kv = function(de) {
   const T = () => {
     k == null || k.abort(), k = null;
   };
-  f.on("change:value", (L, A, K) => {
+  f.on("change:value", (L, z, K) => {
     if (T(), !!K) {
       k = new AbortController();
       for (const ue of [
@@ -10729,12 +10721,12 @@ const kv = function(de) {
 }, _v = function(de, f) {
   let m = null;
   const k = de.editing.view.document, T = de.plugins.get("ClipboardPipeline");
-  k.on("clipboardOutput", (L, A) => {
+  k.on("clipboardOutput", (L, z) => {
     m = de.id;
-  }), k.on("clipboardInput", async (L, A) => {
-    let K = A.dataTransfer.getData("text/html");
-    if (K && K.includes("<craft-entry") && !(A.method == "drop" && m === de.id)) {
-      if (A.method == "paste" || A.method == "drop" && m !== de.id) {
+  }), k.on("clipboardInput", async (L, z) => {
+    let K = z.dataTransfer.getData("text/html");
+    if (K && K.includes("<craft-entry") && !(z.method == "drop" && m === de.id)) {
+      if (z.method == "paste" || z.method == "drop" && m !== de.id) {
         let ue = K, Z = !1;
         const xe = Craft.siteId;
         let ke = null, Ce = null;
@@ -10794,24 +10786,24 @@ const kv = function(de) {
             }
           }
         }
-        Z || (A.content = de.data.htmlProcessor.toView(ue), T.fire("inputTransformation", A));
+        Z || (z.content = de.data.htmlProcessor.toView(ue), T.fire("inputTransformation", z));
       }
     }
   });
 }, Dv = async function(de, f) {
   typeof de == "string" && (de = document.querySelector(`#${de}`)), f.licenseKey = f.licenseKey || "GPL", f.attachTo = de;
   const m = await Kb.create(f);
-  Craft.showCkeditorInspector && Craft.userIsAdmin && vv.attach(m), m.editing.view.change((A) => {
+  Craft.showCkeditorInspector && Craft.userIsAdmin && vv.attach(m), m.editing.view.change((z) => {
     const K = m.editing.view.document.getRoot();
     if (typeof f.accessibleFieldName < "u" && f.accessibleFieldName.length) {
       let ue = K.getAttribute("aria-label");
-      A.setAttribute(
+      z.setAttribute(
         "aria-label",
         f.accessibleFieldName + ", " + ue,
         K
       );
     }
-    typeof f.describedBy < "u" && f.describedBy.length && A.setAttribute(
+    typeof f.describedBy < "u" && f.describedBy.length && z.setAttribute(
       "aria-describedby",
       f.describedBy,
       K
@@ -10821,7 +10813,7 @@ const kv = function(de) {
   if (!L)
     m.updateSourceElement();
   else {
-    const A = m.sourceElement.name, K = $(m.sourceElement).val();
+    const z = m.sourceElement.name, K = $(m.sourceElement).val();
     L.pause(), m.updateSourceElement();
     const ue = $(m.sourceElement).val();
     if (K !== ue) {
@@ -10831,8 +10823,8 @@ const kv = function(de) {
       typeof Z == "string" && L.$container.data(
         "initialSerializedValue",
         Z.replace(
-          $.param({ [A]: K }),
-          $.param({ [A]: ue })
+          $.param({ [z]: K }),
+          $.param({ [z]: ue })
         )
       );
     }

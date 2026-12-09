@@ -265,25 +265,20 @@ export default class CraftLinkUI extends Plugin {
       this._toggleLinkTypeDropdownView();
     });
 
-    // add the text link option's prefix back when the link is saved
+    // add the text link option's prefix back before CKEditor reads the input on submit,
+    // so CKEditor doesn't add its own (e.g. the link.defaultProtocol config setting)
+    // (CKEditor clears the input when the form closes)
     formView.on(
       'submit',
       () => {
-        if (!this.textLinkOption || !formView.isValid()) {
-          return;
+        const value = this._urlInputValue();
+        if (
+          this.textLinkOption &&
+          value !== '' &&
+          !value.toLowerCase().startsWith(this.textLinkOption.prefix)
+        ) {
+          fieldView.element.value = this.textLinkOption.prefix + value;
         }
-
-        const {prefix} = this.textLinkOption;
-        this.editor.commands.get('link').once(
-          'execute',
-          (evt, args) => {
-            // CKEditor might have added it already (it prepends mailto: to email addresses)
-            if (!args[0].toLowerCase().startsWith(prefix)) {
-              args[0] = prefix + args[0];
-            }
-          },
-          {priority: 'highest'},
-        );
       },
       {priority: 'high'},
     );
