@@ -859,17 +859,21 @@ export default class CraftLinkUI extends Plugin {
       let url = new URL(inputValue);
       baseUrl = inputValue.replace(url.hash, '').replace(url.search, '');
     } catch (e) {
-      // it might be a relative URL, and we still need to proceed
-      // get the path as our baseUrl
-      let [base, hash] = inputValue.split('#');
-      let [baseUrl, search] = base.split('?');
+      // it might be a relative URL (or a text link without its prefix, e.g. an email address),
+      // and we still need to proceed - get the path as our baseUrl
+      baseUrl = inputValue.split('#')[0].split('?')[0];
     }
 
     const newUrl = this._urlInputValue().replace(
       inputValue,
       baseUrl + urlSuffix,
     );
-    formView.urlInputView.fieldView.set('value', newUrl);
+    // restore the text link option's prefix, so it stays selected
+    // (the change:value listener strips it from the input again)
+    formView.urlInputView.fieldView.set(
+      'value',
+      (this.textLinkOption?.prefix ?? '') + newUrl,
+    );
   }
 
   /**
