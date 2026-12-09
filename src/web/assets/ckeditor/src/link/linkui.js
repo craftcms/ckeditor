@@ -271,7 +271,7 @@ export default class CraftLinkUI extends Plugin {
     formView.on(
       'submit',
       () => {
-        const value = this._urlInputValue();
+        const value = this._urlInputValue().trim();
         if (!this.textLinkOption || value === '') {
           return;
         }

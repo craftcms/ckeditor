@@ -1764,7 +1764,7 @@ class hv extends Tt {
     }), f.on(
       "submit",
       () => {
-        const T = this._urlInputValue();
+        const T = this._urlInputValue().trim();
         if (!this.textLinkOption || T === "")
           return;
         const { prefix: L } = this.textLinkOption, A = this._hasTextLinkPrefix(
