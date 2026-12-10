@@ -54,6 +54,7 @@ use CraftCms\Cms\Field\Contracts\MergeableFieldInterface;
 use CraftCms\Cms\Field\Enums\TranslationMethod;
 use CraftCms\Cms\Field\FieldContext;
 use CraftCms\Cms\Field\LinkTypes;
+use CraftCms\Cms\Field\LinkTypes\BaseElementLinkType;
 use CraftCms\Cms\Field\LinkTypes\BaseLinkType;
 use CraftCms\Cms\Field\LinkTypes\BaseTextLinkType;
 use CraftCms\Cms\Field\LinkTypes\Url as UrlLinkType;
@@ -3080,7 +3081,7 @@ JS;
     /**
      * Returns the link types’ picker configs (see [[BaseLinkType::pickerConfig()]]).
      *
-     * Element link types (`kind: element`) also get the `sources` and `criteria` to select elements with.
+     * Element link types also get the `sources` and `criteria` to select elements with.
      * Entries, categories and assets use the field’s own sources, and are left out if there are none.
      */
     private function _linkOptions(?ElementInterface $element): array
@@ -3088,26 +3089,30 @@ JS;
         $linkOptions = [];
 
         foreach ($this->allowedLinkTypes() as $type) {
-            $linkOption = (new $type)->pickerConfig();
+            $linkType = new $type;
 
-            if ($linkOption['kind'] === 'element') {
-                $selectConfig = $linkOption['elementSelectConfig'];
-                unset($linkOption['elementSelectConfig']);
-                [$sources, $criteria] = match ($linkOption['refHandle']) {
-                    'entry' => [$this->_entrySources($element), ['uri' => ':notempty:']],
-                    'category' => [$this->_categorySources($element, $linkOption['elementType']), ['uri' => ':notempty:']],
-                    'asset' => [$this->_assetSources(true), $this->_assetSelectionCriteria()],
-                    default => [$selectConfig['sources'] === '*' ? null : $selectConfig['sources'], $selectConfig['criteria']],
-                };
-                if ($sources === []) {
-                    continue;
-                }
-                if ($sources !== null) {
-                    $linkOption['sources'] = $sources;
-                }
-                $linkOption['criteria'] = $criteria;
+            if (! $linkType instanceof BaseElementLinkType) {
+                $linkOptions[] = $linkType->pickerConfig();
+
+                continue;
             }
 
+            $linkOption = $linkType->pickerConfig();
+            $selectConfig = $linkOption['elementSelectConfig'];
+            unset($linkOption['elementSelectConfig']);
+            [$sources, $criteria] = match ($linkOption['refHandle']) {
+                'entry' => [$this->_entrySources($element), ['uri' => ':notempty:']],
+                'category' => [$this->_categorySources($element, $linkOption['elementType']), ['uri' => ':notempty:']],
+                'asset' => [$this->_assetSources(true), $this->_assetSelectionCriteria()],
+                default => [$selectConfig['sources'] === '*' ? null : $selectConfig['sources'], $selectConfig['criteria']],
+            };
+            if ($sources === []) {
+                continue;
+            }
+            if ($sources !== null) {
+                $linkOption['sources'] = $sources;
+            }
+            $linkOption['criteria'] = $criteria;
             $linkOptions[] = $linkOption;
         }
 
