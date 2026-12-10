@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'CKEditor үчүн коммерциялык лицензиялык ачкыч. Бош калтырылса, CKEditor GPL лицензиясы боюнча колдонулат.',
     'Add nested content' => 'Кыналган мазмун кошуу',
-    'Advanced Link Fields' => 'Кеңейтилген шилтеме талаалары',
     'Advanced' => 'Кеңейтилген',
     'An unknown error occurred.' => 'Белгисиз ката кетти.',
     'Available Transforms' => 'Жеткиликтүү трансформациялар',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'Альтернативдик текст буга чейин эле шайкештештирилген.',
     'The alternative text was synced from the asset.' => 'Альтернативдик текст ресурстан шайкештештирилди.',
     'The default transform that should be applied when inserting an image.' => 'Сүрөт кыстарылганда колдонулуучу демейки трансформация.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'Шилтемелерди кыстарууда жеткиликтүү боло турган шилтеме түрлөрү. Куралдар панелинде Шилтеме баскычы болсо, URL шилтемелери ар дайым жеткиликтүү.',
     'The maximum number of words or characters the field is allowed to have.' => 'Талаага уруксат берилген сөздөрдүн же символдордун максималдуу саны.',
     'The text tooltip for the entry creation button.' => 'Жазуу түзүү баскычы үчүн калкып чыгуучу кеңештин тексти.',
     'The transforms that should be available when inserting images.' => 'Сүрөттөрдү кыстарууда жеткиликтүү боло турган трансформациялар.',

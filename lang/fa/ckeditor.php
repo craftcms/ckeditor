@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'کلید لایسنس تجاری CKEditor. اگر خالی بماند، CKEditor تحت لایسنس GPL استفاده خواهد شد.',
     'Add nested content' => 'افزودن محتوای تودرتو',
-    'Advanced Link Fields' => 'فیلدهای پیشرفته پیوند',
     'Advanced' => 'پیشرفته',
     'An unknown error occurred.' => 'خطای ناشناخته‌ای رخ داد.',
     'Available Transforms' => 'تغییر شکل‌های در دسترس',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'متن جایگزین از قبل همگام بود.',
     'The alternative text was synced from the asset.' => 'متن جایگزین از فایل پروژه همگام‌سازی شد.',
     'The default transform that should be applied when inserting an image.' => 'تغییر شکل پیش‌فرضی که هنگام درج تصویر باید اعمال شود.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'انواع پیوندهایی که هنگام درج پیوند باید در دسترس باشند. وقتی نوار ابزار دکمهٔ پیوند را دارد، پیوندهای URL همیشه در دسترس هستند.',
     'The maximum number of words or characters the field is allowed to have.' => 'حداکثر تعداد کلمات یا نویسه‌هایی که فیلد مجاز است داشته باشد.',
     'The text tooltip for the entry creation button.' => 'متن راهنمای ابزار برای دکمه ایجاد محتوا.',
     'The transforms that should be available when inserting images.' => 'تغییر شکل‌هایی که هنگام درج تصاویر باید در دسترس باشند.',

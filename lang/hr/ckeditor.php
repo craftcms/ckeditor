@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Komercijalni licencni ključ za CKEditor. Ako ostane prazno, CKEditor će se koristiti pod licencom GPL.',
     'Add nested content' => 'Dodaj ugniježđeni sadržaj',
-    'Advanced Link Fields' => 'Napredna polja poveznica',
     'Advanced' => 'Napredno',
     'An unknown error occurred.' => 'Došlo je do nepoznate pogreške.',
     'Available Transforms' => 'Dostupne transformacije',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'Alternativni tekst već je bio sinkroniziran.',
     'The alternative text was synced from the asset.' => 'Alternativni tekst sinkroniziran je iz resursa.',
     'The default transform that should be applied when inserting an image.' => 'Zadana transformacija koja se primjenjuje pri umetanju slike.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'Vrste poveznica koje trebaju biti dostupne pri umetanju poveznica. URL poveznice uvijek su dostupne kada alatna traka sadrži gumb Poveznica.',
     'The maximum number of words or characters the field is allowed to have.' => 'Najveći dopušteni broj riječi ili znakova u polju.',
     'The text tooltip for the entry creation button.' => 'Tekst opisa alata za gumb za stvaranje unosa.',
     'The transforms that should be available when inserting images.' => 'Transformacije koje trebaju biti dostupne pri umetanju slika.',

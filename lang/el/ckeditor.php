@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Εμπορικό κλειδί άδειας CKEditor. Αν μείνει κενό, το CKEditor θα χρησιμοποιείται με την άδεια GPL.',
     'Add nested content' => 'Προσθήκη ένθετου περιεχομένου',
-    'Advanced Link Fields' => 'Προχωρημένα πεδία συνδέσμων',
     'Advanced' => 'Προχωρημένα',
     'An unknown error occurred.' => 'Παρουσιάστηκε άγνωστο σφάλμα.',
     'Available Transforms' => 'Διαθέσιμοι μετασχηματισμοί',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'Το εναλλακτικό κείμενο ήταν ήδη συγχρονισμένο.',
     'The alternative text was synced from the asset.' => 'Το εναλλακτικό κείμενο συγχρονίστηκε από το αρχείο.',
     'The default transform that should be applied when inserting an image.' => 'Ο προεπιλεγμένος μετασχηματισμός που θα εφαρμόζεται κατά την εισαγωγή εικόνας.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'Οι τύποι συνδέσμων που θα είναι διαθέσιμοι κατά την εισαγωγή συνδέσμων. Οι σύνδεσμοι URL είναι πάντα διαθέσιμοι όταν η γραμμή εργαλείων έχει το κουμπί Σύνδεσμος.',
     'The maximum number of words or characters the field is allowed to have.' => 'Ο μέγιστος αριθμός λέξεων ή χαρακτήρων που επιτρέπεται να έχει το πεδίο.',
     'The text tooltip for the entry creation button.' => 'Το κείμενο της επεξήγησης εργαλείου για το κουμπί δημιουργίας καταχώρησης.',
     'The transforms that should be available when inserting images.' => 'Οι μετασχηματισμοί που θα είναι διαθέσιμοι κατά την εισαγωγή εικόνων.',

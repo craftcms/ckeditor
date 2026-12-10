@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'מפתח רישיון מסחרי של CKEditor. אם יישאר ריק, CKEditor ישמש תחת רישיון GPL.',
     'Add nested content' => 'הוסף תוכן מקונן',
-    'Advanced Link Fields' => 'שדות קישור מתקדמים',
     'Advanced' => 'מתקדם',
     'An unknown error occurred.' => 'אירעה שגיאה לא ידועה.',
     'Available Transforms' => 'שינויי צורה זמינים',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'הטקסט החלופי כבר היה מסונכרן.',
     'The alternative text was synced from the asset.' => 'הטקסט החלופי סונכרן מהנכס.',
     'The default transform that should be applied when inserting an image.' => 'שינוי הצורה שיוחל כברירת מחדל בעת הוספת תמונה.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'סוגי הקישורים שיהיו זמינים בעת הוספת קישורים. קישורי URL זמינים תמיד כאשר סרגל הכלים כולל את כפתור הקישור.',
     'The maximum number of words or characters the field is allowed to have.' => 'המספר המרבי של מילים או תווים המותר בשדה.',
     'The text tooltip for the entry creation button.' => 'טקסט תיאור הכלי של כפתור יצירת הרשומה.',
     'The transforms that should be available when inserting images.' => 'שינויי הצורה שיהיו זמינים בעת הוספת תמונות.',

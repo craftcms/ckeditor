@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => '商用のCKEditorライセンスキー。空欄の場合、CKEditorはGPLライセンスの下で使用されます。',
     'Add nested content' => 'ネストされたコンテンツを追加',
-    'Advanced Link Fields' => 'リンクの詳細フィールド',
     'Advanced' => '高度',
     'An unknown error occurred.' => '不明なエラーが発生しました。',
     'Available Transforms' => '利用可能な変換',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => '代替テキストはすでに同期されています。',
     'The alternative text was synced from the asset.' => '代替テキストをアセットから同期しました。',
     'The default transform that should be applied when inserting an image.' => '画像の挿入時に適用するデフォルトの変換。',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'リンクの挿入時に使用できるリンクタイプ。ツールバーにリンクボタンがある場合、URLリンクは常に使用できます。',
     'The maximum number of words or characters the field is allowed to have.' => 'フィールドに含めることができる最大の語数または文字数。',
     'The text tooltip for the entry creation button.' => 'エントリ作成ボタンのツールチップテキスト。',
     'The transforms that should be available when inserting images.' => '画像の挿入時に使用できる変換。',

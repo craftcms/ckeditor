@@ -122,9 +122,17 @@ Event::listen(function(EditorConfigResolving $event): void {
 
 ### Link types
 
-CKEditor fields now offer the link types registered with Craft’s `CraftCms\Cms\Field\LinkTypes` registry, the same ones Link fields offer: entries, assets, email, phone and SMS, plus categories when `craftcms/yii2-adapter` is installed. A new “Allowed Link Types” field setting chooses which ones each field offers. URL links are always available. The link form doesn’t let authors add or change links of the types a field doesn’t allow, but existing ones keep working.
+CKEditor fields now have the same link settings as Link and Markdown fields, in a “Links” settings group:
 
-To add a link type, register it with the registry instead of listening for `EVENT_DEFINE_LINK_OPTIONS`. Element link types extend `CraftCms\Cms\Field\LinkTypes\BaseElementLinkType`, and text link types (such as email addresses) extend `CraftCms\Cms\Field\LinkTypes\BaseTextLinkType`.
+- “Allowed Link Types” chooses which link types each field offers, and in which order. It lists the types registered with Craft’s `CraftCms\Cms\Field\LinkTypes` registry: entries, assets, email, phone and SMS, plus categories when `craftcms/yii2-adapter` is installed. URL links are always available, after the other types, so URL isn’t listed.
+- Each element link type has its own sources and “Selectable {Type} Condition” setting. Asset link sources no longer follow the field’s “Available Volumes”, which now only apply to images.
+- “Advanced Fields” replaces “Advanced Link Fields”.
+
+Fields saved before these settings existed get settings that offer the links they did before: entries from all sections, categories when they exist, and assets from the field’s available volumes, limited to files the author can view unless “Show unpermitted files” was on. `Field::$advancedLinkFields` was replaced by `$linkSettingsAdvancedFields`, alongside `$linkSettingsTypes` and `$linkSettingsTypeSettings`.
+
+The link form doesn’t let authors add or change links of the types a field doesn’t allow, but existing ones keep working.
+
+To add a link type, register it with the registry instead of listening for `EVENT_DEFINE_LINK_OPTIONS`. Admins then choose which fields offer it, as they do for Link fields. Element link types extend `CraftCms\Cms\Field\LinkTypes\BaseElementLinkType`, and text link types (such as email addresses) extend `CraftCms\Cms\Field\LinkTypes\BaseTextLinkType`.
 
 ```php
 use CraftCms\Cms\Field\LinkTypes;

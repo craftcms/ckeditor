@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Комерційний ліцензійний ключ CKEditor. Якщо залишити порожнім, CKEditor використовуватиметься за ліцензією GPL.',
     'Add nested content' => 'Додати вкладений вміст',
-    'Advanced Link Fields' => 'Розширені поля посилань',
     'Advanced' => 'Розширені',
     'An unknown error occurred.' => 'Виникла невідома помилка.',
     'Available Transforms' => 'Доступні перетворення',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'Альтернативний текст уже синхронізовано.',
     'The alternative text was synced from the asset.' => 'Альтернативний текст синхронізовано з ресурсу.',
     'The default transform that should be applied when inserting an image.' => 'Перетворення за замовчуванням, яке застосовується під час вставлення зображення.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'Типи посилань, які мають бути доступні під час вставлення посилань. URL-посилання завжди доступні, якщо на панелі інструментів є кнопка «Посилання».',
     'The maximum number of words or characters the field is allowed to have.' => 'Максимальна кількість слів або символів, яку може містити поле.',
     'The text tooltip for the entry creation button.' => 'Текст підказки для кнопки створення запису.',
     'The transforms that should be available when inserting images.' => 'Перетворення, які мають бути доступні під час вставлення зображень.',

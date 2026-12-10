@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Коммерческий лицензионный ключ CKEditor. Если оставить поле пустым, CKEditor будет использоваться по лицензии GPL.',
     'Add nested content' => 'Добавить вложенное содержимое',
-    'Advanced Link Fields' => 'Расширенные поля ссылок',
     'Advanced' => 'Расширенные',
     'An unknown error occurred.' => 'Произошла неизвестная ошибка.',
     'Available Transforms' => 'Доступные преобразования',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'Альтернативный текст уже был синхронизирован.',
     'The alternative text was synced from the asset.' => 'Альтернативный текст синхронизирован из ресурса.',
     'The default transform that should be applied when inserting an image.' => 'Преобразование по умолчанию, применяемое при вставке изображения.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'Типы ссылок, которые должны быть доступны при вставке ссылок. URL-ссылки всегда доступны, если на панели инструментов есть кнопка «Ссылка».',
     'The maximum number of words or characters the field is allowed to have.' => 'Максимальное количество слов или символов, допустимое в поле.',
     'The text tooltip for the entry creation button.' => 'Текст всплывающей подсказки для кнопки создания записи.',
     'The transforms that should be available when inserting images.' => 'Преобразования, которые должны быть доступны при вставке изображений.',

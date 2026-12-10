@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'En kommerciel CKEditor-licensnøgle. Hvis feltet efterlades tomt, bruges CKEditor under GPL-licensen.',
     'Add nested content' => 'Tilføj indlejret indhold',
-    'Advanced Link Fields' => 'Avancerede linkfelter',
     'Advanced' => 'Avanceret',
     'An unknown error occurred.' => 'Der opstod en ukendt fejl.',
     'Available Transforms' => 'Tilgængelige transformationer',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'Den alternative tekst var allerede synkroniseret.',
     'The alternative text was synced from the asset.' => 'Den alternative tekst blev synkroniseret fra filen.',
     'The default transform that should be applied when inserting an image.' => 'Den standardtransformation, der skal anvendes, når et billede indsættes.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'De linktyper, der skal være tilgængelige, når der indsættes links. URL-links er altid tilgængelige, når værktøjslinjen har knappen Link.',
     'The maximum number of words or characters the field is allowed to have.' => 'Det maksimale antal ord eller tegn, feltet må indeholde.',
     'The text tooltip for the entry creation button.' => 'Værktøjstippet til knappen til oprettelse af post.',
     'The transforms that should be available when inserting images.' => 'De transformationer, der skal være tilgængelige, når billeder indsættes.',

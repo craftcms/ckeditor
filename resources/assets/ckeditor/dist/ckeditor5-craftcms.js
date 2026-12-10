@@ -1275,6 +1275,7 @@ var Ae = class extends v {
 			storageKey: `ckeditor:${this.pluginName}:${e.elementType}`,
 			sources: e.sources,
 			criteria: e.criteria,
+			condition: e.condition,
 			defaultSiteId: n.config.get("elementSiteId"),
 			onSelect: (l) => {
 				if (l.length) {

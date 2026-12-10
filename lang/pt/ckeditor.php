@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Uma chave de licença comercial do CKEditor. Se for deixada em branco, o CKEditor será utilizado sob a licença GPL.',
     'Add nested content' => 'Adicionar conteúdo aninhado',
-    'Advanced Link Fields' => 'Campos de ligação avançados',
     'Advanced' => 'Avançado',
     'An unknown error occurred.' => 'Ocorreu um erro desconhecido.',
     'Available Transforms' => 'Transformações disponíveis',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'O texto alternativo já estava sincronizado.',
     'The alternative text was synced from the asset.' => 'O texto alternativo foi sincronizado a partir do recurso.',
     'The default transform that should be applied when inserting an image.' => 'A transformação padrão que deve ser aplicada ao inserir uma imagem.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'Os tipos de ligação que devem estar disponíveis ao inserir ligações. As ligações URL estão sempre disponíveis quando a barra de ferramentas tem o botão Ligação.',
     'The maximum number of words or characters the field is allowed to have.' => 'O número máximo de palavras ou caracteres que é permitido para o campo.',
     'The text tooltip for the entry creation button.' => 'O texto da dica do botão de criação de entradas.',
     'The transforms that should be available when inserting images.' => 'As transformações que devem estar disponíveis ao inserir imagens.',

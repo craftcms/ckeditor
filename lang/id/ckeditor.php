@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Kunci lisensi komersial CKEditor. Jika dibiarkan kosong, CKEditor akan digunakan di bawah lisensi GPL.',
     'Add nested content' => 'Tambahkan konten bersarang',
-    'Advanced Link Fields' => 'Bidang Tautan Lanjutan',
     'Advanced' => 'Lanjutan',
     'An unknown error occurred.' => 'Terjadi kesalahan yang tidak diketahui.',
     'Available Transforms' => 'Transformasi yang Tersedia',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'Teks alternatif sudah sinkron.',
     'The alternative text was synced from the asset.' => 'Teks alternatif telah disinkronkan dari aset.',
     'The default transform that should be applied when inserting an image.' => 'Transformasi bawaan yang diterapkan saat menyisipkan gambar.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'Jenis tautan yang harus tersedia saat menyisipkan tautan. Tautan URL selalu tersedia jika bilah alat memiliki tombol Tautan.',
     'The maximum number of words or characters the field is allowed to have.' => 'Jumlah maksimum kata atau karakter yang diizinkan untuk bidang ini.',
     'The text tooltip for the entry creation button.' => 'Teks tooltip untuk tombol pembuatan entri.',
     'The transforms that should be available when inserting images.' => 'Transformasi yang tersedia saat menyisipkan gambar.',

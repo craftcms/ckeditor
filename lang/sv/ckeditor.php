@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'En kommersiell CKEditor-licensnyckel. Om fältet lämnas tomt används CKEditor under GPL-licensen.',
     'Add nested content' => 'Lägg till inbäddat innehåll',
-    'Advanced Link Fields' => 'Avancerade länkfält',
     'Advanced' => 'Avancerat',
     'An unknown error occurred.' => 'Ett okänt fel uppstod.',
     'Available Transforms' => 'Tillgängliga omvandlingar',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'Den alternativa texten var redan synkroniserad.',
     'The alternative text was synced from the asset.' => 'Den alternativa texten synkroniserades från mediefilen.',
     'The default transform that should be applied when inserting an image.' => 'Den standardomvandling som ska tillämpas när en bild infogas.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'De länktyper som ska vara tillgängliga när länkar infogas. URL-länkar är alltid tillgängliga när verktygsfältet har knappen Länk.',
     'The maximum number of words or characters the field is allowed to have.' => 'Det maximala antalet ord eller tecken som fältet får innehålla.',
     'The text tooltip for the entry creation button.' => 'Verktygstipset för knappen som skapar inlägg.',
     'The transforms that should be available when inserting images.' => 'De omvandlingar som ska vara tillgängliga när bilder infogas.',

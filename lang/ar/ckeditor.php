@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'مفتاح ترخيص CKEditor تجاري. إذا تُرك فارغًا، فسيُستخدم CKEditor بموجب ترخيص GPL.',
     'Add nested content' => 'إضافة محتوى متداخل',
-    'Advanced Link Fields' => 'حقول الروابط المتقدمة',
     'Advanced' => 'متقدم',
     'An unknown error occurred.' => 'حدث خطأ غير معروف.',
     'Available Transforms' => 'التحويلات المتاحة',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'كان النص البديل متزامنًا بالفعل.',
     'The alternative text was synced from the asset.' => 'تمت مزامنة النص البديل من الأصل.',
     'The default transform that should be applied when inserting an image.' => 'التحويل الافتراضي الذي يجب تطبيقه عند إدراج صورة.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'أنواع الروابط التي يجب أن تكون متاحة عند إدراج الروابط. روابط URL متاحة دائمًا عندما يحتوي شريط الأدوات على زر الرابط.',
     'The maximum number of words or characters the field is allowed to have.' => 'الحد الأقصى لعدد الكلمات أو الأحرف المسموح بها في الحقل.',
     'The text tooltip for the entry creation button.' => 'نص التلميح لزر إنشاء الإدخال.',
     'The transforms that should be available when inserting images.' => 'التحويلات التي يجب أن تكون متاحة عند إدراج الصور.',

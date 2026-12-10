@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => '상용 CKEditor 라이선스 키입니다. 비워 두면 CKEditor가 GPL 라이선스로 사용됩니다.',
     'Add nested content' => '중첩된 콘텐츠 추가',
-    'Advanced Link Fields' => '고급 링크 필드',
     'Advanced' => '고급',
     'An unknown error occurred.' => '알 수 없는 오류가 발생했습니다.',
     'Available Transforms' => '사용 가능한 변환',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => '대체 텍스트가 이미 동기화되어 있습니다.',
     'The alternative text was synced from the asset.' => '에셋에서 대체 텍스트를 동기화했습니다.',
     'The default transform that should be applied when inserting an image.' => '이미지를 삽입할 때 적용할 기본 변환입니다.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => '링크를 삽입할 때 사용할 수 있는 링크 유형입니다. 도구 모음에 링크 버튼이 있으면 URL 링크는 항상 사용할 수 있습니다.',
     'The maximum number of words or characters the field is allowed to have.' => '필드에 포함하도록 허용되는 최대 단어 또는 문자 수입니다.',
     'The text tooltip for the entry creation button.' => '항목 생성 버튼의 툴팁 텍스트입니다.',
     'The transforms that should be available when inserting images.' => '이미지를 삽입할 때 사용할 수 있는 변환입니다.',

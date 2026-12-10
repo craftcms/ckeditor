@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Een commerciële CKEditor-licentiecode. Als dit leeg blijft, wordt CKEditor gebruikt onder de GPL-licentie.',
     'Add nested content' => 'Geneste inhoud toevoegen',
-    'Advanced Link Fields' => 'Geavanceerde linkvelden',
     'Advanced' => 'Geavanceerd',
     'An unknown error occurred.' => 'Er is een onbekende fout opgetreden.',
     'Available Transforms' => 'Beschikbare transformaties',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'De alternatieve tekst was al gesynchroniseerd.',
     'The alternative text was synced from the asset.' => 'De alternatieve tekst is gesynchroniseerd vanuit het bestand.',
     'The default transform that should be applied when inserting an image.' => 'De standaardtransformatie die toegepast moet worden bij het invoegen van een afbeelding.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'De linktypen die beschikbaar moeten zijn bij het invoegen van links. URL-links zijn altijd beschikbaar als de werkbalk de knop Link bevat.',
     'The maximum number of words or characters the field is allowed to have.' => 'Het maximale aantal woorden of tekens dat het veld mag bevatten.',
     'The text tooltip for the entry creation button.' => 'De tekst-tooltip voor de knop om items aan te maken.',
     'The transforms that should be available when inserting images.' => 'De transformaties die beschikbaar moeten zijn bij het invoegen van afbeeldingen.',

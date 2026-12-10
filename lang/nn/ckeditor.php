@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Ein kommersiell CKEditor-lisensnøkkel. Viss feltet står tomt, vert CKEditor brukt under GPL-lisensen.',
     'Add nested content' => 'Legg til nøsta innhald',
-    'Advanced Link Fields' => 'Avanserte lenkefelt',
     'Advanced' => 'Avansert',
     'An unknown error occurred.' => 'Det oppstod ein ukjend feil.',
     'Available Transforms' => 'Tilgjengelege bileteomformingar',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'Den alternative teksten var allereie synkronisert.',
     'The alternative text was synced from the asset.' => 'Den alternative teksten vart synkronisert frå fila.',
     'The default transform that should be applied when inserting an image.' => 'Standard bileteomforming som skal brukast når eit bilete vert sett inn.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'Lenkjetypane som skal vere tilgjengelege når lenkjer vert sette inn. URL-lenkjer er alltid tilgjengelege når verktøylinja har Lenke-knappen.',
     'The maximum number of words or characters the field is allowed to have.' => 'Maksimalt tal på ord eller teikn feltet kan innehalde.',
     'The text tooltip for the entry creation button.' => 'Verktøytipset for knappen som opprettar artiklar.',
     'The transforms that should be available when inserting images.' => 'Bileteomformingane som skal vere tilgjengelege når bilete vert sette inn.',

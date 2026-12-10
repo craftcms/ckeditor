@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'คีย์ใบอนุญาต CKEditor เชิงพาณิชย์ หากเว้นว่างไว้ จะใช้ CKEditor ภายใต้สัญญาอนุญาต GPL',
     'Add nested content' => 'เพิ่มเนื้อหาที่ซ้อนกัน',
-    'Advanced Link Fields' => 'ฟิลด์ลิงก์ขั้นสูง',
     'Advanced' => 'ขั้นสูง',
     'An unknown error occurred.' => 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ',
     'Available Transforms' => 'การแปลงที่ใช้ได้',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'ข้อความแสดงแทนซิงค์อยู่แล้ว',
     'The alternative text was synced from the asset.' => 'ซิงค์ข้อความแสดงแทนจากแอสเซทแล้ว',
     'The default transform that should be applied when inserting an image.' => 'การแปลงตามค่าเริ่มต้นที่จะนำไปใช้เมื่อแทรกรูปภาพ',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'ประเภทลิงก์ที่จะใช้ได้เมื่อแทรกลิงก์ ลิงก์ URL ใช้ได้เสมอเมื่อแถบเครื่องมือมีปุ่มลิงก์',
     'The maximum number of words or characters the field is allowed to have.' => 'จำนวนคำหรืออักขระสูงสุดที่ฟิลด์นี้มีได้',
     'The text tooltip for the entry creation button.' => 'ข้อความคำแนะนำเครื่องมือสำหรับปุ่มสร้างรายการ',
     'The transforms that should be available when inserting images.' => 'การแปลงที่จะใช้ได้เมื่อแทรกรูปภาพ',

@@ -629,6 +629,7 @@ export default class CraftLinkUI extends Plugin {
       storageKey: `ckeditor:${this.pluginName}:${linkOption.elementType}`,
       sources: linkOption.sources,
       criteria: linkOption.criteria,
+      condition: linkOption.condition,
       defaultSiteId: editor.config.get('elementSiteId'),
       onSelect: (elements) => {
         if (elements.length) {

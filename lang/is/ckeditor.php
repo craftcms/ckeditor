@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Viðskiptaleyfislykill fyrir CKEditor. Ef þetta er skilið eftir autt verður CKEditor notað samkvæmt GPL-leyfinu.',
     'Add nested content' => 'Bæta við hreiðruðu efni',
-    'Advanced Link Fields' => 'Ítarlegir tenglareitir',
     'Advanced' => 'Ítarlegri',
     'An unknown error occurred.' => 'Óþekkt villa kom upp.',
     'Available Transforms' => 'Tiltækar myndbreytingar',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'Annar texti var þegar samstilltur.',
     'The alternative text was synced from the asset.' => 'Annar texti var samstilltur úr skránni.',
     'The default transform that should be applied when inserting an image.' => 'Sjálfgefna myndbreytingin sem á að beita þegar mynd er sett inn.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'Tenglategundirnar sem eiga að vera tiltækar þegar tenglum er bætt inn. URL-tenglar eru alltaf tiltækir þegar tækjastikan er með tengilshnappinn.',
     'The maximum number of words or characters the field is allowed to have.' => 'Hámarksfjöldi orða eða stafa sem reiturinn má innihalda.',
     'The text tooltip for the entry creation button.' => 'Texti verkfæraábendingar fyrir hnappinn sem býr til færslur.',
     'The transforms that should be available when inserting images.' => 'Myndbreytingarnar sem eiga að vera tiltækar þegar myndir eru settar inn.',

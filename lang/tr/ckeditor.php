@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Ticari bir CKEditor lisans anahtarı. Boş bırakılırsa CKEditor, GPL lisansı altında kullanılır.',
     'Add nested content' => 'Yerleştirilmiş içerik ekle',
-    'Advanced Link Fields' => 'Gelişmiş Bağlantı Alanları',
     'Advanced' => 'Gelişmiş',
     'An unknown error occurred.' => 'Bilinmeyen bir hata oluştu.',
     'Available Transforms' => 'Kullanılabilir Dönüştürmeler',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'Alternatif metin zaten eşitlenmişti.',
     'The alternative text was synced from the asset.' => 'Alternatif metin dosyadan eşitlendi.',
     'The default transform that should be applied when inserting an image.' => 'Resim eklenirken uygulanacak varsayılan dönüştürme.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'Bağlantı eklerken kullanılabilecek bağlantı türleri. Araç çubuğunda Bağlantı düğmesi varsa URL bağlantıları her zaman kullanılabilir.',
     'The maximum number of words or characters the field is allowed to have.' => 'Alan için izin verilen maksimum kelime veya karakter sayısı.',
     'The text tooltip for the entry creation button.' => 'Kayıt oluşturma düğmesinin araç ipucu metni.',
     'The transforms that should be available when inserting images.' => 'Resim eklenirken kullanılabilecek dönüştürmeler.',

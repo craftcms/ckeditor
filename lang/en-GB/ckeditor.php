@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'A commercial CKEditor licence key. If left blank, CKEditor will be used under the GPL licence.',
     'Add nested content' => 'Add nested content',
-    'Advanced Link Fields' => 'Advanced Link Fields',
     'Advanced' => 'Advanced',
     'An unknown error occurred.' => 'An unknown error occurred.',
     'Available Transforms' => 'Available Transforms',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'The alternative text was already in sync.',
     'The alternative text was synced from the asset.' => 'The alternative text was synced from the asset.',
     'The default transform that should be applied when inserting an image.' => 'The default transform that should be applied when inserting an image.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.',
     'The maximum number of words or characters the field is allowed to have.' => 'The maximum number of words or characters the field is allowed to have.',
     'The text tooltip for the entry creation button.' => 'The text tooltip for the entry creation button.',
     'The transforms that should be available when inserting images.' => 'The transforms that should be available when inserting images.',

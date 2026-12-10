@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Komerční licenční klíč pro CKEditor. Pokud zůstane prázdný, bude CKEditor používán v rámci licence GPL.',
     'Add nested content' => 'Přidat vnořený obsah',
-    'Advanced Link Fields' => 'Pokročilá pole odkazů',
     'Advanced' => 'Rozšířené',
     'An unknown error occurred.' => 'Došlo k neznámé chybě.',
     'Available Transforms' => 'Dostupné transformace',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'Alternativní text již byl synchronizovaný.',
     'The alternative text was synced from the asset.' => 'Alternativní text byl synchronizován ze souboru.',
     'The default transform that should be applied when inserting an image.' => 'Výchozí transformace, která se má použít při vkládání obrázku.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'Typy odkazů, které mají být dostupné při vkládání odkazů. Odkazy typu URL jsou vždy dostupné, pokud panel nástrojů obsahuje tlačítko Odkaz.',
     'The maximum number of words or characters the field is allowed to have.' => 'Maximální počet slov nebo znaků, který smí pole obsahovat.',
     'The text tooltip for the entry creation button.' => 'Text popisku tlačítka pro vytvoření záznamu.',
     'The transforms that should be available when inserting images.' => 'Transformace, které mají být dostupné při vkládání obrázků.',

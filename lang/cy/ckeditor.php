@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Allwedd trwydded fasnachol CKEditor. Os caiff ei gadael yn wag, bydd CKEditor yn cael ei ddefnyddio o dan y drwydded GPL.',
     'Add nested content' => 'Ychwanegu cynnwys nythog',
-    'Advanced Link Fields' => 'Meysydd Dolen Uwch',
     'Advanced' => 'Uwch',
     'An unknown error occurred.' => 'Digwyddodd gwall anhysbys.',
     'Available Transforms' => 'Trawsffurfiadau sydd ar Gael',
@@ -59,7 +58,6 @@ return [
     'The alternative text was already in sync.' => 'Roedd y testun amgen eisoes wedi’i gysoni.',
     'The alternative text was synced from the asset.' => 'Cafodd y testun amgen ei gysoni o’r ased.',
     'The default transform that should be applied when inserting an image.' => 'Y trawsffurfiad rhagosodedig y dylid ei roi ar waith wrth fewnosod delwedd.',
-    'The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.' => 'Y mathau o ddolenni a ddylai fod ar gael wrth fewnosod dolenni. Mae dolenni URL ar gael bob amser pan fo’r botwm Dolen yn y bar offer.',
     'The maximum number of words or characters the field is allowed to have.' => 'Y nifer mwyaf o eiriau neu nodau y caiff y maes eu cynnwys.',
     'The text tooltip for the entry creation button.' => 'Testun y cyngor offer ar gyfer y botwm creu cofnod.',
     'The transforms that should be available when inserting images.' => 'Y trawsffurfiadau a ddylai fod ar gael wrth fewnosod delweddau.',
