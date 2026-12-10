@@ -1279,10 +1279,12 @@ class Field extends HtmlField implements ElementContainerFieldInterface, McpOutp
                 ->instructions(t('The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.', category: 'ckeditor'))
                 ->control(Choice::make('linkTypes')
                     ->multiple()
+                    ->sortable()
+                    // the allowed types first, in the field’s order
                     ->options(array_map(fn (string $type) => [
                         'label' => $type::displayName(),
                         'value' => $type::id(),
-                    ], array_values($this->availableLinkTypes())))
+                    ], array_values($this->allowedLinkTypes() + $this->availableLinkTypes())))
                     ->value($this->linkTypes ?? array_keys($this->availableLinkTypes()))),
             UiField::make(t('Advanced Link Fields', category: 'ckeditor'))
                 ->control(Choice::make('advancedLinkFields')
@@ -2988,7 +2990,7 @@ JS;
     }
 
     /**
-     * Returns the link types available when adding a link, besides URL, by ID.
+     * Returns the link types available when adding a link, besides URL, by ID, in the field’s order.
      *
      * @return array<string, class-string<BaseLinkType>>
      */
@@ -2996,7 +2998,14 @@ JS;
     {
         $types = $this->availableLinkTypes();
 
-        return $this->linkTypes === null ? $types : array_intersect_key($types, array_flip($this->linkTypes));
+        if ($this->linkTypes === null) {
+            return $types;
+        }
+
+        return collect($this->linkTypes)
+            ->filter(fn (string $id) => isset($types[$id]))
+            ->mapWithKeys(fn (string $id) => [$id => $types[$id]])
+            ->all();
     }
 
     /**

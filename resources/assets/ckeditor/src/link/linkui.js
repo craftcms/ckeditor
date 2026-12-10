@@ -262,19 +262,7 @@ export default class CraftLinkUI extends Plugin {
 
     // once something from the list is selected:
     this.linkTypeDropdownView.on('execute', (evt) => {
-      // if an element type was selected - we show the modal
-      if (evt.source.linkOption) {
-        const linkOption = evt.source.linkOption;
-        this.textLinkOption = null;
-        this._selectLinkTypeDropdownItem(linkOption.refHandle);
-        this._showLinkTypeForm(linkOption, formView);
-      } else {
-        // if URL or a text link option (e.g. Email) was selected,
-        // hide sites dropdown and show the URL input
-        this.textLinkOption = evt.source.textLinkOption ?? null;
-        this._selectLinkTypeDropdownItem(evt.source.handle);
-        this._showLinkTypeForm('default');
-      }
+      this._selectLinkType(evt.source);
     });
 
     // react when the default URL field value changes
@@ -296,9 +284,10 @@ export default class CraftLinkUI extends Plugin {
       } else {
         // if we don't have elementRefHandle and the input value is actually empty
         // default to showing the first option from the link type menu (e.g. Entry)
-        if (this._urlInputValue().length == 0 && this.linkOptions.length) {
-          this._selectLinkTypeDropdownItem(this.linkOptions[0].refHandle);
-          this._showLinkTypeForm(this.linkOptions[0]);
+        if (this._urlInputValue().length == 0) {
+          this._selectLinkType(
+            Object.values(this.linkTypeDropdownItemModels)[0],
+          );
         } else {
           this._showLinkTypeForm('default');
         }
@@ -432,6 +421,23 @@ export default class CraftLinkUI extends Plugin {
   }
 
   /**
+   * Select a link type from the menu, and show its form.
+   */
+  _selectLinkType({linkOption, textLinkOption, handle}) {
+    if (linkOption) {
+      // an element type - show the modal
+      this.textLinkOption = null;
+      this._selectLinkTypeDropdownItem(linkOption.refHandle);
+      this._showLinkTypeForm(linkOption);
+    } else {
+      // URL or a text link option (e.g. Email) - hide sites dropdown and show the URL input
+      this.textLinkOption = textLinkOption ?? null;
+      this._selectLinkTypeDropdownItem(handle);
+      this._showLinkTypeForm('default');
+    }
+  }
+
+  /**
    * Get the text link options (e.g. Email) from the linkOptions config.
    */
   _textLinkOptions() {
@@ -468,18 +474,25 @@ export default class CraftLinkUI extends Plugin {
    * Get a list of all the options that should be shown in the link type dropdown.
    */
   _getLinkListItemDefinitions() {
-    const itemDefinitions = [];
-
-    for (const option of this.linkOptions) {
-      itemDefinitions.push(
-        new ViewModel({
-          label: option.label,
-          handle: option.refHandle,
-          linkOption: option,
-          withText: true,
-        }),
+    // the field's link types in its order, then URL
+    const itemDefinitions = this.editor.config
+      .get('linkOptions')
+      .filter((option) => ['element', 'text'].includes(option.kind))
+      .map((option) =>
+        option.kind === 'element'
+          ? new ViewModel({
+              label: option.label,
+              handle: option.refHandle,
+              linkOption: option,
+              withText: true,
+            })
+          : new ViewModel({
+              label: option.label,
+              handle: this._textLinkTypeHandle(option),
+              textLinkOption: option,
+              withText: true,
+            }),
       );
-    }
 
     itemDefinitions.push(
       new ViewModel({
@@ -488,17 +501,6 @@ export default class CraftLinkUI extends Plugin {
         withText: true,
       }),
     );
-
-    for (const type of this.textLinkOptions) {
-      itemDefinitions.push(
-        new ViewModel({
-          label: type.label,
-          handle: this._textLinkTypeHandle(type),
-          textLinkOption: type,
-          withText: true,
-        }),
-      );
-    }
 
     return itemDefinitions;
   }

@@ -1155,16 +1155,13 @@ var Ae = class extends v {
 		}), this.linkTypeDropdownItemModels = Object.fromEntries(this._getLinkListItemDefinitions().map((e) => [e.handle, e])), E(this.linkTypeDropdownView, new n([...this._getLinkListItemDefinitions().map((e) => ({
 			type: "button",
 			model: this.linkTypeDropdownItemModels[e.handle]
-		}))])), r.isEmpty && this._showLinkTypeForm("default"), this.linkTypeDropdownView.on("execute", (t) => {
-			if (t.source.linkOption) {
-				let n = t.source.linkOption;
-				this.textLinkOption = null, this._selectLinkTypeDropdownItem(n.refHandle), this._showLinkTypeForm(n, e);
-			} else this.textLinkOption = t.source.textLinkOption ?? null, this._selectLinkTypeDropdownItem(t.source.handle), this._showLinkTypeForm("default");
+		}))])), r.isEmpty && this._showLinkTypeForm("default"), this.linkTypeDropdownView.on("execute", (e) => {
+			this._selectLinkType(e.source);
 		}), this.listenTo(r, "change:value", () => {
 			let { option: e, address: t } = this._parseTextLink(this._urlInputValue());
 			this.textLinkOption = e, e && (r.element.value = t), this._toggleLinkTypeDropdownView();
 			let n = this._getLinkElementRefHandle();
-			n ? this._showLinkTypeForm(this.linkTypeDropdownItemModels[n].linkOption) : this._urlInputValue().length == 0 && this.linkOptions.length ? (this._selectLinkTypeDropdownItem(this.linkOptions[0].refHandle), this._showLinkTypeForm(this.linkOptions[0])) : this._showLinkTypeForm("default");
+			n ? this._showLinkTypeForm(this.linkTypeDropdownItemModels[n].linkOption) : this._urlInputValue().length == 0 ? this._selectLinkType(Object.values(this.linkTypeDropdownItemModels)[0]) : this._showLinkTypeForm("default");
 		}), this.listenTo(r, "input", () => {
 			this._toggleLinkTypeDropdownView();
 		}), e.on("submit", () => {
@@ -1198,6 +1195,9 @@ var Ae = class extends v {
 			e.set("isOn", e.handle === t.handle);
 		});
 	}
+	_selectLinkType({ linkOption: e, textLinkOption: t, handle: n }) {
+		e ? (this.textLinkOption = null, this._selectLinkTypeDropdownItem(e.refHandle), this._showLinkTypeForm(e)) : (this.textLinkOption = t ?? null, this._selectLinkTypeDropdownItem(n), this._showLinkTypeForm("default"));
+	}
 	_textLinkOptions() {
 		return this.editor.config.get("linkOptions").filter((e) => e.kind === "text");
 	}
@@ -1218,25 +1218,22 @@ var Ae = class extends v {
 		return `text:${e.id}`;
 	}
 	_getLinkListItemDefinitions() {
-		let e = [];
-		for (let t of this.linkOptions) e.push(new S({
-			label: t.label,
-			handle: t.refHandle,
-			linkOption: t,
+		let e = this.editor.config.get("linkOptions").filter((e) => ["element", "text"].includes(e.kind)).map((e) => e.kind === "element" ? new S({
+			label: e.label,
+			handle: e.refHandle,
+			linkOption: e,
+			withText: !0
+		}) : new S({
+			label: e.label,
+			handle: this._textLinkTypeHandle(e),
+			textLinkOption: e,
 			withText: !0
 		}));
-		e.push(new S({
+		return e.push(new S({
 			label: M.t("URL"),
 			handle: "default",
 			withText: !0
-		}));
-		for (let t of this.textLinkOptions) e.push(new S({
-			label: t.label,
-			handle: this._textLinkTypeHandle(t),
-			textLinkOption: t,
-			withText: !0
-		}));
-		return e;
+		})), e;
 	}
 	_showLinkTypeForm(e) {
 		let { formView: t } = this._linkUI, { children: n } = t, { urlInputView: r } = t, { displayedTextInputView: i } = t;

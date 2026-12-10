@@ -154,7 +154,7 @@ it('offers the allowed link types', function (?array $linkTypes, array $expected
 })->with([
     // no asset volumes or sections with URLs exist, so there are no element link types to offer
     'all' => [null, ['email', 'tel', 'sms']],
-    'some, in registry order' => [['sms', 'email'], ['email', 'sms']],
+    'some, in the field’s order' => [['sms', 'unknown', 'email'], ['sms', 'email']],
 ]);
 
 it('offers entries from sections with URLs', function (bool $hasUrls) {
