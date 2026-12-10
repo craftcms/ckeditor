@@ -1,5 +1,11 @@
 # Release Notes for CKEditor for Craft CMS
 
+## Unreleased
+
+- Added “Email”, “Phone” and “SMS” link types. ([#646](https://github.com/craftcms/ckeditor/issues/646))
+- CKEditor fields now offer the link types registered with `CraftCms\Cms\Field\LinkTypes`, and have an “Allowed Link Types” setting. ([#646](https://github.com/craftcms/ckeditor/issues/646))
+- Removed `CraftCms\Ckeditor\Events\LinkOptionsResolving`. Register link types with `CraftCms\Cms\Field\LinkTypes` instead. ([#646](https://github.com/craftcms/ckeditor/issues/646))
+
 ## 6.0.0-beta.4 - 2026-12-08
 
 - MCP tools now return CKEditor field values as a list of markup and nested entry chunks when the field is requested via `fields`. ([#689](https://github.com/craftcms/ckeditor/pull/689))

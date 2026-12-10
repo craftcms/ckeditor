@@ -19,7 +19,6 @@ use CraftCms\Ckeditor\Data\FieldData;
 use CraftCms\Ckeditor\Data\Markup;
 use CraftCms\Ckeditor\Events\EditorConfigResolving;
 use CraftCms\Ckeditor\Events\HtmlSanitizerConfigResolving;
-use CraftCms\Ckeditor\Events\LinkOptionsResolving;
 use CraftCms\Ckeditor\Gql\Generator;
 use CraftCms\Ckeditor\Support\CkeditorAssets;
 use CraftCms\Ckeditor\Support\CkeditorConfig;
@@ -54,6 +53,10 @@ use CraftCms\Cms\Field\Contracts\McpOutputFieldInterface;
 use CraftCms\Cms\Field\Contracts\MergeableFieldInterface;
 use CraftCms\Cms\Field\Enums\TranslationMethod;
 use CraftCms\Cms\Field\FieldContext;
+use CraftCms\Cms\Field\LinkTypes;
+use CraftCms\Cms\Field\LinkTypes\BaseLinkType;
+use CraftCms\Cms\Field\LinkTypes\BaseTextLinkType;
+use CraftCms\Cms\Field\LinkTypes\Url as UrlLinkType;
 use CraftCms\Cms\FieldLayout\LayoutElements\CustomField;
 use CraftCms\Cms\Filesystem\Exceptions\FsObjectNotFoundException;
 use CraftCms\Cms\Filesystem\Exceptions\InvalidFsException;
@@ -574,6 +577,13 @@ class Field extends HtmlField implements ElementContainerFieldInterface, McpOutp
     public ?array $advancedLinkFields = [];
 
     /**
+     * @var string[]|null The IDs of the link types available when adding a link, besides URL, or `null` for all of them
+     *
+     * @since 6.0.0
+     */
+    public ?array $linkTypes = null;
+
+    /**
      * @var array|null Additional CKEditor config options
      *
      * @since 5.0.0
@@ -828,6 +838,11 @@ class Field extends HtmlField implements ElementContainerFieldInterface, McpOutp
 
         if (isset($config['entryTypes']) && $config['entryTypes'] === '') {
             $config['entryTypes'] = [];
+        }
+
+        // project config drops empty arrays, so an empty selection is stored as `false`
+        if (isset($config['linkTypes']) && ($config['linkTypes'] === '' || $config['linkTypes'] === false)) {
+            $config['linkTypes'] = [];
         }
 
         if (isset($config['headingLevels']) && $config['headingLevels'] === '') {
@@ -1259,6 +1274,15 @@ class Field extends HtmlField implements ElementContainerFieldInterface, McpOutp
                         'value' => (string) $level,
                     ], range(1, 6)))
                     ->value(array_map('strval', $this->headingLevels ?: []))),
+            UiField::make(t('Allowed Link Types'))
+                ->instructions(t('The link types that should be available when inserting links. URL links are always available when the toolbar has the Link button.', category: 'ckeditor'))
+                ->control(Choice::make('linkTypes')
+                    ->multiple()
+                    ->options(array_map(fn (string $type) => [
+                        'label' => $type::displayName(),
+                        'value' => $type::id(),
+                    ], array_values($this->availableLinkTypes())))
+                    ->value($this->linkTypes ?? array_keys($this->availableLinkTypes()))),
             UiField::make(t('Advanced Link Fields', category: 'ckeditor'))
                 ->control(Choice::make('advancedLinkFields')
                     ->multiple()
@@ -1581,6 +1605,7 @@ JS;
         $settings = [
             ...parent::getSettings(),
             'headingLevels' => $this->headingLevels ?: false,
+            'linkTypes' => $this->linkTypes === [] ? false : $this->linkTypes,
             'entryTypes' => array_map(
                 fn (CkeEntryType $entryType) => $entryType->getUsageConfig(),
                 $this->getEntryTypes(),
@@ -1615,6 +1640,8 @@ JS;
         // Redactor to CKEditor syntax for <figure>
         // (https://github.com/craftcms/ckeditor/issues/96)
         $value = $this->_normalizeFigures($value);
+
+        $value = $this->renderTextLinks($value);
 
         // Protect page breaks
         $this->escapePageBreaks($value);
@@ -2296,6 +2323,7 @@ JS;
             'layoutElementUid' => $this->layoutElement?->uid,
             'linkOptions' => $this->_linkOptions($element),
             'advancedLinkFields' => $this->_advancedLinkFields(),
+            'disallowedLinkSchemes' => $this->disallowedLinkSchemes(),
             'table' => [
                 'contentToolbar' => [
                     'tableRow',
@@ -2618,6 +2646,13 @@ JS;
             $config = self::addAttribute($config, 'aria-label', ['a']);
         }
 
+        // Allow the URL schemes of all link types, such as `sms:`, including the ones the field doesn’t allow,
+        // so existing links keep working (the link form stops authors from adding them)
+        $config = $config->allowLinkSchemes(array_values(array_unique([
+            ...$config->getAllowedLinkSchemes(),
+            ...array_keys($this->linkTypeSchemes($this->availableLinkTypes())),
+        ])));
+
         if (in_array('todoList', $this->toolbar)) {
             $config = $config
                 ->allowElement('input', ['type', 'disabled', 'checked'])
@@ -2936,67 +2971,144 @@ JS;
     }
 
     /**
-     * Returns the link options available to the field.
+     * Returns the link types the field can offer besides URL, by ID, with entries, categories and assets first.
+     * (URL links are always available, as CKEditor’s link form is built around its URL input.)
      *
-     * Each link option is represented by an array with the following keys:
-     * - `label` (required) – the user-facing option label that appears in the Link dropdown menu
-     * - `elementType` (required) – the element type class that the option should be linking to
-     * - `sources` (optional) – the sources that the user should be able to select elements from
-     * - `criteria` (optional) – any specific element criteria parameters that should limit which elements the user can select
+     * @return array<string, class-string<BaseLinkType>>
+     */
+    private function availableLinkTypes(): array
+    {
+        $order = ['entry' => 0, 'category' => 1, 'asset' => 2];
+
+        return app(LinkTypes::class)->typesById()
+            ->forget(UrlLinkType::id())
+            ->sortBy(fn (string $type, string $id) => $order[$id] ?? 3)
+            ->all();
+    }
+
+    /**
+     * Returns the link types available when adding a link, besides URL, by ID.
+     *
+     * @return array<string, class-string<BaseLinkType>>
+     */
+    private function allowedLinkTypes(): array
+    {
+        $types = $this->availableLinkTypes();
+
+        return $this->linkTypes === null ? $types : array_intersect_key($types, array_flip($this->linkTypes));
+    }
+
+    /**
+     * Returns instances of the given link types that are text link types, keyed by class.
+     * (Element link types aren’t created, as that can be costly, e.g. Entry builds a selection condition.)
+     *
+     * @param  array<string, class-string<BaseLinkType>>  $types
+     * @return array<class-string<BaseTextLinkType>, BaseTextLinkType>
+     */
+    private function textLinkTypes(array $types): array
+    {
+        $linkTypes = [];
+        foreach ($types as $type) {
+            if (is_subclass_of($type, BaseTextLinkType::class)) {
+                $linkTypes[$type] = new $type;
+            }
+        }
+
+        return $linkTypes;
+    }
+
+    /**
+     * Returns the URL schemes of the given text link types’ prefixes, with the link type names, such as `mailto` for Email.
+     *
+     * @param  array<string, class-string<BaseLinkType>>  $types
+     * @return array<string, string>
+     */
+    private function linkTypeSchemes(array $types): array
+    {
+        $schemes = [];
+        foreach ($this->textLinkTypes($types) as $type => $linkType) {
+            foreach ($linkType->pickerConfig()['prefixes'] as $prefix) {
+                // only prefixes with a scheme (e.g. not `www.`)
+                if (str_contains($prefix, ':')) {
+                    $schemes[strtolower(strstr($prefix, ':', true))] ??= $type::displayName();
+                }
+            }
+        }
+
+        return $schemes;
+    }
+
+    /**
+     * Returns the URL schemes of the link types the field doesn’t allow, with the link type names,
+     * such as `mailto` when Email isn’t allowed.
+     *
+     * @return array<string, string>
+     */
+    private function disallowedLinkSchemes(): array
+    {
+        $types = array_diff_key($this->availableLinkTypes(), $this->allowedLinkTypes());
+
+        return array_diff_key($this->linkTypeSchemes($types), $this->linkTypeSchemes($this->allowedLinkTypes()));
+    }
+
+    /**
+     * Renders the links that text link types support the way Link fields do,
+     * so the HTML sanitizer keeps them (e.g. `tel:+48 123` becomes `tel:+48-123`).
+     *
+     * Only the part before the query string is rendered. Spaces in the query string
+     * (e.g. `?body=Hi there`) are encoded, as Link fields’ `normalizeValue()` does.
+     */
+    private function renderTextLinks(string $value): string
+    {
+        $linkTypes = $this->textLinkTypes($this->availableLinkTypes());
+
+        return preg_replace_callback('/(<a\b[^>]*\bhref=")([^"]*)"/i', function (array $match) use ($linkTypes): string {
+            $href = html_entity_decode($match[2], ENT_QUOTES | ENT_HTML5);
+            foreach ($linkTypes as $linkType) {
+                if ($linkType->supports($href)) {
+                    [$base, $query] = array_pad(explode('?', $href, 2), 2, null);
+                    $href = $linkType->renderValue($base).($query === null ? '' : '?'.str_replace(' ', '%20', $query));
+
+                    return $match[1].htmlspecialchars($href, ENT_QUOTES | ENT_HTML5).'"';
+                }
+            }
+
+            return $match[0];
+        }, $value);
+    }
+
+    /**
+     * Returns the link types’ picker configs (see [[BaseLinkType::pickerConfig()]]).
+     *
+     * Element link types (`kind: element`) also get the `sources` and `criteria` to select elements with.
+     * Entries, categories and assets use the field’s own sources, and are left out if there are none.
      */
     private function _linkOptions(?ElementInterface $element): array
     {
         $linkOptions = [];
 
-        $sectionSources = $this->_entrySources($element);
-        $volumeSources = $this->_assetSources(true);
+        foreach ($this->allowedLinkTypes() as $type) {
+            $linkOption = (new $type)->pickerConfig();
 
-        if (! empty($sectionSources)) {
-            $linkOptions[] = [
-                'label' => Entry::displayName(),
-                'elementType' => Entry::class,
-                'refHandle' => Entry::refHandle(),
-                'sources' => $sectionSources,
-                'criteria' => ['uri' => ':notempty:'],
-            ];
-        }
-
-        // Categories only exist in the Yii 2 adapter
-        $categoryClass = 'craft\elements\Category';
-        if (class_exists($categoryClass)) {
-            $categorySources = $this->_categorySources($element, $categoryClass);
-            if (! empty($categorySources)) {
-                $linkOptions[] = [
-                    'label' => $categoryClass::displayName(),
-                    'elementType' => $categoryClass,
-                    'refHandle' => $categoryClass::refHandle(),
-                    'sources' => $categorySources,
-                    'criteria' => ['uri' => ':notempty:'],
-                ];
+            if ($linkOption['kind'] === 'element') {
+                $selectConfig = $linkOption['elementSelectConfig'];
+                unset($linkOption['elementSelectConfig']);
+                [$sources, $criteria] = match ($linkOption['refHandle']) {
+                    'entry' => [$this->_entrySources($element), ['uri' => ':notempty:']],
+                    'category' => [$this->_categorySources($element, $linkOption['elementType']), ['uri' => ':notempty:']],
+                    'asset' => [$this->_assetSources(true), $this->_assetSelectionCriteria()],
+                    default => [$selectConfig['sources'] === '*' ? null : $selectConfig['sources'], $selectConfig['criteria']],
+                };
+                if ($sources === []) {
+                    continue;
+                }
+                if ($sources !== null) {
+                    $linkOption['sources'] = $sources;
+                }
+                $linkOption['criteria'] = $criteria;
             }
-        }
 
-        if (! empty($volumeSources)) {
-            $linkOptions[] = [
-                'label' => Asset::displayName(),
-                'elementType' => Asset::class,
-                'refHandle' => Asset::refHandle(),
-                'sources' => $volumeSources,
-                'criteria' => $this->_assetSelectionCriteria(),
-            ];
-        }
-
-        // Give plugins a chance to add their own
-        event($event = new LinkOptionsResolving($this, $element, $linkOptions));
-        $linkOptions = $event->linkOptions;
-
-        // Fill in any missing ref handles
-        foreach ($linkOptions as &$linkOption) {
-            if (! isset($linkOption['refHandle'])) {
-                /** @var class-string<ElementInterface> $class */
-                $class = $linkOption['elementType'];
-                $linkOption['refHandle'] = $class::refHandle() ?? $class;
-            }
+            $linkOptions[] = $linkOption;
         }
 
         return $linkOptions;

@@ -85,7 +85,7 @@ CKEditor’s Yii-style events were replaced by Laravel event classes. There is n
 | Before | After |
 | --- | --- |
 | `craft\ckeditor\Field::EVENT_MODIFY_CONFIG` (`craft\ckeditor\events\ModifyConfigEvent`) | `CraftCms\Ckeditor\Events\EditorConfigResolving` |
-| `craft\ckeditor\Field::EVENT_DEFINE_LINK_OPTIONS` (`craft\ckeditor\events\DefineLinkOptionsEvent`) | `CraftCms\Ckeditor\Events\LinkOptionsResolving` |
+| `craft\ckeditor\Field::EVENT_DEFINE_LINK_OPTIONS` (`craft\ckeditor\events\DefineLinkOptionsEvent`) | Removed. Register a link type with `CraftCms\Cms\Field\LinkTypes` instead (see [Link types](#link-types)). |
 | `craft\ckeditor\Field::EVENT_MODIFY_PURIFIER_CONFIG` (`craft\htmlfield\events\ModifyPurifierConfigEvent`) | `CraftCms\Ckeditor\Events\HtmlSanitizerConfigResolving` (see [HTML sanitizing](#html-sanitizing)) |
 
 Before:
@@ -112,21 +112,30 @@ After:
 
 ```php
 use CraftCms\Ckeditor\Events\EditorConfigResolving;
-use CraftCms\Ckeditor\Events\LinkOptionsResolving;
 use Illuminate\Support\Facades\Event;
 
 Event::listen(function(EditorConfigResolving $event): void {
     // $event->field, $event->element, $event->baseConfig and $event->toolbar
     $event->toolbar[] = 'underline';
 });
+```
 
-Event::listen(function(LinkOptionsResolving $event): void {
-    // $event->field, $event->element and $event->linkOptions
-    $event->linkOptions[] = [
-        'label' => 'Products',
-        'elementType' => Product::class,
-    ];
-});
+### Link types
+
+CKEditor fields now offer the link types registered with Craft’s `CraftCms\Cms\Field\LinkTypes` registry, the same ones Link fields offer: entries, assets, email, phone and SMS, plus categories when `craftcms/yii2-adapter` is installed. A new “Allowed Link Types” field setting chooses which ones each field offers. URL links are always available. The link form doesn’t let authors add or change links of the types a field doesn’t allow, but existing ones keep working.
+
+To add a link type, register it with the registry instead of listening for `EVENT_DEFINE_LINK_OPTIONS`. Element link types extend `CraftCms\Cms\Field\LinkTypes\BaseElementLinkType`, and text link types (such as email addresses) extend `CraftCms\Cms\Field\LinkTypes\BaseTextLinkType`.
+
+```php
+use CraftCms\Cms\Field\LinkTypes;
+
+public function boot(LinkTypes $linkTypes): void
+{
+    // ProductLinkType extends BaseElementLinkType.
+    // A text link type (BaseTextLinkType) needs a URL prefix with a scheme, such as `skype:`,
+    // so the field’s HTML sanitizer allows that scheme. Prefixes without one, such as `www.`, add no scheme.
+    $linkTypes->register(ProductLinkType::class);
+}
 ```
 
 ### GraphQL
