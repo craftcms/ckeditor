@@ -19,6 +19,7 @@ use CraftCms\Ckeditor\Data\FieldData;
 use CraftCms\Ckeditor\Data\Markup;
 use CraftCms\Ckeditor\Events\EditorConfigResolving;
 use CraftCms\Ckeditor\Events\HtmlSanitizerConfigResolving;
+use CraftCms\Ckeditor\Events\LinkOptionsResolving;
 use CraftCms\Ckeditor\Gql\Generator;
 use CraftCms\Ckeditor\Support\CkeditorAssets;
 use CraftCms\Ckeditor\Support\CkeditorConfig;
@@ -68,6 +69,7 @@ use CraftCms\Cms\Mcp\McpOutputContext;
 use CraftCms\Cms\Mcp\Public\Access;
 use CraftCms\Cms\Support\Exceptions\InvalidHtmlTagException;
 use CraftCms\Cms\Support\Facades\Assets as AssetsService;
+use CraftCms\Cms\Support\Facades\Deprecator;
 use CraftCms\Cms\Support\Facades\Drafts;
 use CraftCms\Cms\Support\Facades\Elements;
 use CraftCms\Cms\Support\Facades\ElementSources;
@@ -129,6 +131,7 @@ use function CraftCms\Cms\template;
  * CKEditor field type
  *
  * @property string|null $json
+ * @property string[] $advancedLinkFields The advanced fields available when adding a link. Deprecated in 6.0.0; use `$linkSettingsAdvancedFields` instead.
  * @property CkeEntryType[] $entryTypes
  *
  * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
@@ -854,11 +857,16 @@ class Field extends HtmlField implements ElementContainerFieldInterface, McpOutp
 
         $config = $this->prepareLinkSettingsConfig($config);
 
+        if (array_key_exists('advancedLinkFields', $config)) {
+            Deprecator::log('ckeditor.advancedLinkFields', 'The `advancedLinkFields` CKEditor field setting has been renamed to `linkSettingsAdvancedFields`.');
+            $advancedLinkFields = Arr::pull($config, 'advancedLinkFields');
+            $config['linkSettingsAdvancedFields'] ??= $advancedLinkFields ?? [];
+        }
+
         // Fields saved before they had link settings
         if (! isset($config['linkSettingsTypes'])) {
             $config = $this->addLegacyLinkSettings($config);
         }
-        unset($config['advancedLinkFields']);
 
         // URL links are always available, after the other link types
         $config['linkSettingsTypes'] = [
@@ -925,6 +933,26 @@ class Field extends HtmlField implements ElementContainerFieldInterface, McpOutp
         parent::afterValidate($validator);
 
         $this->moveLinkSettingsErrorsToFormPaths($validator);
+    }
+
+    /**
+     * @deprecated in 6.0.0. [[$linkSettingsAdvancedFields]] should be used instead.
+     */
+    public function getAdvancedLinkFields(): array
+    {
+        Deprecator::log(self::class.'::$advancedLinkFields', '`'.self::class.'::$advancedLinkFields` is deprecated. Use `$linkSettingsAdvancedFields` instead.');
+
+        return $this->linkSettingsAdvancedFields;
+    }
+
+    /**
+     * @deprecated in 6.0.0. [[$linkSettingsAdvancedFields]] should be used instead.
+     */
+    public function setAdvancedLinkFields(?array $fields): void
+    {
+        Deprecator::log(self::class.'::$advancedLinkFields', '`'.self::class.'::$advancedLinkFields` is deprecated. Use `$linkSettingsAdvancedFields` instead.');
+
+        $this->linkSettingsAdvancedFields = $fields ?? [];
     }
 
     /**
@@ -3008,7 +3036,7 @@ JS;
 
     /**
      * Adds link settings to the config of a field saved before it had them, so it offers the links it did before:
-     * entries, categories (when they exist) and assets from the field’s volumes, plus its advanced link fields.
+     * entries, categories (when they exist) and assets from the field’s volumes.
      *
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>
@@ -3041,7 +3069,6 @@ JS;
             ...$config,
             'linkSettingsTypes' => $types,
             'linkSettingsTypeSettings' => $typeSettings,
-            'linkSettingsAdvancedFields' => $config['advancedLinkFields'] ?? [],
         ];
     }
 
@@ -3153,6 +3180,11 @@ JS;
      */
     private function _linkOptions(): array
     {
+        // Wildcard listeners don’t count, so tools that listen to every event don’t trigger the deprecation
+        if (isset(Event::getRawListeners()[LinkOptionsResolving::class])) {
+            Deprecator::log(LinkOptionsResolving::class, '`'.LinkOptionsResolving::class.'` is deprecated and no longer has any effect. Register link types with `'.LinkTypes::class.'` instead.');
+        }
+
         return Collection::make($this->linkPickerConfig())
             ->reject(fn (array $config) => $config['id'] === UrlLinkType::id())
             ->map(function (array $config) {

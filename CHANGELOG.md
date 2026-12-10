@@ -4,8 +4,9 @@
 
 - Added “Email”, “Phone” and “SMS” link types. ([#646](https://github.com/craftcms/ckeditor/issues/646))
 - CKEditor fields now have the same link settings as Link and Markdown fields: the link types they offer, which can be any registered with `CraftCms\Cms\Field\LinkTypes`, each type’s sources and selection condition, and advanced fields. URL links are always available. ([#646](https://github.com/craftcms/ckeditor/issues/646))
-- Replaced `CraftCms\Ckeditor\Field::$advancedLinkFields` with `$linkSettingsAdvancedFields`, and added `$linkSettingsTypes` and `$linkSettingsTypeSettings`. ([#646](https://github.com/craftcms/ckeditor/issues/646))
-- Removed `CraftCms\Ckeditor\Events\LinkOptionsResolving`. Register link types with `CraftCms\Cms\Field\LinkTypes` instead. ([#646](https://github.com/craftcms/ckeditor/issues/646))
+- Added `CraftCms\Ckeditor\Field::$linkSettingsAdvancedFields`, `$linkSettingsTypes` and `$linkSettingsTypeSettings`. ([#646](https://github.com/craftcms/ckeditor/issues/646))
+- Deprecated `CraftCms\Ckeditor\Field::$advancedLinkFields`. `$linkSettingsAdvancedFields` should be used instead. ([#646](https://github.com/craftcms/ckeditor/issues/646))
+- Deprecated `CraftCms\Ckeditor\Events\LinkOptionsResolving`, which no longer has any effect. Link types should be registered with `CraftCms\Cms\Field\LinkTypes` instead. ([#646](https://github.com/craftcms/ckeditor/issues/646))
 
 ## 6.0.0-beta.4 - 2026-12-08
 

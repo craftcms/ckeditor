@@ -6,12 +6,14 @@ use CraftCms\Ckeditor\Data\Entry as EntryChunk;
 use CraftCms\Ckeditor\Data\FieldData;
 use CraftCms\Ckeditor\Events\EditorConfigResolving;
 use CraftCms\Ckeditor\Events\HtmlSanitizerConfigResolving;
+use CraftCms\Ckeditor\Events\LinkOptionsResolving;
 use CraftCms\Ckeditor\Field;
 use CraftCms\Cms\Asset\Conditions\ViewableConditionRule;
 use CraftCms\Cms\Asset\Elements\Asset;
 use CraftCms\Cms\Element\Enums\PropagationMethod;
 use CraftCms\Cms\Entry\Elements\Entry;
 use CraftCms\Cms\Field\FieldContext;
+use CraftCms\Cms\Support\Facades\Deprecator;
 use CraftCms\Cms\Support\Facades\Elements;
 use CraftCms\Cms\Support\Facades\Fields;
 use CraftCms\Cms\Support\Facades\HtmlSanitizers;
@@ -201,7 +203,8 @@ it('gives fields saved before they had link settings the links they offered', fu
 
     expect($field->linkSettingsTypes)->toBe($types)
         ->and($field->linkSettingsAdvancedFields)->toBe(['title', 'target'])
-        ->and($field->linkSettingsTypeSettings['entry'])->toBe(['showUnpermittedSections' => true]);
+        ->and($field->linkSettingsTypeSettings['entry'])->toBe(['showUnpermittedSections' => true])
+        ->and(array_column(Deprecator::getRequestLogs(), 'key'))->toContain('ckeditor.advancedLinkFields');
 
     if ($assetSettings === null) {
         expect($field->linkSettingsTypeSettings)->not->toHaveKey('asset');
@@ -223,6 +226,32 @@ it('gives fields saved before they had link settings the links they offered', fu
     ],
     'no volumes' => [['availableVolumes' => null], ['entry', 'url'], null, false],
 ]);
+
+it('keeps the deprecated advancedLinkFields property working', function () {
+    $field = createCkeditorField(['toolbar' => ['link']]);
+
+    $field->advancedLinkFields = ['title', 'target'];
+
+    expect($field->linkSettingsAdvancedFields)->toBe(['title', 'target'])
+        ->and($field->advancedLinkFields)->toBe(['title', 'target'])
+        ->and(array_column(Deprecator::getRequestLogs(), 'key'))->toContain(Field::class.'::$advancedLinkFields');
+});
+
+it('ignores LinkOptionsResolving listeners, with a deprecation warning', function () {
+    $linkOptions = null;
+    Event::listen(function (LinkOptionsResolving $event) {
+        $event->linkOptions[] = ['label' => 'Products', 'elementType' => Entry::class];
+    });
+    Event::listen(function (EditorConfigResolving $event) use (&$linkOptions) {
+        $linkOptions = $event->baseConfig['linkOptions'] ?? [];
+    });
+
+    createCkeditorField(['toolbar' => ['link'], 'linkSettings' => ['types' => ['email']]])
+        ->uiControl(new FieldContext('body'));
+
+    expect(array_column($linkOptions, 'label'))->toBe(['Email'])
+        ->and(array_column(Deprecator::getRequestLogs(), 'key'))->toContain(LinkOptionsResolving::class);
+});
 
 it('keeps text links', function (array $types, string $href, string $expected) {
     $field = createCkeditorField(['toolbar' => ['link'], 'linkSettings' => ['types' => $types]]);

@@ -128,7 +128,7 @@ CKEditor fields now have the same link settings as Link and Markdown fields, in 
 - Each element link type has its own sources and “Selectable {Type} Condition” setting. Asset link sources no longer follow the field’s “Available Volumes”, which now only apply to images.
 - “Advanced Fields” replaces “Advanced Link Fields”.
 
-Fields saved before these settings existed get settings that offer the links they did before: entries from all sections, categories when they exist, and assets from the field’s available volumes, limited to files the author can view unless “Show unpermitted files” was on. `Field::$advancedLinkFields` was replaced by `$linkSettingsAdvancedFields`, alongside `$linkSettingsTypes` and `$linkSettingsTypeSettings`.
+Fields saved before these settings existed get settings that offer the links they did before: entries from all sections, categories when they exist, and assets from the field’s available volumes, limited to files the author can view unless “Show unpermitted files” was on. `Field::$advancedLinkFields` is deprecated; use `$linkSettingsAdvancedFields`, alongside `$linkSettingsTypes` and `$linkSettingsTypeSettings`.
 
 The link form doesn’t let authors add or change links of the types a field doesn’t allow, but existing ones keep working.
 
