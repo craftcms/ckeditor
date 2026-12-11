@@ -260,7 +260,12 @@ export default class CraftLinkUI extends Plugin {
       } else {
         // if we don't have elementRefHandle and the input value is actually empty
         // default to showing the first option from the linkOptions menu (e.g. Entry)
-        if (this._urlInputValue().length == 0 && this.linkOptions.length) {
+        // (unless it's a text link without an address, e.g. `mailto:`)
+        if (
+          !option &&
+          this._urlInputValue().length == 0 &&
+          this.linkOptions.length
+        ) {
           this._selectLinkType(
             this.linkTypeDropdownItemModels[this.linkOptions[0].refHandle],
           );
@@ -903,15 +908,11 @@ export default class CraftLinkUI extends Plugin {
 
       return url.search + url.hash;
     } catch (e) {
-      // it might be a relative URL, and we still need to proceed
-      // get the path, query params and anchor
-      let [base, hash] = inputValue.split('#');
-      let [path, search] = base.split('?');
-
-      hash = hash ? '#' + hash : '';
-      search = search ? '?' + search : '';
-
-      return search + hash;
+      // it might be a relative URL (or a text link without its prefix, e.g. an email address),
+      // and we still need to proceed - get everything from the first ? or #
+      // (so later ones, e.g. in an SMS body, are kept)
+      const start = inputValue.search(/[?#]/);
+      return start === -1 ? '' : inputValue.slice(start);
     }
   }
 
