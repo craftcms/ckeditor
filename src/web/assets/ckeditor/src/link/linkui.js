@@ -429,6 +429,12 @@ export default class CraftLinkUI extends Plugin {
   _selectLinkType({linkOption, textLinkOption, handle}) {
     if (linkOption) {
       // an element type - show the modal
+      // (put a text link's prefix back in the URL input, so it isn't lost if the URL is used, e.g. by URL Suffix)
+      const value = this._urlInputValue();
+      if (this.textLinkOption && value.trim() !== '') {
+        this._linkUI.formView.urlInputView.fieldView.element.value =
+          this._textLinkPrefix() + value;
+      }
       this.textLinkOption = null;
       this._selectLinkTypeDropdownItem(linkOption.refHandle);
       this._showLinkTypeForm(linkOption);
@@ -438,6 +444,14 @@ export default class CraftLinkUI extends Plugin {
         this.textLinkPrefix = null;
       }
       this.textLinkOption = textLinkOption ?? null;
+      // hide the prefix again if the URL has this type's (e.g. after switching back from an element type)
+      const {option, prefix, address} = this._parseTextLink(
+        this._urlInputValue(),
+      );
+      if (option && option === this.textLinkOption) {
+        this._linkUI.formView.urlInputView.fieldView.element.value = address;
+        this.textLinkPrefix = prefix;
+      }
       this._selectLinkTypeDropdownItem(handle);
       this._showLinkTypeForm('default');
     }
@@ -460,11 +474,17 @@ export default class CraftLinkUI extends Plugin {
   }
 
   /**
-   * Returns whether a link target has been set: a URL, or an existing text link,
-   * which may not have an address (e.g. `mailto:`).
+   * Returns whether a link target has been set: a URL, or the selected text link type
+   * of the link being edited, which may not have an address (e.g. `mailto:`).
    */
   _hasLinkTarget() {
-    return this._urlInputValue().trim() !== '' || this.textLinkPrefix !== null;
+    if (this._urlInputValue().trim() !== '') {
+      return true;
+    }
+    const {option} = this._parseTextLink(
+      this.editor.commands.get('link').value ?? '',
+    );
+    return this.textLinkOption !== null && option === this.textLinkOption;
   }
 
   /**

@@ -1839,7 +1839,16 @@ class hv extends Tt {
    * Select a link type from the menu, and show its form.
    */
   _selectLinkType({ linkOption: f, textLinkOption: h, handle: k }) {
-    f ? (this.textLinkOption = null, this._selectLinkTypeDropdownItem(f.refHandle), this._showLinkTypeForm(f)) : (this.textLinkOption !== (h ?? null) && (this.textLinkPrefix = null), this.textLinkOption = h ?? null, this._selectLinkTypeDropdownItem(k), this._showLinkTypeForm("default"));
+    if (f) {
+      const T = this._urlInputValue();
+      this.textLinkOption && T.trim() !== "" && (this._linkUI.formView.urlInputView.fieldView.element.value = this._textLinkPrefix() + T), this.textLinkOption = null, this._selectLinkTypeDropdownItem(f.refHandle), this._showLinkTypeForm(f);
+    } else {
+      this.textLinkOption !== (h ?? null) && (this.textLinkPrefix = null), this.textLinkOption = h ?? null;
+      const { option: T, prefix: L, address: A } = this._parseTextLink(
+        this._urlInputValue()
+      );
+      T && T === this.textLinkOption && (this._linkUI.formView.urlInputView.fieldView.element.value = A, this.textLinkPrefix = L), this._selectLinkTypeDropdownItem(k), this._showLinkTypeForm("default");
+    }
   }
   /**
    * Returns the text link option whose prefix the value starts with (in any case), that prefix,
@@ -1856,11 +1865,16 @@ class hv extends Tt {
     return { option: null, prefix: null, address: f };
   }
   /**
-   * Returns whether a link target has been set: a URL, or an existing text link,
-   * which may not have an address (e.g. `mailto:`).
+   * Returns whether a link target has been set: a URL, or the selected text link type
+   * of the link being edited, which may not have an address (e.g. `mailto:`).
    */
   _hasLinkTarget() {
-    return this._urlInputValue().trim() !== "" || this.textLinkPrefix !== null;
+    if (this._urlInputValue().trim() !== "")
+      return !0;
+    const { option: f } = this._parseTextLink(
+      this.editor.commands.get("link").value ?? ""
+    );
+    return this.textLinkOption !== null && f === this.textLinkOption;
   }
   /**
    * Returns the prefix to add to the selected text link option's value:
