@@ -148,9 +148,9 @@ class FieldTest extends Unit
         $config = $this->editorConfig($this->createCkeditorField(['toolbar' => ['link']]));
 
         self::assertSame([
-            ['id' => 'email', 'label' => 'Email', 'prefix' => 'mailto:', 'inputMode' => 'email'],
-            ['id' => 'tel', 'label' => 'Phone', 'prefix' => 'tel:', 'inputMode' => 'tel'],
-            ['id' => 'sms', 'label' => 'SMS', 'prefix' => 'sms:', 'inputMode' => 'tel'],
+            ['id' => 'email', 'label' => 'Email', 'prefixes' => ['mailto:'], 'inputAttributes' => ['inputmode' => 'email']],
+            ['id' => 'tel', 'label' => 'Phone', 'prefixes' => ['tel:'], 'inputAttributes' => ['inputmode' => 'tel']],
+            ['id' => 'sms', 'label' => 'SMS', 'prefixes' => ['sms:'], 'inputAttributes' => ['inputmode' => 'tel']],
         ], $config['textLinkOptions']);
     }
 

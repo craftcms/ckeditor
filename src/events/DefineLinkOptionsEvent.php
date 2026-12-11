@@ -28,8 +28,8 @@ class DefineLinkOptionsEvent extends Event
      * Each text link option is represented by an array with the following keys:
      * - `id` – a unique identifier, e.g. `email`
      * - `label` – the user-facing option label
-     * - `prefix` – the prefix that gets added to the link, e.g. `mailto:`
-     * - `inputMode` – the `inputmode` attribute value for the link input, e.g. `email`
+     * - `prefixes` – the prefixes links of this type can start with, e.g. `['mailto:']`. The first one gets added to new links.
+     * - `inputAttributes` – HTML attributes for the link input. Only `inputmode` is used, e.g. `['inputmode' => 'email']`.
      *
      * Options with a new prefix (e.g. `skype:`) also need an HTML Purifier URI scheme for it,
      * allowed via `URI.AllowedSchemes`. Otherwise their URLs are removed when the field is saved.

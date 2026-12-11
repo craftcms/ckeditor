@@ -2511,9 +2511,9 @@ JS;
         $event = new DefineLinkOptionsEvent([
             'linkOptions' => $linkOptions,
             'textLinkOptions' => [
-                ['id' => 'email', 'label' => Craft::t('app', 'Email'), 'prefix' => 'mailto:', 'inputMode' => 'email'],
-                ['id' => 'tel', 'label' => Craft::t('app', 'Phone'), 'prefix' => 'tel:', 'inputMode' => 'tel'],
-                ['id' => 'sms', 'label' => 'SMS', 'prefix' => 'sms:', 'inputMode' => 'tel'],
+                ['id' => 'email', 'label' => Craft::t('app', 'Email'), 'prefixes' => ['mailto:'], 'inputAttributes' => ['inputmode' => 'email']],
+                ['id' => 'tel', 'label' => Craft::t('app', 'Phone'), 'prefixes' => ['tel:'], 'inputAttributes' => ['inputmode' => 'tel']],
+                ['id' => 'sms', 'label' => 'SMS', 'prefixes' => ['sms:'], 'inputAttributes' => ['inputmode' => 'tel']],
             ],
         ]);
         $this->trigger(self::EVENT_DEFINE_LINK_OPTIONS, $event);
