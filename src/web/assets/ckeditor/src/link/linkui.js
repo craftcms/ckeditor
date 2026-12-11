@@ -430,10 +430,14 @@ export default class CraftLinkUI extends Plugin {
     if (linkOption) {
       // an element type - show the modal
       // (put a text link's prefix back in the URL input, so it isn't lost if the URL is used, e.g. by URL Suffix)
-      const value = this._urlInputValue();
-      if (this.textLinkOption && value.trim() !== '') {
+      // (unless the author typed it, e.g. `mailto:anna@example.com`)
+      const value = this._urlInputValue().trim();
+      if (this.textLinkOption && value !== '') {
+        const {option} = this._parseTextLink(value);
         this._linkUI.formView.urlInputView.fieldView.element.value =
-          this._textLinkPrefix() + value;
+          option === this.textLinkOption
+            ? value
+            : this._textLinkPrefix() + value;
       }
       this.textLinkOption = null;
       this._selectLinkTypeDropdownItem(linkOption.refHandle);

@@ -1840,8 +1840,12 @@ class hv extends Tt {
    */
   _selectLinkType({ linkOption: f, textLinkOption: h, handle: k }) {
     if (f) {
-      const T = this._urlInputValue();
-      this.textLinkOption && T.trim() !== "" && (this._linkUI.formView.urlInputView.fieldView.element.value = this._textLinkPrefix() + T), this.textLinkOption = null, this._selectLinkTypeDropdownItem(f.refHandle), this._showLinkTypeForm(f);
+      const T = this._urlInputValue().trim();
+      if (this.textLinkOption && T !== "") {
+        const { option: L } = this._parseTextLink(T);
+        this._linkUI.formView.urlInputView.fieldView.element.value = L === this.textLinkOption ? T : this._textLinkPrefix() + T;
+      }
+      this.textLinkOption = null, this._selectLinkTypeDropdownItem(f.refHandle), this._showLinkTypeForm(f);
     } else {
       this.textLinkOption !== (h ?? null) && (this.textLinkPrefix = null), this.textLinkOption = h ?? null;
       const { option: T, prefix: L, address: A } = this._parseTextLink(
