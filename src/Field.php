@@ -3172,8 +3172,13 @@ JS;
     {
         $linkTypes = $this->textLinkTypes($this->availableLinkTypes());
 
-        // `href` values in either quote style; they’re written back double-quoted
-        return preg_replace_callback('/(<a\b[^>]*\bhref=)(?:"([^"]*)"|\'([^\']*)\')/i', function (array $match) use ($linkTypes): string {
+        // `href` values in either quote style; they’re written back double-quoted.
+        // The attributes before `href` are read one at a time, so their values (e.g. `title="a > b"`)
+        // and names (e.g. `data-href`) aren’t mistaken for the `href`. (The loop is possessive,
+        // so tags with many attributes don’t exhaust the regex stack.)
+        $pattern = '/(<a(?:\s+(?!href\s*=)[^\s"\'>\/=]+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'=<>`]+))?)*+\s+href\s*=\s*)(?:"([^"]*)"|\'([^\']*)\')/i';
+
+        return preg_replace_callback($pattern, function (array $match) use ($linkTypes): string {
             // trimmed, as the sanitizer removes `href` values with whitespace around them
             $href = trim(html_entity_decode($match[2] !== '' ? $match[2] : ($match[3] ?? ''), ENT_QUOTES | ENT_HTML5));
             foreach ($linkTypes as $linkType) {

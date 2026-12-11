@@ -303,12 +303,17 @@ it('keeps text links', function (array $types, string $href, string $expected) {
     'email when not allowed' => [[], 'mailto:anna@example.com', 'mailto:anna@example.com'],
 ]);
 
-it('keeps text links in single-quoted attributes', function () {
+it('keeps text links whatever other attributes the link has', function (string $link) {
     $field = createCkeditorField(['toolbar' => ['link'], 'linkSettings' => ['types' => ['tel']]]);
 
-    expect($field->serializeValue("<p><a href='tel:+48 123'>Call</a></p>", null))
-        ->toBe('<p><a href="tel:+48-123">Call</a></p>');
-});
+    expect($field->serializeValue("<p>$link</p>", null))->toContain('href="tel:+48-123"');
+})->with([
+    'single-quoted' => ["<a href='tel:+48 123'>Call</a>"],
+    'after a value with `>`' => ['<a title="a > b" href="tel:+48 123">Call</a>'],
+    'before a value with `href=`' => ['<a href="tel:+48 123" title="see href=\'x\'">Call</a>'],
+    'before an attribute ending in `href`' => ['<a href="tel:+48 123" data-href="x">Call</a>'],
+    'after an attribute starting with `href`' => ['<a hreflang="pl" href="tel:+48 123">Call</a>'],
+]);
 
 it('tells the editor which link schemes the field doesn’t allow', function () {
     $config = null;
