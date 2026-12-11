@@ -3064,7 +3064,11 @@ JS;
         if ($volumes) {
             $types[] = 'asset';
             $typeSettings['asset'] = [
-                ...($volumes === '*' ? [] : ['sources' => array_map(fn (string $uid) => "volume:$uid", $volumes)]),
+                // the field also offered the custom asset sources
+                ...($volumes === '*' ? [] : ['sources' => [
+                    ...array_map(fn (string $uid) => "volume:$uid", $volumes),
+                    ...$this->_getCustomSources(Asset::class),
+                ]]),
                 'showUnpermittedVolumes' => (bool) ($config['showUnpermittedVolumes'] ?? false),
             ];
 
@@ -3151,8 +3155,10 @@ JS;
     private function disallowedLinkSchemes(): array
     {
         $types = array_diff_key($this->availableLinkTypes(), $this->allowedLinkTypes());
+        // URL links are always allowed, so their schemes are too (e.g. a type with the `https://wa.me/` prefix doesn’t block `https`)
+        $allowedTypes = [...$this->allowedLinkTypes(), UrlLinkType::id() => UrlLinkType::class];
 
-        return array_diff_key($this->linkTypeSchemes($types), $this->linkTypeSchemes($this->allowedLinkTypes()));
+        return array_diff_key($this->linkTypeSchemes($types), $this->linkTypeSchemes($allowedTypes));
     }
 
     /**

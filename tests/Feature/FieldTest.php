@@ -14,8 +14,11 @@ use CraftCms\Cms\Asset\Elements\Asset;
 use CraftCms\Cms\Element\Enums\PropagationMethod;
 use CraftCms\Cms\Entry\Elements\Entry;
 use CraftCms\Cms\Field\FieldContext;
+use CraftCms\Cms\Field\LinkTypes;
+use CraftCms\Cms\Field\LinkTypes\Sms;
 use CraftCms\Cms\Support\Facades\Deprecator;
 use CraftCms\Cms\Support\Facades\Elements;
+use CraftCms\Cms\Support\Facades\ElementSources;
 use CraftCms\Cms\Support\Facades\Fields;
 use CraftCms\Cms\Support\Facades\HtmlSanitizers;
 use CraftCms\Cms\Support\Facades\Volumes;
@@ -212,8 +215,9 @@ it('gives fields saved before they had link settings the links they offered', fu
         $settings['availableVolumes'] = array_map(fn (string $handle) => $uids[$handle], $settings['availableVolumes']);
     }
     if (isset($assetSettings['sources'])) {
-        $assetSettings['sources'] = array_map(fn (string $handle) => 'volume:'.$uids[$handle], $assetSettings['sources']);
+        $assetSettings['sources'] = array_map(fn (string $source) => isset($uids[$source]) ? 'volume:'.$uids[$source] : $source, $assetSettings['sources']);
     }
+    ElementSources::saveSources(Asset::class, [['type' => 'custom', 'key' => 'custom:recent', 'label' => 'Recent']]);
 
     $field = createCkeditorField(['toolbar' => ['link'], 'advancedLinkFields' => ['title', 'target'], ...$settings]);
     $field = Fields::getFieldById($field->id);
@@ -235,11 +239,11 @@ it('gives fields saved before they had link settings the links they offered', fu
         ->toBe($viewableAssetsOnly);
 })->with([
     'all volumes' => [[], ['entry', 'asset', 'url'], ['showUnpermittedVolumes' => false], true],
-    // volumes without URLs are left out, as the field couldn’t link to their files
+    // volumes without URLs are left out, as the field couldn’t link to their files; custom sources are kept
     'some volumes, with unpermitted files' => [
         ['availableVolumes' => ['private', 'public'], 'showUnpermittedVolumes' => true, 'showUnpermittedFiles' => true],
         ['entry', 'asset', 'url'],
-        ['sources' => ['public'], 'showUnpermittedVolumes' => true],
+        ['sources' => ['public', 'custom:recent'], 'showUnpermittedVolumes' => true],
         false,
     ],
     'only volumes without URLs' => [['availableVolumes' => ['private']], ['entry', 'url'], null, false],
@@ -309,6 +313,21 @@ it('tells the editor which link schemes the field doesn’t allow', function () 
     Event::listen(function (EditorConfigResolving $event) use (&$config) {
         $config = $event->baseConfig;
     });
+
+    // a type whose prefix has URL’s scheme doesn’t block it, as URL links are always allowed
+    $whatsApp = new class extends Sms
+    {
+        public static function id(): string
+        {
+            return 'whatsapp';
+        }
+
+        protected function urlPrefix(): string
+        {
+            return 'https://wa.me/';
+        }
+    };
+    app(LinkTypes::class)->register($whatsApp::class);
 
     createCkeditorField(['toolbar' => ['link'], 'linkSettings' => ['types' => ['tel']]])
         ->uiControl(new FieldContext('body'));
