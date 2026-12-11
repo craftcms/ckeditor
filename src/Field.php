@@ -3172,13 +3172,16 @@ JS;
     {
         $linkTypes = $this->textLinkTypes($this->availableLinkTypes());
 
-        // `href` values in either quote style; they’re written back double-quoted.
-        // The attributes before `href` are read one at a time, so their values (e.g. `title="a > b"`)
-        // and names (e.g. `data-href`) aren’t mistaken for the `href`. (The loop is possessive,
-        // so tags with many attributes don’t exhaust the regex stack.)
-        $pattern = '/(<a(?:\s+(?!href\s*=)[^\s"\'>\/=]+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'=<>`]+))?)*+\s+href\s*=\s*)(?:"([^"]*)"|\'([^\']*)\')/i';
+        $attribute = '\s+[^\s"\'>\/=]+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'=<>`]+))?';
+        // Comments and start tags, each read whole, so markup inside a comment or an attribute value
+        // (e.g. `title="<a href='…'>"`) isn’t read as a tag. (The loops are possessive, so long comments
+        // and tags with many attributes don’t exhaust the regex stack or backtrack limit.)
+        $tagPattern = "/<!--(?:[^-]++|-(?!->))*+-->|<[a-z][^\\s\\/>]*(?:$attribute)*+/is";
+        // An `a` tag’s `href` value in either quote style; it’s written back double-quoted.
+        // The attributes before it are read one at a time, so their names (e.g. `data-href`) aren’t mistaken for it.
+        $hrefPattern = "/^(<a(?:(?!\\s+href\\s*=)$attribute)*+\\s+href\\s*=\\s*)(?:\"([^\"]*)\"|'([^']*)')/i";
 
-        return preg_replace_callback($pattern, function (array $match) use ($linkTypes): string {
+        return preg_replace_callback($tagPattern, fn (array $tag) => preg_replace_callback($hrefPattern, function (array $match) use ($linkTypes): string {
             // trimmed, as the sanitizer removes `href` values with whitespace around them
             $href = trim(html_entity_decode($match[2] !== '' ? $match[2] : ($match[3] ?? ''), ENT_QUOTES | ENT_HTML5));
             foreach ($linkTypes as $linkType) {
@@ -3191,7 +3194,7 @@ JS;
             }
 
             return $match[0];
-        }, $value);
+        }, $tag[0]), $value);
     }
 
     /**

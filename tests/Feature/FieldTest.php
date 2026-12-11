@@ -315,6 +315,13 @@ it('keeps text links whatever other attributes the link has', function (string $
     'after an attribute starting with `href`' => ['<a hreflang="pl" href="tel:+48 123">Call</a>'],
 ]);
 
+it('leaves link markup inside attribute values alone', function () {
+    $field = createCkeditorField(['toolbar' => ['link'], 'linkSettings' => ['types' => ['tel']]]);
+
+    expect($field->serializeValue('<p title="Example: <a href=\'tel:+48 123\'>Call</a>">Text</p>', null))
+        ->toBe('<p title="Example: &lt;a href=&#039;tel:+48 123&#039;&gt;Call&lt;/a&gt;">Text</p>');
+});
+
 it('tells the editor which link schemes the field doesn’t allow', function () {
     $config = null;
     Event::listen(function (EditorConfigResolving $event) use (&$config) {
