@@ -3174,7 +3174,8 @@ JS;
 
         // `href` values in either quote style; they’re written back double-quoted
         return preg_replace_callback('/(<a\b[^>]*\bhref=)(?:"([^"]*)"|\'([^\']*)\')/i', function (array $match) use ($linkTypes): string {
-            $href = html_entity_decode($match[2] !== '' ? $match[2] : ($match[3] ?? ''), ENT_QUOTES | ENT_HTML5);
+            // trimmed, as the sanitizer removes `href` values with whitespace around them
+            $href = trim(html_entity_decode($match[2] !== '' ? $match[2] : ($match[3] ?? ''), ENT_QUOTES | ENT_HTML5));
             foreach ($linkTypes as $linkType) {
                 if ($linkType->supports($href)) {
                     [$base, $query] = array_pad(explode('?', $href, 2), 2, null);

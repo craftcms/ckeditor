@@ -296,6 +296,8 @@ it('keeps text links', function (array $types, string $href, string $expected) {
     // spaces in the query string are encoded, not replaced
     'sms with spaces in its body' => [['sms'], 'sms:+48 600 100 200?body=Hi there', 'sms:+48-600-100-200?body=Hi%20there'],
     'email with spaces in its subject' => [['email'], 'mailto:anna@example.com?subject=Hello there', 'mailto:anna@example.com?subject=Hello%20there'],
+    // whitespace around the value is trimmed, as the sanitizer removes such links
+    'phone with whitespace around it' => [['tel'], " tel:+48 123\n", 'tel:+48-123'],
     // links of the types a field doesn’t allow are only blocked in the link form, so existing ones keep working
     'sms when not allowed' => [['email'], 'sms:+48 600 100 200', 'sms:+48-600-100-200'],
     'email when not allowed' => [[], 'mailto:anna@example.com', 'mailto:anna@example.com'],
