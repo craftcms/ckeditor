@@ -25,6 +25,7 @@ use CraftCms\Cms\Element\Contracts\ElementInterface;
  * - `criteria` (optional) – element criteria parameters that should limit which elements the user can select
  *
  * @since 6.0.0
+ * @deprecated in 6.0.0. Listeners no longer have any effect. Register link types with [[\CraftCms\Cms\Field\LinkTypes]] instead.
  */
 class LinkOptionsResolving
 {

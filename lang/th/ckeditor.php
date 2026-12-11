@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'คีย์ใบอนุญาต CKEditor เชิงพาณิชย์ หากเว้นว่างไว้ จะใช้ CKEditor ภายใต้สัญญาอนุญาต GPL',
     'Add nested content' => 'เพิ่มเนื้อหาที่ซ้อนกัน',
-    'Advanced Link Fields' => 'ฟิลด์ลิงก์ขั้นสูง',
     'Advanced' => 'ขั้นสูง',
     'An unknown error occurred.' => 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ',
     'Available Transforms' => 'การแปลงที่ใช้ได้',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'ลิงก์ไปยังแอสเซท',
     'Link to an entry' => 'ลิงก์ไปยังรายการ',
     'Link to the current site' => 'ลิงก์ไปยังเว็บไซต์ปัจจุบัน',
+    'Links of type “{type}” aren’t allowed in this field.' => 'ฟิลด์นี้ไม่อนุญาตลิงก์ประเภท “{type}”',
     'Links' => 'ลิงก์',
     'Nested entries' => 'รายการที่ซ้อนกัน',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'ไม่มีไฟล์ CSS ภายใน `config/craft/ckeditor/`',

@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Komercijalni licencni ključ za CKEditor. Ako ostane prazno, CKEditor će se koristiti pod licencom GPL.',
     'Add nested content' => 'Dodaj ugniježđeni sadržaj',
-    'Advanced Link Fields' => 'Napredna polja poveznica',
     'Advanced' => 'Napredno',
     'An unknown error occurred.' => 'Došlo je do nepoznate pogreške.',
     'Available Transforms' => 'Dostupne transformacije',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Poveznica na resurs',
     'Link to an entry' => 'Poveznica na unos',
     'Link to the current site' => 'Poveznica na trenutačno web-mjesto',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Ovo polje ne dopušta poveznice vrste „{type}“.',
     'Links' => 'Poveznice',
     'Nested entries' => 'Ugniježđeni unosi',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'Unutar `config/craft/ckeditor/` ne postoje CSS datoteke.',

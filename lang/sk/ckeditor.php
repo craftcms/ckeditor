@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Komerčný licenčný kľúč pre CKEditor. Ak zostane prázdny, CKEditor sa bude používať v rámci licencie GPL.',
     'Add nested content' => 'Pridať vnorený obsah',
-    'Advanced Link Fields' => 'Pokročilé polia odkazov',
     'Advanced' => 'Rozšírené',
     'An unknown error occurred.' => 'Došlo k neznámej chybe.',
     'Available Transforms' => 'Dostupné transformácie',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Odkaz na súbor',
     'Link to an entry' => 'Odkaz na záznam',
     'Link to the current site' => 'Odkaz na aktuálny web',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Toto pole nepovoľuje odkazy typu „{type}“.',
     'Links' => 'Odkazy',
     'Nested entries' => 'Vnorené záznamy',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'V priečinku `config/craft/ckeditor/` neexistujú žiadne súbory CSS.',

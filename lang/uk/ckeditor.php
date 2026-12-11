@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Комерційний ліцензійний ключ CKEditor. Якщо залишити порожнім, CKEditor використовуватиметься за ліцензією GPL.',
     'Add nested content' => 'Додати вкладений вміст',
-    'Advanced Link Fields' => 'Розширені поля посилань',
     'Advanced' => 'Розширені',
     'An unknown error occurred.' => 'Виникла невідома помилка.',
     'Available Transforms' => 'Доступні перетворення',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Посилання на ресурс',
     'Link to an entry' => 'Посилання на запис',
     'Link to the current site' => 'Посилання на поточний сайт',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Це поле не допускає посилань типу «{type}».',
     'Links' => 'Посилання',
     'Nested entries' => 'Вкладені записи',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'У папці `config/craft/ckeditor/` немає файлів CSS.',

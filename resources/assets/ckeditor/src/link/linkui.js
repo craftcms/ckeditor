@@ -6,6 +6,7 @@
 
 /* global CKE_LOCALIZED_REF_HANDLES */
 import {
+  addLinkProtocolIfApplicable,
   addListToDropdown,
   Collection,
   ContextualBalloon,
@@ -48,21 +49,53 @@ export default class CraftLinkUI extends Plugin {
     this.linkTypeDropdownItemModels = [];
     this.elementTypeRefHandleRE = null;
 
+    // the selected text link option (e.g. Email), or null for URL and element links
+    this.textLinkOption = null;
+    // the prefix the link uses, for text link options with more than one (e.g. `sip:` or `sips:`)
+    this.textLinkPrefix = null;
+
     this.urlWithRefHandleRE = null;
 
     this.conversionData = [];
     this.linkOptions = [];
+    this.textLinkOptions = [];
     this.advancedLinkFields = [];
 
     this.editor.config.define('linkOptions', []);
     this.editor.config.define('advancedLinkFields', []);
+    this.editor.config.define('disallowedLinkSchemes', {});
+
+    // allow the text link types' protocols (e.g. tel), so CKEditor doesn't replace
+    // their URLs with "#" in the editing view and link preview.
+    // (this includes the types the field doesn't allow, which existing links may still use)
+    // (this runs before LinkEditing reads the setting in its init())
+    this.editor.config.set('link.allowedProtocols', [
+      // CKEditor's defaults, which apply when the setting isn't set
+      ...(this.editor.config.get('link.allowedProtocols') ?? [
+        'https?',
+        'ftps?',
+        'mailto',
+      ]),
+      ...[
+        ...this._textLinkOptions().flatMap((option) =>
+          option.prefixes.map((prefix) => prefix.replace(/:.*$/, '')),
+        ),
+        ...Object.keys(this.editor.config.get('disallowedLinkSchemes')),
+      ].map((scheme) =>
+        // escaped, as CKEditor joins these into a regular expression
+        scheme.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+      ),
+    ]);
   }
 
   init() {
     const editor = this.editor;
     this._linkUI = editor.plugins.get(LinkUI);
     this._balloon = editor.plugins.get(ContextualBalloon);
-    this.linkOptions = editor.config.get('linkOptions');
+    this.linkOptions = editor.config
+      .get('linkOptions')
+      .filter((option) => option.kind === 'element');
+    this.textLinkOptions = this._textLinkOptions();
     this.advancedLinkFields = editor.config.get('advancedLinkFields');
 
     this.conversionData = this.advancedLinkFields
@@ -145,9 +178,7 @@ export default class CraftLinkUI extends Plugin {
       'ck-vertical-form',
     );
 
-    if (this.linkOptions && this.linkOptions.length) {
-      this._linkOptionsDropdown();
-    }
+    this._linkOptionsDropdown();
 
     if (this.advancedLinkFields && this.advancedLinkFields.length) {
       this._advancedLinkFields();
@@ -177,6 +208,30 @@ export default class CraftLinkUI extends Plugin {
     const {formView} = this._linkUI;
     const {urlInputView} = formView;
     const {fieldView} = urlInputView;
+
+    // don't save links of the types the field doesn't allow, such as an email address
+    // when Email isn't allowed (CKEditor would add `mailto:` to it)
+    // (existing links are left as they are, so their other properties can still be edited)
+    formView._validators.push((form) => {
+      if (form.url === (this.editor.commands.get('link').value ?? '')) {
+        return;
+      }
+      const url = addLinkProtocolIfApplicable(
+        form.url ?? '',
+        this.editor.config.get('link.defaultProtocol'),
+      );
+      const scheme = url.match(/^([a-z][a-z\d+.-]*):/i)?.[1].toLowerCase();
+      const type = scheme
+        ? this.editor.config.get('disallowedLinkSchemes')[scheme]
+        : undefined;
+      if (type) {
+        return Craft.t(
+          'Links of type “{type}” aren’t allowed in this field.',
+          {type},
+          'ckeditor',
+        );
+      }
+    });
 
     // dropdown for link type (asset, category, entry, link & anything else that was registered, like commerce products)
     this.linkTypeDropdownView = createDropdown(formView.locale);
@@ -209,21 +264,22 @@ export default class CraftLinkUI extends Plugin {
 
     // once something from the list is selected:
     this.linkTypeDropdownView.on('execute', (evt) => {
-      // if an element type was selected - we show the modal
-      if (evt.source.linkOption) {
-        const linkOption = evt.source.linkOption;
-        this._selectLinkTypeDropdownItem(linkOption.refHandle);
-        this._showLinkTypeForm(linkOption, formView);
-      } else {
-        // if the default link (URL) was selected,
-        // we want to clear our the input field value, hide sites dropdown and ensure "URL" is selected
-        this._selectLinkTypeDropdownItem('default');
-        this._showLinkTypeForm('default');
-      }
+      this._selectLinkType(evt.source);
     });
 
     // react when the default URL field value changes
+    // (CKEditor sets it when the form opens, and resets it when it closes)
     this.listenTo(fieldView, 'change:value', () => {
+      // if it's a text link option (e.g. mailto:), select it and show the value without the prefix
+      const {option, prefix, address} = this._parseTextLink(
+        this._urlInputValue(),
+      );
+      this.textLinkOption = option;
+      this.textLinkPrefix = prefix;
+      if (option) {
+        fieldView.element.value = address;
+      }
+
       this._toggleLinkTypeDropdownView();
       const elementRefHandle = this._getLinkElementRefHandle();
       if (elementRefHandle) {
@@ -232,10 +288,11 @@ export default class CraftLinkUI extends Plugin {
         );
       } else {
         // if we don't have elementRefHandle and the input value is actually empty
-        // default to showing the first option from the linkOptions menu (e.g. Entry)
+        // default to showing the first option from the link type menu (e.g. Entry)
         if (this._urlInputValue().length == 0) {
-          this._selectLinkTypeDropdownItem(this.linkOptions[0].refHandle);
-          this._showLinkTypeForm(this.linkOptions[0]);
+          this._selectLinkType(
+            Object.values(this.linkTypeDropdownItemModels)[0],
+          );
         } else {
           this._showLinkTypeForm('default');
         }
@@ -246,6 +303,42 @@ export default class CraftLinkUI extends Plugin {
     this.listenTo(fieldView, 'input', () => {
       this._toggleLinkTypeDropdownView();
     });
+
+    // add the text link option's prefix back before CKEditor reads the input on submit,
+    // so CKEditor doesn't add its own (e.g. the link.defaultProtocol config setting)
+    // (CKEditor clears the input when the form closes)
+    formView.on(
+      'submit',
+      () => {
+        const value = this._urlInputValue().trim();
+        if (!this.textLinkOption || value === '') {
+          return;
+        }
+
+        // keep a prefix the author typed, or the one the link had
+        const {option, prefix, address} = this._parseTextLink(value);
+        const unprefixedValue =
+          option === this.textLinkOption ? address : value;
+        fieldView.element.value =
+          (option === this.textLinkOption ? prefix : this._textLinkPrefix()) +
+          unprefixedValue;
+
+        // if there's no displayed text, or it's the old address without its prefix,
+        // link the new value without its prefix (e.g. an email address)
+        const {displayedTextInputView} = formView;
+        const displayedText = displayedTextInputView.fieldView.element.value;
+        const oldHref = this.editor.commands.get('link').value ?? '';
+        const oldLink = this._parseTextLink(oldHref);
+        if (
+          displayedTextInputView.isEnabled &&
+          (displayedText === '' ||
+            (oldLink.option && displayedText === oldLink.address))
+        ) {
+          displayedTextInputView.fieldView.element.value = unprefixedValue;
+        }
+      },
+      {priority: 'high'},
+    );
   }
 
   /**
@@ -307,8 +400,12 @@ export default class CraftLinkUI extends Plugin {
       this.linkTypeDropdownView.buttonView.set('isVisible', true);
       this._selectLinkTypeDropdownItem(elementRefHandle);
     } else {
-      // if we're adding a new link - pre-select the default link type - URL
-      this._selectLinkTypeDropdownItem('default');
+      // otherwise select the text link option (e.g. Email), or URL
+      this._selectLinkTypeDropdownItem(
+        this.textLinkOption
+          ? this._textLinkTypeHandle(this.textLinkOption)
+          : 'default',
+      );
     }
   }
 
@@ -331,21 +428,92 @@ export default class CraftLinkUI extends Plugin {
   }
 
   /**
+   * Select a link type from the menu, and show its form.
+   */
+  _selectLinkType({linkOption, textLinkOption, handle}) {
+    if (linkOption) {
+      // an element type - show the modal
+      this.textLinkOption = null;
+      this._selectLinkTypeDropdownItem(linkOption.refHandle);
+      this._showLinkTypeForm(linkOption);
+    } else {
+      // URL or a text link option (e.g. Email) - hide sites dropdown and show the URL input
+      if (this.textLinkOption !== (textLinkOption ?? null)) {
+        this.textLinkPrefix = null;
+      }
+      this.textLinkOption = textLinkOption ?? null;
+      this._selectLinkTypeDropdownItem(handle);
+      this._showLinkTypeForm('default');
+    }
+  }
+
+  /**
+   * Get the text link options (e.g. Email) from the linkOptions config.
+   */
+  _textLinkOptions() {
+    return this.editor.config
+      .get('linkOptions')
+      .filter((option) => option.kind === 'text');
+  }
+
+  /**
+   * Returns the text link option whose prefix the value starts with (in any case), that prefix,
+   * and the value without that prefix.
+   */
+  _parseTextLink(value) {
+    for (const option of this.textLinkOptions) {
+      const prefix = option.prefixes.find((prefix) =>
+        value.toLowerCase().startsWith(prefix.toLowerCase()),
+      );
+      if (prefix) {
+        return {option, prefix, address: value.slice(prefix.length)};
+      }
+    }
+    return {option: null, prefix: null, address: value};
+  }
+
+  /**
+   * Returns the prefix to add to the selected text link option's value:
+   * the one the link had, or the option's first one for a new link.
+   */
+  _textLinkPrefix() {
+    if (!this.textLinkOption) {
+      return '';
+    }
+    return this.textLinkPrefix ?? this.textLinkOption.prefixes[0];
+  }
+
+  /**
+   * Get the link type dropdown handle for a text link option.
+   * (Prefixed so it can't clash with an element type's ref handle.)
+   */
+  _textLinkTypeHandle(textLinkOption) {
+    return `text:${textLinkOption.id}`;
+  }
+
+  /**
    * Get a list of all the options that should be shown in the link type dropdown.
    */
   _getLinkListItemDefinitions() {
-    const itemDefinitions = [];
-
-    for (const option of this.linkOptions) {
-      itemDefinitions.push(
-        new ViewModel({
-          label: option.label,
-          handle: option.refHandle,
-          linkOption: option,
-          withText: true,
-        }),
+    // the field's link types in its order, then URL
+    const itemDefinitions = this.editor.config
+      .get('linkOptions')
+      .filter((option) => ['element', 'text'].includes(option.kind))
+      .map((option) =>
+        option.kind === 'element'
+          ? new ViewModel({
+              label: option.label,
+              handle: option.refHandle,
+              linkOption: option,
+              withText: true,
+            })
+          : new ViewModel({
+              label: option.label,
+              handle: this._textLinkTypeHandle(option),
+              textLinkOption: option,
+              withText: true,
+            }),
       );
-    }
 
     itemDefinitions.push(
       new ViewModel({
@@ -379,6 +547,8 @@ export default class CraftLinkUI extends Plugin {
     // if default URL was selected, we need to give it extra classes
     if (linkOption === 'default') {
       this.elementInputView = urlInputView;
+      urlInputView.fieldView.inputMode =
+        this.textLinkOption?.inputAttributes.inputmode ?? 'url';
       if (this.sitesView !== null) {
         if (this.sitesView?.siteDropdownView?.buttonView) {
           this.sitesView.siteDropdownView.buttonView.set('isVisible', false);
@@ -480,6 +650,7 @@ export default class CraftLinkUI extends Plugin {
       storageKey: `ckeditor:${this.pluginName}:${linkOption.elementType}`,
       sources: linkOption.sources,
       criteria: linkOption.criteria,
+      condition: linkOption.condition,
       defaultSiteId: editor.config.get('elementSiteId'),
       onSelect: (elements) => {
         if (elements.length) {
@@ -793,17 +964,22 @@ export default class CraftLinkUI extends Plugin {
       let url = new URL(inputValue);
       baseUrl = inputValue.replace(url.hash, '').replace(url.search, '');
     } catch (e) {
-      // it might be a relative URL, and we still need to proceed
-      // get the path as our baseUrl
-      let [base, hash] = inputValue.split('#');
-      let [baseUrl, search] = base.split('?');
+      // it might be a relative URL (or a text link without its prefix, e.g. an email address),
+      // and we still need to proceed - get the path as our baseUrl
+      baseUrl = inputValue.split('#')[0].split('?')[0];
     }
 
+    // trim both, so no whitespace ends up inside the URL
     const newUrl = this._urlInputValue().replace(
       inputValue,
-      baseUrl + urlSuffix,
+      baseUrl.trim() + urlSuffix.trim(),
     );
-    formView.urlInputView.fieldView.set('value', newUrl);
+    // restore the text link option's prefix, so it stays selected
+    // (the change:value listener strips it from the input again)
+    formView.urlInputView.fieldView.set(
+      'value',
+      this._textLinkPrefix() + newUrl,
+    );
   }
 
   /**

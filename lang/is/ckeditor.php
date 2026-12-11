@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Viðskiptaleyfislykill fyrir CKEditor. Ef þetta er skilið eftir autt verður CKEditor notað samkvæmt GPL-leyfinu.',
     'Add nested content' => 'Bæta við hreiðruðu efni',
-    'Advanced Link Fields' => 'Ítarlegir tenglareitir',
     'Advanced' => 'Ítarlegri',
     'An unknown error occurred.' => 'Óþekkt villa kom upp.',
     'Available Transforms' => 'Tiltækar myndbreytingar',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Tengill á skrá',
     'Link to an entry' => 'Tengill á færslu',
     'Link to the current site' => 'Tengill á núverandi síðu',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Þessi reitur leyfir ekki tengla af tegundinni „{type}“.',
     'Links' => 'Tenglar',
     'Nested entries' => 'Hreiðraðar færslur',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'Engar CSS-skrár eru til í `config/craft/ckeditor/`.',

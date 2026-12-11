@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'CKEditor үчүн коммерциялык лицензиялык ачкыч. Бош калтырылса, CKEditor GPL лицензиясы боюнча колдонулат.',
     'Add nested content' => 'Кыналган мазмун кошуу',
-    'Advanced Link Fields' => 'Кеңейтилген шилтеме талаалары',
     'Advanced' => 'Кеңейтилген',
     'An unknown error occurred.' => 'Белгисиз ката кетти.',
     'Available Transforms' => 'Жеткиликтүү трансформациялар',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Ресурска шилтеме',
     'Link to an entry' => 'Жазууга шилтеме',
     'Link to the current site' => 'Учурдагы сайтка шилтеме',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Бул талаа «{type}» түрүндөгү шилтемелерге уруксат бербейт.',
     'Links' => 'Шилтемелер',
     'Nested entries' => 'Кыналган жазуулар',
     'No CSS files exist within `config/craft/ckeditor/`.' => '`config/craft/ckeditor/` ичинде CSS файлдары жок.',

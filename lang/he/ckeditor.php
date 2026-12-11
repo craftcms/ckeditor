@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'מפתח רישיון מסחרי של CKEditor. אם יישאר ריק, CKEditor ישמש תחת רישיון GPL.',
     'Add nested content' => 'הוסף תוכן מקונן',
-    'Advanced Link Fields' => 'שדות קישור מתקדמים',
     'Advanced' => 'מתקדם',
     'An unknown error occurred.' => 'אירעה שגיאה לא ידועה.',
     'Available Transforms' => 'שינויי צורה זמינים',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'קישור לנכס',
     'Link to an entry' => 'קישור לרשומה',
     'Link to the current site' => 'קישור לאתר הנוכחי',
+    'Links of type “{type}” aren’t allowed in this field.' => 'שדה זה אינו מאפשר קישורים מסוג “{type}”.',
     'Links' => 'קישורים',
     'Nested entries' => 'רשומות מקוננות',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'לא קיימים קבצי CSS בתוך `config/craft/ckeditor/`.',

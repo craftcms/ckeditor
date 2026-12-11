@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Kereskedelmi CKEditor licenckulcs. Ha üresen marad, a CKEditor a GPL licenc alatt lesz használva.',
     'Add nested content' => 'Beágyazott tartalom hozzáadása',
-    'Advanced Link Fields' => 'Speciális hivatkozásmezők',
     'Advanced' => 'Speciális',
     'An unknown error occurred.' => 'Ismeretlen hiba történt.',
     'Available Transforms' => 'Elérhető transzformációk',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Hivatkozás egy médiafájlra',
     'Link to an entry' => 'Hivatkozás egy bejegyzésre',
     'Link to the current site' => 'Hivatkozás a jelenlegi webhelyre',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Ez a mező nem engedélyez „{type}” típusú hivatkozásokat.',
     'Links' => 'Hivatkozások',
     'Nested entries' => 'Beágyazott bejegyzések',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'A `config/craft/ckeditor/` mappában nincsenek CSS-fájlok.',
