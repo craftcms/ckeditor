@@ -112,14 +112,17 @@ export default class CraftLinkUI extends Plugin {
     this._balloon.on(
       'set:visibleView',
       (evt, propertyName, newValue, oldValue) => {
-        const {formView} = this._linkUI;
+        const {formView, propertiesView, linkProviderItemsView} = this._linkUI;
         if (newValue === oldValue || newValue !== formView) {
           return;
         }
 
-        // clear the URL, so setting it when the form opens always triggers change:value,
-        // which resets the link type (otherwise a new link could keep the last one, e.g. Email)
-        formView.urlInputView.fieldView.set('value', null);
+        // a new form session (not coming back from Link properties or a link provider list):
+        // clear the URL, so setting it always triggers change:value, which resets the link type
+        // (otherwise a new link could keep the last one, e.g. Email)
+        if (oldValue !== propertiesView && oldValue !== linkProviderItemsView) {
+          formView.urlInputView.fieldView.set('value', null);
+        }
 
         this._alignFocus();
       },
@@ -454,6 +457,14 @@ export default class CraftLinkUI extends Plugin {
       }
     }
     return {option: null, prefix: null, address: value};
+  }
+
+  /**
+   * Returns whether a link target has been set: a URL, or an existing text link,
+   * which may not have an address (e.g. `mailto:`).
+   */
+  _hasLinkTarget() {
+    return this._urlInputValue().trim() !== '' || this.textLinkPrefix !== null;
   }
 
   /**
@@ -812,7 +823,7 @@ export default class CraftLinkUI extends Plugin {
             if (value !== oldValue && !value) {
               // if no link target has been set yet, don't write the suffix into the main URL field;
               // it'll get applied once the target is chosen
-              if (this._urlInputValue().trim() === '') {
+              if (!this._hasLinkTarget()) {
                 return;
               }
 
@@ -835,7 +846,7 @@ export default class CraftLinkUI extends Plugin {
           formView.urlInputView.fieldView,
           'change:isFocused',
           (ev, name, isFocused) => {
-            const urlIsEmpty = this._urlInputValue().trim() === '';
+            const urlIsEmpty = !this._hasLinkTarget();
             if (isFocused) {
               urlWasEmptyOnFocus = urlIsEmpty;
             }
