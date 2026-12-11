@@ -70,6 +70,7 @@ All UI, including the editor, the toolbar builder, and field settings, must conf
 ## Pull requests
 
 - Prefix the title with the origin version branch, such as `[5.x]` or `[4.x]`.
+- Reference an issue in a commit message only as `Fixes #123`, in the one commit that fixes it. Don't add `(#123)`, issue URLs, or other mentions to commits that each do part of the work: GitHub lists every commit that mentions an issue on its page, so a series of them clutters it. Link the issue from the PR body and the changelog entry instead.
 - Load the `changelog-entries` skill for every bug fix or feature PR, and commit the release notes it calls for with the change, linking the GitHub issue it fixes. If the skill says the change gets no entry, such as a fix for behavior that was never released, say why in the PR body.
 - Use the `pr` skill to write the pull request body.
 - Use the `requesting-accessibility-reviews` skill to request an accessibility review.
