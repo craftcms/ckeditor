@@ -131,7 +131,6 @@ use function CraftCms\Cms\template;
  * CKEditor field type
  *
  * @property string|null $json
- * @property string[] $advancedLinkFields The advanced fields available when adding a link. Deprecated in 6.0.0; use `$linkSettingsAdvancedFields` instead.
  * @property CkeEntryType[] $entryTypes
  *
  * @author Pixel & Tonic, Inc. <support@pixelandtonic.com>
@@ -599,6 +598,27 @@ class Field extends HtmlField implements ElementContainerFieldInterface, McpOutp
     public array $linkSettingsAdvancedFields = [];
 
     /**
+     * @var string[] The advanced fields available when adding a link
+     *
+     * Reads and writes [[$linkSettingsAdvancedFields]], including changes such as `$field->advancedLinkFields[] = 'target'`.
+     *
+     * @since 5.0.0
+     * @deprecated in 6.0.0. [[$linkSettingsAdvancedFields]] should be used instead.
+     */
+    public array $advancedLinkFields {
+        &get {
+            Deprecator::log(self::class.'::$advancedLinkFields', '`'.self::class.'::$advancedLinkFields` is deprecated. Use `$linkSettingsAdvancedFields` instead.');
+
+            return $this->linkSettingsAdvancedFields;
+        }
+        set(?array $value) {
+            Deprecator::log(self::class.'::$advancedLinkFields', '`'.self::class.'::$advancedLinkFields` is deprecated. Use `$linkSettingsAdvancedFields` instead.');
+
+            $this->linkSettingsAdvancedFields = $value ?? [];
+        }
+    }
+
+    /**
      * @var array|null Additional CKEditor config options
      *
      * @since 5.0.0
@@ -933,26 +953,6 @@ class Field extends HtmlField implements ElementContainerFieldInterface, McpOutp
         parent::afterValidate($validator);
 
         $this->moveLinkSettingsErrorsToFormPaths($validator);
-    }
-
-    /**
-     * @deprecated in 6.0.0. [[$linkSettingsAdvancedFields]] should be used instead.
-     */
-    public function getAdvancedLinkFields(): array
-    {
-        Deprecator::log(self::class.'::$advancedLinkFields', '`'.self::class.'::$advancedLinkFields` is deprecated. Use `$linkSettingsAdvancedFields` instead.');
-
-        return $this->linkSettingsAdvancedFields;
-    }
-
-    /**
-     * @deprecated in 6.0.0. [[$linkSettingsAdvancedFields]] should be used instead.
-     */
-    public function setAdvancedLinkFields(?array $fields): void
-    {
-        Deprecator::log(self::class.'::$advancedLinkFields', '`'.self::class.'::$advancedLinkFields` is deprecated. Use `$linkSettingsAdvancedFields` instead.');
-
-        $this->linkSettingsAdvancedFields = $fields ?? [];
     }
 
     /**
@@ -1636,7 +1636,7 @@ JS;
     public function settingsAttributes(): array
     {
         return array_values(array_unique([
-            ...parent::settingsAttributes(),
+            ...array_diff(parent::settingsAttributes(), ['advancedLinkFields']),
             'entryTypes',
         ]));
     }
@@ -3036,7 +3036,7 @@ JS;
 
     /**
      * Adds link settings to the config of a field saved before it had them, so it offers the links it did before:
-     * entries, categories (when they exist) and assets from the field’s volumes.
+     * entries, categories (when they exist) and assets from the field’s volumes that have public URLs.
      *
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>
@@ -3044,6 +3044,15 @@ JS;
     private function addLegacyLinkSettings(array $config): array
     {
         $volumes = array_key_exists('availableVolumes', $config) ? $config['availableVolumes'] : '*';
+
+        // the field only linked to volumes with public URLs
+        if (is_array($volumes)) {
+            $volumes = Collection::make(Volumes::getAllVolumes())
+                ->filter(fn (Volume $volume) => $volume->hasUrls && in_array($volume->uid, $volumes))
+                ->map(fn (Volume $volume) => $volume->uid)
+                ->values()
+                ->all();
+        }
         $types = ['entry'];
         // the field showed sections whatever the user’s permissions
         $typeSettings = ['entry' => ['showUnpermittedSections' => true]];
@@ -3157,14 +3166,15 @@ JS;
     {
         $linkTypes = $this->textLinkTypes($this->availableLinkTypes());
 
-        return preg_replace_callback('/(<a\b[^>]*\bhref=")([^"]*)"/i', function (array $match) use ($linkTypes): string {
-            $href = html_entity_decode($match[2], ENT_QUOTES | ENT_HTML5);
+        // `href` values in either quote style; they’re written back double-quoted
+        return preg_replace_callback('/(<a\b[^>]*\bhref=)(?:"([^"]*)"|\'([^\']*)\')/i', function (array $match) use ($linkTypes): string {
+            $href = html_entity_decode($match[2] !== '' ? $match[2] : ($match[3] ?? ''), ENT_QUOTES | ENT_HTML5);
             foreach ($linkTypes as $linkType) {
                 if ($linkType->supports($href)) {
                     [$base, $query] = array_pad(explode('?', $href, 2), 2, null);
                     $href = $linkType->renderValue($base).($query === null ? '' : '?'.str_replace(' ', '%20', $query));
 
-                    return $match[1].htmlspecialchars($href, ENT_QUOTES | ENT_HTML5).'"';
+                    return $match[1].'"'.htmlspecialchars($href, ENT_QUOTES | ENT_HTML5).'"';
                 }
             }
 

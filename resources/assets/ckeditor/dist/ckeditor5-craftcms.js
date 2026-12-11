@@ -1110,7 +1110,7 @@ var Ae = class extends v {
 		return "CraftLinkUI";
 	}
 	constructor() {
-		super(...arguments), this.linkTypeWrapperView = null, this.advancedView = null, this.elementInputView = null, this.sitesView = null, this.urlSuffixInputView = null, this.previousLinkValue = null, this.linkTypeDropdownView = null, this.linkTypeDropdownItemModels = [], this.elementTypeRefHandleRE = null, this.textLinkOption = null, this.urlWithRefHandleRE = null, this.conversionData = [], this.linkOptions = [], this.textLinkOptions = [], this.advancedLinkFields = [], this.editor.config.define("linkOptions", []), this.editor.config.define("advancedLinkFields", []), this.editor.config.define("disallowedLinkSchemes", {}), this.editor.config.set("link.allowedProtocols", [...this.editor.config.get("link.allowedProtocols") ?? [
+		super(...arguments), this.linkTypeWrapperView = null, this.advancedView = null, this.elementInputView = null, this.sitesView = null, this.urlSuffixInputView = null, this.previousLinkValue = null, this.linkTypeDropdownView = null, this.linkTypeDropdownItemModels = [], this.elementTypeRefHandleRE = null, this.textLinkOption = null, this.textLinkPrefix = null, this.urlWithRefHandleRE = null, this.conversionData = [], this.linkOptions = [], this.textLinkOptions = [], this.advancedLinkFields = [], this.editor.config.define("linkOptions", []), this.editor.config.define("advancedLinkFields", []), this.editor.config.define("disallowedLinkSchemes", {}), this.editor.config.set("link.allowedProtocols", [...this.editor.config.get("link.allowedProtocols") ?? [
 			"https?",
 			"ftps?",
 			"mailto"
@@ -1158,19 +1158,19 @@ var Ae = class extends v {
 		}))])), r.isEmpty && this._showLinkTypeForm("default"), this.linkTypeDropdownView.on("execute", (e) => {
 			this._selectLinkType(e.source);
 		}), this.listenTo(r, "change:value", () => {
-			let { option: e, address: t } = this._parseTextLink(this._urlInputValue());
-			this.textLinkOption = e, e && (r.element.value = t), this._toggleLinkTypeDropdownView();
-			let n = this._getLinkElementRefHandle();
-			n ? this._showLinkTypeForm(this.linkTypeDropdownItemModels[n].linkOption) : this._urlInputValue().length == 0 ? this._selectLinkType(Object.values(this.linkTypeDropdownItemModels)[0]) : this._showLinkTypeForm("default");
+			let { option: e, prefix: t, address: n } = this._parseTextLink(this._urlInputValue());
+			this.textLinkOption = e, this.textLinkPrefix = t, e && (r.element.value = n), this._toggleLinkTypeDropdownView();
+			let i = this._getLinkElementRefHandle();
+			i ? this._showLinkTypeForm(this.linkTypeDropdownItemModels[i].linkOption) : this._urlInputValue().length == 0 ? this._selectLinkType(Object.values(this.linkTypeDropdownItemModels)[0]) : this._showLinkTypeForm("default");
 		}), this.listenTo(r, "input", () => {
 			this._toggleLinkTypeDropdownView();
 		}), e.on("submit", () => {
 			let t = this._urlInputValue().trim();
 			if (!this.textLinkOption || t === "") return;
-			let { option: n, address: i } = this._parseTextLink(t), a = n === this.textLinkOption ? i : t;
-			r.element.value = this.textLinkOption.prefixes[0] + a;
-			let { displayedTextInputView: o } = e, s = o.fieldView.element.value, c = this.editor.commands.get("link").value ?? "", l = this._parseTextLink(c);
-			o.isEnabled && (s === "" || l.option && s === l.address) && (o.fieldView.element.value = a);
+			let { option: n, prefix: i, address: a } = this._parseTextLink(t), o = n === this.textLinkOption ? a : t;
+			r.element.value = (n === this.textLinkOption ? i : this._textLinkPrefix()) + o;
+			let { displayedTextInputView: s } = e, c = s.fieldView.element.value, l = this.editor.commands.get("link").value ?? "", u = this._parseTextLink(l);
+			s.isEnabled && (c === "" || u.option && c === u.address) && (s.fieldView.element.value = o);
 		}, { priority: "high" });
 	}
 	_getLinkElementRefHandle() {
@@ -1196,7 +1196,7 @@ var Ae = class extends v {
 		});
 	}
 	_selectLinkType({ linkOption: e, textLinkOption: t, handle: n }) {
-		e ? (this.textLinkOption = null, this._selectLinkTypeDropdownItem(e.refHandle), this._showLinkTypeForm(e)) : (this.textLinkOption = t ?? null, this._selectLinkTypeDropdownItem(n), this._showLinkTypeForm("default"));
+		e ? (this.textLinkOption = null, this._selectLinkTypeDropdownItem(e.refHandle), this._showLinkTypeForm(e)) : (this.textLinkOption !== (t ?? null) && (this.textLinkPrefix = null), this.textLinkOption = t ?? null, this._selectLinkTypeDropdownItem(n), this._showLinkTypeForm("default"));
 	}
 	_textLinkOptions() {
 		return this.editor.config.get("linkOptions").filter((e) => e.kind === "text");
@@ -1206,13 +1206,18 @@ var Ae = class extends v {
 			let n = t.prefixes.find((t) => e.toLowerCase().startsWith(t.toLowerCase()));
 			if (n) return {
 				option: t,
+				prefix: n,
 				address: e.slice(n.length)
 			};
 		}
 		return {
 			option: null,
+			prefix: null,
 			address: e
 		};
+	}
+	_textLinkPrefix() {
+		return this.textLinkOption ? this.textLinkPrefix ?? this.textLinkOption.prefixes[0] : "";
 	}
 	_textLinkTypeHandle(e) {
 		return `text:${e.id}`;
@@ -1378,7 +1383,7 @@ var Ae = class extends v {
 			r = n.split("#")[0].split("?")[0];
 		}
 		let i = this._urlInputValue().replace(n, r.trim() + e.trim());
-		t.urlInputView.fieldView.set("value", (this.textLinkOption?.prefixes[0] ?? "") + i);
+		t.urlInputView.fieldView.set("value", this._textLinkPrefix() + i);
 	}
 	_handleAdvancedLinkFieldsFormSubmit() {
 		let e = this.editor.commands.get("link"), { formView: t } = this._linkUI;

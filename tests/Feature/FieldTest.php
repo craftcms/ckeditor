@@ -9,6 +9,7 @@ use CraftCms\Ckeditor\Events\HtmlSanitizerConfigResolving;
 use CraftCms\Ckeditor\Events\LinkOptionsResolving;
 use CraftCms\Ckeditor\Field;
 use CraftCms\Cms\Asset\Conditions\ViewableConditionRule;
+use CraftCms\Cms\Asset\Data\Volume;
 use CraftCms\Cms\Asset\Elements\Asset;
 use CraftCms\Cms\Element\Enums\PropagationMethod;
 use CraftCms\Cms\Entry\Elements\Entry;
@@ -17,6 +18,7 @@ use CraftCms\Cms\Support\Facades\Deprecator;
 use CraftCms\Cms\Support\Facades\Elements;
 use CraftCms\Cms\Support\Facades\Fields;
 use CraftCms\Cms\Support\Facades\HtmlSanitizers;
+use CraftCms\Cms\Support\Facades\Volumes;
 use CraftCms\Cms\Ui\UiContext;
 use CraftCms\Cms\Ui\UiResolver;
 use Illuminate\Support\Arr;
@@ -198,6 +200,21 @@ it('gives element link types their sources, criteria and condition', function ()
 });
 
 it('gives fields saved before they had link settings the links they offered', function (array $settings, array $types, ?array $assetSettings, bool $viewableAssetsOnly) {
+    // volumes are given by handle; only `public` has URLs
+    $uids = [];
+    foreach (['public' => true, 'private' => false] as $handle => $hasUrls) {
+        config()->set("filesystems.disks.ckeditor-$handle", ['driver' => 'local', 'root' => storage_path("framework/testing/ckeditor-$handle")]);
+        $volume = new Volume(['name' => ucfirst($handle), 'handle' => $handle, 'fsHandle' => "ckeditor-$handle", 'hasUrls' => $hasUrls]);
+        expect(Volumes::saveVolume($volume))->toBeTrue();
+        $uids[$handle] = $volume->uid;
+    }
+    if (is_array($settings['availableVolumes'] ?? null)) {
+        $settings['availableVolumes'] = array_map(fn (string $handle) => $uids[$handle], $settings['availableVolumes']);
+    }
+    if (isset($assetSettings['sources'])) {
+        $assetSettings['sources'] = array_map(fn (string $handle) => 'volume:'.$uids[$handle], $assetSettings['sources']);
+    }
+
     $field = createCkeditorField(['toolbar' => ['link'], 'advancedLinkFields' => ['title', 'target'], ...$settings]);
     $field = Fields::getFieldById($field->id);
 
@@ -218,12 +235,14 @@ it('gives fields saved before they had link settings the links they offered', fu
         ->toBe($viewableAssetsOnly);
 })->with([
     'all volumes' => [[], ['entry', 'asset', 'url'], ['showUnpermittedVolumes' => false], true],
+    // volumes without URLs are left out, as the field couldn’t link to their files
     'some volumes, with unpermitted files' => [
-        ['availableVolumes' => ['abc'], 'showUnpermittedVolumes' => true, 'showUnpermittedFiles' => true],
+        ['availableVolumes' => ['private', 'public'], 'showUnpermittedVolumes' => true, 'showUnpermittedFiles' => true],
         ['entry', 'asset', 'url'],
-        ['sources' => ['volume:abc'], 'showUnpermittedVolumes' => true],
+        ['sources' => ['public'], 'showUnpermittedVolumes' => true],
         false,
     ],
+    'only volumes without URLs' => [['availableVolumes' => ['private']], ['entry', 'url'], null, false],
     'no volumes' => [['availableVolumes' => null], ['entry', 'url'], null, false],
 ]);
 
@@ -231,9 +250,12 @@ it('keeps the deprecated advancedLinkFields property working', function () {
     $field = createCkeditorField(['toolbar' => ['link']]);
 
     $field->advancedLinkFields = ['title', 'target'];
+    $field->advancedLinkFields[] = 'rel';
+    unset($field->advancedLinkFields[0]);
 
-    expect($field->linkSettingsAdvancedFields)->toBe(['title', 'target'])
-        ->and($field->advancedLinkFields)->toBe(['title', 'target'])
+    expect(array_values($field->linkSettingsAdvancedFields))->toBe(['target', 'rel'])
+        ->and(array_values($field->advancedLinkFields))->toBe(['target', 'rel'])
+        ->and($field->getSettings())->not->toHaveKey('advancedLinkFields')
         ->and(array_column(Deprecator::getRequestLogs(), 'key'))->toContain(Field::class.'::$advancedLinkFields');
 });
 
@@ -274,6 +296,13 @@ it('keeps text links', function (array $types, string $href, string $expected) {
     'sms when not allowed' => [['email'], 'sms:+48 600 100 200', 'sms:+48-600-100-200'],
     'email when not allowed' => [[], 'mailto:anna@example.com', 'mailto:anna@example.com'],
 ]);
+
+it('keeps text links in single-quoted attributes', function () {
+    $field = createCkeditorField(['toolbar' => ['link'], 'linkSettings' => ['types' => ['tel']]]);
+
+    expect($field->serializeValue("<p><a href='tel:+48 123'>Call</a></p>", null))
+        ->toBe('<p><a href="tel:+48-123">Call</a></p>');
+});
 
 it('tells the editor which link schemes the field doesn’t allow', function () {
     $config = null;
