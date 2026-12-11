@@ -117,6 +117,10 @@ export default class CraftLinkUI extends Plugin {
           return;
         }
 
+        // clear the URL, so setting it when the form opens always triggers change:value,
+        // which resets the link type (otherwise a new link could keep the last one, e.g. Email)
+        formView.urlInputView.fieldView.set('value', null);
+
         this._alignFocus();
       },
     );
@@ -241,6 +245,11 @@ export default class CraftLinkUI extends Plugin {
     // react when the default URL field value changes
     // (CKEditor sets it when the form opens, and resets it when it closes)
     this.listenTo(fieldView, 'change:value', () => {
+      // cleared when the form opens - wait for the actual value
+      if (fieldView.value === null) {
+        return;
+      }
+
       // if it's a text link option (e.g. mailto:), select it and show the value without the prefix
       const {option, prefix, address} = this._parseTextLink(
         this._urlInputValue(),
@@ -287,7 +296,17 @@ export default class CraftLinkUI extends Plugin {
       'submit',
       () => {
         const value = this._urlInputValue().trim();
-        if (!this.textLinkOption || value === '') {
+        if (!this.textLinkOption) {
+          return;
+        }
+
+        // an empty address is only kept for a link that already had one (e.g. `mailto:`)
+        const oldHref = this.editor.commands.get('link').value ?? '';
+        const oldLink = this._parseTextLink(oldHref);
+        if (
+          value === '' &&
+          (oldLink.option !== this.textLinkOption || oldLink.address !== '')
+        ) {
           return;
         }
 
@@ -303,8 +322,6 @@ export default class CraftLinkUI extends Plugin {
         // link the new value without its prefix (e.g. an email address)
         const {displayedTextInputView} = formView;
         const displayedText = displayedTextInputView.fieldView.element.value;
-        const oldHref = this.editor.commands.get('link').value ?? '';
-        const oldLink = this._parseTextLink(oldHref);
         if (
           displayedTextInputView.isEnabled &&
           (displayedText === '' ||
