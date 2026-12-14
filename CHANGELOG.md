@@ -1,5 +1,10 @@
 # Release Notes for CKEditor for Craft CMS
 
+## Unreleased
+
+- Added “Email”, “Phone”, and “SMS” link types. ([#646](https://github.com/craftcms/ckeditor/issues/646))
+- Added `craft\ckeditor\events\DefineLinkOptionsEvent::$textLinkOptions`. ([#646](https://github.com/craftcms/ckeditor/issues/646))
+
 ## 5.11.2 - 2026-12-08
 
 - Fixed a bug where pressing <kbd>Esc</kbd> or <kbd>Ctrl</kbd>/<kbd>Command</kbd> + <kbd>S</kbd> in a fullscreen CKEditor field closed the Preview, slideout, or modal behind it. ([#651](https://github.com/craftcms/ckeditor/issues/651), [#698](https://github.com/craftcms/ckeditor/pull/698))

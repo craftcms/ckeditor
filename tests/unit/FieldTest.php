@@ -8,8 +8,11 @@ use Codeception\Test\Unit;
 use Craft;
 use craft\ckeditor\data\Entry as EntryChunk;
 use craft\ckeditor\data\FieldData;
+use craft\ckeditor\events\DefineLinkOptionsEvent;
+use craft\ckeditor\events\ModifyConfigEvent;
 use craft\ckeditor\Field;
 use craft\elements\Entry;
+use craft\elements\User;
 use craft\enums\PropagationMethod;
 use craft\htmlfield\events\ModifyPurifierConfigEvent;
 use yii\base\Event;
@@ -140,6 +143,65 @@ class FieldTest extends Unit
         self::assertSame('<p>Hello</p>', $field->serializeValue('<p><strong>Hello</strong></p>', null));
     }
 
+    public function testOffersEmailPhoneAndSmsLinks(): void
+    {
+        $config = $this->editorConfig($this->createCkeditorField(['toolbar' => ['link']]));
+
+        self::assertSame([
+            ['id' => 'email', 'label' => 'Email', 'prefixes' => ['mailto:'], 'inputAttributes' => ['inputmode' => 'email']],
+            ['id' => 'tel', 'label' => 'Phone', 'prefixes' => ['tel:'], 'inputAttributes' => ['inputmode' => 'tel']],
+            ['id' => 'sms', 'label' => 'SMS', 'prefixes' => ['sms:'], 'inputAttributes' => ['inputmode' => 'tel']],
+        ], $config['textLinkOptions']);
+    }
+
+    #[DataProvider('textLinkProvider')]
+    public function testKeepsTextLinks(string $href, string $expected): void
+    {
+        $field = $this->createCkeditorField(['toolbar' => ['link']]);
+
+        $serialized = $field->serializeValue("<p><a href=\"$href\">Link</a></p>", null);
+
+        self::assertSame("<p><a href=\"$expected\">Link</a></p>", $serialized);
+    }
+
+    public static function textLinkProvider(): array
+    {
+        return [
+            'email' => ['mailto:anna@example.com?subject=Hi', 'mailto:anna@example.com?subject=Hi'],
+            // HTML Purifier strips everything but digits and + from phone numbers
+            'phone' => ['tel:+48 123 456 789', 'tel:+48123456789'],
+            'sms' => ['sms:+48600100200', 'sms:+48600100200'],
+            'sms with a body' => ['sms:+48600100200?body=Hi%20there', 'sms:+48600100200?body=Hi%20there'],
+        ];
+    }
+
+    public function testLetsPluginsDisallowSmsLinks(): void
+    {
+        Event::on(Field::class, Field::EVENT_MODIFY_PURIFIER_CONFIG, function(ModifyPurifierConfigEvent $event) {
+            $schemes = $event->config->get('URI.AllowedSchemes');
+            unset($schemes['sms']);
+            $event->config->set('URI.AllowedSchemes', $schemes);
+        });
+
+        $field = $this->createCkeditorField(['toolbar' => ['link']]);
+
+        self::assertSame('<p><a>Link</a></p>', $field->serializeValue('<p><a href="sms:+48600100200">Link</a></p>', null));
+    }
+
+    public function testLetsPluginsRemoveAndReorderTextLinkOptions(): void
+    {
+        Event::on(Field::class, Field::EVENT_DEFINE_LINK_OPTIONS, function(DefineLinkOptionsEvent $event) {
+            // leaves a gap in the keys, which must not turn the list into a JS object
+            $options = array_filter($event->textLinkOptions, fn(array $option) => $option['id'] !== 'email');
+            $event->textLinkOptions = array_reverse($options, true);
+        });
+
+        $config = $this->editorConfig($this->createCkeditorField(['toolbar' => ['link']]));
+
+        self::assertSame(['sms', 'tel'], array_column($config['textLinkOptions'], 'id'));
+        self::assertTrue(array_is_list($config['textLinkOptions']));
+    }
+
     public function testPreservesPageBreaks(): void
     {
         $field = $this->createCkeditorField(['toolbar' => ['pageBreak']]);
@@ -247,5 +309,25 @@ class FieldTest extends Unit
 
         self::assertTrue(Craft::$app->getElements()->deleteElement($owner));
         self::assertFalse(Entry::find()->id($nested->id)->status(null)->exists());
+    }
+
+    /**
+     * Returns the config the field passes to CKEditor when its input is rendered.
+     */
+    private function editorConfig(Field $field): array
+    {
+        $config = null;
+        Event::on(Field::class, Field::EVENT_MODIFY_CONFIG, function(ModifyConfigEvent $event) use (&$config) {
+            $config = $event->baseConfig;
+        });
+
+        Craft::$app->getUser()->setIdentity(User::find()->admin()->one());
+        try {
+            $field->getInputHtml(null, null);
+        } finally {
+            Craft::$app->getUser()->setIdentity(null);
+        }
+
+        return $config;
     }
 }
