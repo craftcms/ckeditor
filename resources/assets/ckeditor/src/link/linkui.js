@@ -117,9 +117,16 @@ export default class CraftLinkUI extends Plugin {
     this._balloon.on(
       'set:visibleView',
       (evt, propertyName, newValue, oldValue) => {
-        const {formView} = this._linkUI;
+        const {formView, propertiesView, linkProviderItemsView} = this._linkUI;
         if (newValue === oldValue || newValue !== formView) {
           return;
+        }
+
+        // a new form session (not coming back from Link properties or a link provider list):
+        // clear the URL, so setting it always triggers change:value, which resets the link type
+        // (otherwise a new link could keep the last one, e.g. Email)
+        if (oldValue !== propertiesView && oldValue !== linkProviderItemsView) {
+          formView.urlInputView.fieldView.set('value', null);
         }
 
         this._alignFocus();
@@ -270,6 +277,11 @@ export default class CraftLinkUI extends Plugin {
     // react when the default URL field value changes
     // (CKEditor sets it when the form opens, and resets it when it closes)
     this.listenTo(fieldView, 'change:value', () => {
+      // cleared when the form opens - wait for the actual value
+      if (fieldView.value === null) {
+        return;
+      }
+
       // if it's a text link option (e.g. mailto:), select it and show the value without the prefix
       const {option, prefix, address} = this._parseTextLink(
         this._urlInputValue(),
@@ -289,7 +301,8 @@ export default class CraftLinkUI extends Plugin {
       } else {
         // if we don't have elementRefHandle and the input value is actually empty
         // default to showing the first option from the link type menu (e.g. Entry)
-        if (this._urlInputValue().length == 0) {
+        // (unless it's a text link without an address, e.g. `mailto:`)
+        if (!option && this._urlInputValue().length == 0) {
           this._selectLinkType(
             Object.values(this.linkTypeDropdownItemModels)[0],
           );
@@ -311,7 +324,17 @@ export default class CraftLinkUI extends Plugin {
       'submit',
       () => {
         const value = this._urlInputValue().trim();
-        if (!this.textLinkOption || value === '') {
+        if (!this.textLinkOption) {
+          return;
+        }
+
+        // an empty address is only kept for a link that already had one (e.g. `mailto:`)
+        const oldHref = this.editor.commands.get('link').value ?? '';
+        const oldLink = this._parseTextLink(oldHref);
+        if (
+          value === '' &&
+          (oldLink.option !== this.textLinkOption || oldLink.address !== '')
+        ) {
           return;
         }
 
@@ -327,8 +350,6 @@ export default class CraftLinkUI extends Plugin {
         // link the new value without its prefix (e.g. an email address)
         const {displayedTextInputView} = formView;
         const displayedText = displayedTextInputView.fieldView.element.value;
-        const oldHref = this.editor.commands.get('link').value ?? '';
-        const oldLink = this._parseTextLink(oldHref);
         if (
           displayedTextInputView.isEnabled &&
           (displayedText === '' ||
@@ -433,15 +454,38 @@ export default class CraftLinkUI extends Plugin {
   _selectLinkType({linkOption, textLinkOption, handle}) {
     if (linkOption) {
       // an element type - show the modal
+      // (put a text link's prefix back in the URL input, so it isn't lost if the URL is used, e.g. by URL Suffix)
+      // (unless the author typed it, e.g. `mailto:anna@example.com`)
+      const value = this._urlInputValue().trim();
+      if (this.textLinkOption && value !== '') {
+        const {option} = this._parseTextLink(value);
+        this._linkUI.formView.urlInputView.fieldView.element.value =
+          option === this.textLinkOption
+            ? value
+            : this._textLinkPrefix() + value;
+      }
       this.textLinkOption = null;
       this._selectLinkTypeDropdownItem(linkOption.refHandle);
       this._showLinkTypeForm(linkOption);
     } else {
       // URL or a text link option (e.g. Email) - hide sites dropdown and show the URL input
-      if (this.textLinkOption !== (textLinkOption ?? null)) {
+      // (the menu hands back a copy of the option, so use ours - they're compared by identity)
+      const selectedOption =
+        this.textLinkOptions.find(
+          (option) => option.id === textLinkOption?.id,
+        ) ?? null;
+      if (this.textLinkOption !== selectedOption) {
         this.textLinkPrefix = null;
       }
-      this.textLinkOption = textLinkOption ?? null;
+      this.textLinkOption = selectedOption;
+      // hide the prefix again if the URL has this type's (e.g. after switching back from an element type)
+      const {option, prefix, address} = this._parseTextLink(
+        this._urlInputValue(),
+      );
+      if (option && option === this.textLinkOption) {
+        this._linkUI.formView.urlInputView.fieldView.element.value = address;
+        this.textLinkPrefix = prefix;
+      }
       this._selectLinkTypeDropdownItem(handle);
       this._showLinkTypeForm('default');
     }
@@ -470,6 +514,20 @@ export default class CraftLinkUI extends Plugin {
       }
     }
     return {option: null, prefix: null, address: value};
+  }
+
+  /**
+   * Returns whether a link target has been set: a URL, or the selected text link type
+   * of the link being edited, which may not have an address (e.g. `mailto:`).
+   */
+  _hasLinkTarget() {
+    if (this._urlInputValue().trim() !== '') {
+      return true;
+    }
+    const {option} = this._parseTextLink(
+      this.editor.commands.get('link').value ?? '',
+    );
+    return this.textLinkOption !== null && option === this.textLinkOption;
   }
 
   /**
@@ -548,7 +606,7 @@ export default class CraftLinkUI extends Plugin {
     if (linkOption === 'default') {
       this.elementInputView = urlInputView;
       urlInputView.fieldView.inputMode =
-        this.textLinkOption?.inputAttributes.inputmode ?? 'url';
+        this.textLinkOption?.inputAttributes?.inputmode ?? 'url';
       if (this.sitesView !== null) {
         if (this.sitesView?.siteDropdownView?.buttonView) {
           this.sitesView.siteDropdownView.buttonView.set('isVisible', false);
@@ -825,7 +883,7 @@ export default class CraftLinkUI extends Plugin {
             if (value !== oldValue && !value) {
               // if no link target has been set yet, don't write the suffix into the main URL field;
               // it'll get applied once the target is chosen
-              if (this._urlInputValue().trim() === '') {
+              if (!this._hasLinkTarget()) {
                 return;
               }
 
@@ -848,7 +906,7 @@ export default class CraftLinkUI extends Plugin {
           formView.urlInputView.fieldView,
           'change:isFocused',
           (ev, name, isFocused) => {
-            const urlIsEmpty = this._urlInputValue().trim() === '';
+            const urlIsEmpty = !this._hasLinkTarget();
             if (isFocused) {
               urlWasEmptyOnFocus = urlIsEmpty;
             }
@@ -938,15 +996,11 @@ export default class CraftLinkUI extends Plugin {
 
       return url.search + url.hash;
     } catch (e) {
-      // it might be a relative URL, and we still need to proceed
-      // get the path, query params and anchor
-      let [base, hash] = inputValue.split('#');
-      let [path, search] = base.split('?');
-
-      hash = hash ? '#' + hash : '';
-      search = search ? '?' + search : '';
-
-      return search + hash;
+      // it might be a relative URL (or a text link without its prefix, e.g. an email address),
+      // and we still need to proceed - get everything from the first ? or #
+      // (so later ones, e.g. in an SMS body, are kept)
+      const start = inputValue.search(/[?#]/);
+      return start === -1 ? '' : inputValue.slice(start);
     }
   }
 
