@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Uma chave de licença comercial do CKEditor. Se for deixada em branco, o CKEditor será utilizado sob a licença GPL.',
     'Add nested content' => 'Adicionar conteúdo aninhado',
-    'Advanced Link Fields' => 'Campos de ligação avançados',
     'Advanced' => 'Avançado',
     'An unknown error occurred.' => 'Ocorreu um erro desconhecido.',
     'Available Transforms' => 'Transformações disponíveis',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Ligação para um recurso',
     'Link to an entry' => 'Ligação para uma entrada',
     'Link to the current site' => 'Ligação para o site atual',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Este campo não permite ligações do tipo “{type}”.',
     'Links' => 'Ligações',
     'Nested entries' => 'Entradas aninhadas',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'Não existem ficheiros CSS em `config/craft/ckeditor/`.',

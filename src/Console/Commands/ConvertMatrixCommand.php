@@ -109,7 +109,9 @@ class ConvertMatrixCommand extends Command
             // copy over its settings
             $ckeField->toolbar = $htmlField->toolbar;
             $ckeField->headingLevels = $htmlField->headingLevels;
-            $ckeField->advancedLinkFields = $htmlField->advancedLinkFields;
+            $ckeField->linkSettingsTypes = $htmlField->linkSettingsTypes;
+            $ckeField->linkSettingsTypeSettings = $htmlField->linkSettingsTypeSettings;
+            $ckeField->linkSettingsAdvancedFields = $htmlField->linkSettingsAdvancedFields;
             $ckeField->options = $htmlField->options;
             $ckeField->js = $htmlField->js;
             $ckeField->css = $htmlField->css;

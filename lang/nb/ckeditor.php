@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'En kommersiell CKEditor-lisensnøkkel. Hvis feltet står tomt, brukes CKEditor under GPL-lisensen.',
     'Add nested content' => 'Legg til nestet innhold',
-    'Advanced Link Fields' => 'Avanserte lenkefelter',
     'Advanced' => 'Avansert',
     'An unknown error occurred.' => 'Det oppstod en ukjent feil.',
     'Available Transforms' => 'Tilgjengelige bildeomforminger',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Lenke til en fil',
     'Link to an entry' => 'Lenke til en artikkel',
     'Link to the current site' => 'Lenke til gjeldende nettsted',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Dette feltet tillater ikke lenker av typen «{type}».',
     'Links' => 'Lenker',
     'Nested entries' => 'Nestede artikler',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'Det finnes ingen CSS-filer i `config/craft/ckeditor/`.',

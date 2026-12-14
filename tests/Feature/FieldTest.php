@@ -4,13 +4,27 @@ declare(strict_types=1);
 
 use CraftCms\Ckeditor\Data\Entry as EntryChunk;
 use CraftCms\Ckeditor\Data\FieldData;
+use CraftCms\Ckeditor\Events\EditorConfigResolving;
 use CraftCms\Ckeditor\Events\HtmlSanitizerConfigResolving;
+use CraftCms\Ckeditor\Events\LinkOptionsResolving;
 use CraftCms\Ckeditor\Field;
+use CraftCms\Cms\Asset\Conditions\ViewableConditionRule;
+use CraftCms\Cms\Asset\Data\Volume;
+use CraftCms\Cms\Asset\Elements\Asset;
 use CraftCms\Cms\Element\Enums\PropagationMethod;
 use CraftCms\Cms\Entry\Elements\Entry;
+use CraftCms\Cms\Field\FieldContext;
+use CraftCms\Cms\Field\LinkTypes;
+use CraftCms\Cms\Field\LinkTypes\Sms;
+use CraftCms\Cms\Support\Facades\Deprecator;
 use CraftCms\Cms\Support\Facades\Elements;
+use CraftCms\Cms\Support\Facades\ElementSources;
 use CraftCms\Cms\Support\Facades\Fields;
 use CraftCms\Cms\Support\Facades\HtmlSanitizers;
+use CraftCms\Cms\Support\Facades\Volumes;
+use CraftCms\Cms\Ui\UiContext;
+use CraftCms\Cms\Ui\UiResolver;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
 
 it('normalizes values to field data', function () {
@@ -133,6 +147,223 @@ it('extends named sanitizers with the markup CKEditor needs', function () {
 
     expect($field->serializeValue($html, null))->toBe($html)
         ->and($dispatched)->toBeTrue();
+});
+
+it('offers the allowed link types, besides URL, in the field’s order', function (array $settings, array $expected) {
+    $linkOptions = null;
+    Event::listen(function (EditorConfigResolving $event) use (&$linkOptions) {
+        $linkOptions = $event->baseConfig['linkOptions'] ?? [];
+    });
+
+    createCkeditorField(['toolbar' => ['link'], ...$settings])
+        ->uiControl(new FieldContext('body'));
+
+    expect(array_column($linkOptions, 'id'))->toBe($expected);
+})->with([
+    'a new field' => [[], ['entry', 'asset']],
+    'some' => [['linkSettings' => ['types' => ['sms', 'url', 'email']]], ['sms', 'email']],
+    'only URL' => [['linkSettings' => ['types' => []]], []],
+]);
+
+it('keeps URL as the last link type', function (mixed $types, array $expected) {
+    $field = createCkeditorField(['toolbar' => ['link'], 'linkSettings' => ['types' => $types]]);
+
+    expect(Fields::getFieldById($field->id)->linkSettingsTypes)->toBe($expected);
+})->with([
+    'added' => [['tel', 'email'], ['tel', 'email', 'url']],
+    'moved' => [['url', 'tel'], ['tel', 'url']],
+    // an empty selection is posted as an empty string
+    'nothing else' => ['', ['url']],
+]);
+
+it('gives element link types their sources, criteria and condition', function () {
+    $linkOptions = null;
+    Event::listen(function (EditorConfigResolving $event) use (&$linkOptions) {
+        $linkOptions = $event->baseConfig['linkOptions'];
+    });
+
+    createCkeditorField([
+        'toolbar' => ['link'],
+        'linkSettings' => [
+            'types' => ['asset'],
+            'typeSettings' => ['asset' => ['sources' => ['volume:abc'], 'showUnpermittedVolumes' => true]],
+        ],
+    ])->uiControl(new FieldContext('body'));
+
+    expect($linkOptions[0])
+        ->toMatchArray([
+            'kind' => 'element',
+            'elementType' => Asset::class,
+            'refHandle' => 'asset',
+            'sources' => ['volume:abc'],
+            'criteria' => ['uploaderId' => null],
+            'condition' => null,
+        ])
+        ->not->toHaveKey('elementSelectConfig');
+});
+
+it('gives fields saved before they had link settings the links they offered', function (array $settings, array $types, ?array $assetSettings, bool $viewableAssetsOnly) {
+    // volumes are given by handle; only `public` has URLs
+    $uids = [];
+    foreach (['public' => true, 'private' => false] as $handle => $hasUrls) {
+        config()->set("filesystems.disks.ckeditor-$handle", ['driver' => 'local', 'root' => storage_path("framework/testing/ckeditor-$handle")]);
+        $volume = new Volume(['name' => ucfirst($handle), 'handle' => $handle, 'fsHandle' => "ckeditor-$handle", 'hasUrls' => $hasUrls]);
+        expect(Volumes::saveVolume($volume))->toBeTrue();
+        $uids[$handle] = $volume->uid;
+    }
+    if (is_array($settings['availableVolumes'] ?? null)) {
+        $settings['availableVolumes'] = array_map(fn (string $handle) => $uids[$handle], $settings['availableVolumes']);
+    }
+    if (isset($assetSettings['sources'])) {
+        $assetSettings['sources'] = array_map(fn (string $source) => isset($uids[$source]) ? 'volume:'.$uids[$source] : $source, $assetSettings['sources']);
+    }
+    ElementSources::saveSources(Asset::class, [['type' => 'custom', 'key' => 'custom:recent', 'label' => 'Recent']]);
+
+    $field = createCkeditorField(['toolbar' => ['link'], 'advancedLinkFields' => ['title', 'target'], ...$settings]);
+    $field = Fields::getFieldById($field->id);
+
+    expect($field->linkSettingsTypes)->toBe($types)
+        ->and($field->linkSettingsAdvancedFields)->toBe(['title', 'target'])
+        ->and($field->linkSettingsTypeSettings['entry'])->toBe(['showUnpermittedSections' => true])
+        ->and(array_column(Deprecator::getRequestLogs(), 'key'))->toContain('ckeditor.advancedLinkFields');
+
+    if ($assetSettings === null) {
+        expect($field->linkSettingsTypeSettings)->not->toHaveKey('asset');
+
+        return;
+    }
+
+    $asset = $field->linkSettingsTypeSettings['asset'];
+    expect(Arr::except($asset, 'selectionCondition'))->toMatchArray($assetSettings)
+        ->and(($asset['selectionCondition']['conditionRules']['rules'][0]['class'] ?? null) === ViewableConditionRule::class)
+        ->toBe($viewableAssetsOnly);
+})->with([
+    'all volumes' => [[], ['entry', 'asset', 'url'], ['showUnpermittedVolumes' => false], true],
+    // volumes without URLs are left out, as the field couldn’t link to their files; custom sources are kept
+    'some volumes, with unpermitted files' => [
+        ['availableVolumes' => ['private', 'public'], 'showUnpermittedVolumes' => true, 'showUnpermittedFiles' => true],
+        ['entry', 'asset', 'url'],
+        ['sources' => ['public', 'custom:recent'], 'showUnpermittedVolumes' => true],
+        false,
+    ],
+    'only volumes without URLs' => [['availableVolumes' => ['private']], ['entry', 'url'], null, false],
+    'no volumes' => [['availableVolumes' => null], ['entry', 'url'], null, false],
+]);
+
+it('keeps the deprecated advancedLinkFields property working', function () {
+    $field = createCkeditorField(['toolbar' => ['link']]);
+
+    $field->advancedLinkFields = ['title', 'target'];
+    $field->advancedLinkFields[] = 'rel';
+    unset($field->advancedLinkFields[0]);
+
+    expect(array_values($field->linkSettingsAdvancedFields))->toBe(['target', 'rel'])
+        ->and(array_values($field->advancedLinkFields))->toBe(['target', 'rel'])
+        ->and($field->getSettings())->not->toHaveKey('advancedLinkFields')
+        ->and(array_column(Deprecator::getRequestLogs(), 'key'))->toContain(Field::class.'::$advancedLinkFields');
+});
+
+it('ignores LinkOptionsResolving listeners, with a deprecation warning', function () {
+    $linkOptions = null;
+    Event::listen(function (LinkOptionsResolving $event) {
+        $event->linkOptions[] = ['label' => 'Products', 'elementType' => Entry::class];
+    });
+    Event::listen(function (EditorConfigResolving $event) use (&$linkOptions) {
+        $linkOptions = $event->baseConfig['linkOptions'] ?? [];
+    });
+
+    createCkeditorField(['toolbar' => ['link'], 'linkSettings' => ['types' => ['email']]])
+        ->uiControl(new FieldContext('body'));
+
+    expect(array_column($linkOptions, 'label'))->toBe(['Email'])
+        ->and(array_column(Deprecator::getRequestLogs(), 'key'))->toContain(LinkOptionsResolving::class);
+});
+
+it('keeps text links', function (array $types, string $href, string $expected) {
+    $field = createCkeditorField(['toolbar' => ['link'], 'linkSettings' => ['types' => $types]]);
+
+    $serialized = $field->serializeValue("<p><a href=\"$href\">Link</a></p>", null);
+
+    expect($serialized)->toBe("<p><a href=\"$expected\">Link</a></p>");
+})->with([
+    'email' => [['email'], 'mailto:anna@example.com?subject=Hi', 'mailto:anna@example.com?subject=Hi'],
+    'phone' => [['tel'], 'tel:+48123456789', 'tel:+48123456789'],
+    // spaces are replaced like Link fields do, as the sanitizer removes URLs with spaces
+    'phone with spaces' => [['tel'], 'tel:+48 123 456 789', 'tel:+48-123-456-789'],
+    'sms with spaces' => [['sms'], 'sms:+48 600 100 200', 'sms:+48-600-100-200'],
+    'sms' => [['sms'], 'sms:+48600100200', 'sms:+48600100200'],
+    'sms with a body' => [['sms'], 'sms:+48600100200?body=Hi%20there', 'sms:+48600100200?body=Hi%20there'],
+    // spaces in the query string are encoded, not replaced
+    'sms with spaces in its body' => [['sms'], 'sms:+48 600 100 200?body=Hi there', 'sms:+48-600-100-200?body=Hi%20there'],
+    'email with spaces in its subject' => [['email'], 'mailto:anna@example.com?subject=Hello there', 'mailto:anna@example.com?subject=Hello%20there'],
+    // whitespace around the value is trimmed, as the sanitizer removes such links
+    'phone with whitespace around it' => [['tel'], " tel:+48 123\n", 'tel:+48-123'],
+    // links of the types a field doesn’t allow are only blocked in the link form, so existing ones keep working
+    'sms when not allowed' => [['email'], 'sms:+48 600 100 200', 'sms:+48-600-100-200'],
+    'email when not allowed' => [[], 'mailto:anna@example.com', 'mailto:anna@example.com'],
+]);
+
+it('keeps text links whatever other attributes the link has', function (string $link) {
+    $field = createCkeditorField(['toolbar' => ['link'], 'linkSettings' => ['types' => ['tel']]]);
+
+    expect($field->serializeValue("<p>$link</p>", null))->toContain('href="tel:+48-123"');
+})->with([
+    'single-quoted' => ["<a href='tel:+48 123'>Call</a>"],
+    'after a value with `>`' => ['<a title="a > b" href="tel:+48 123">Call</a>'],
+    'before a value with `href=`' => ['<a href="tel:+48 123" title="see href=\'x\'">Call</a>'],
+    'before an attribute ending in `href`' => ['<a href="tel:+48 123" data-href="x">Call</a>'],
+    'after an attribute starting with `href`' => ['<a hreflang="pl" href="tel:+48 123">Call</a>'],
+]);
+
+it('leaves link markup inside attribute values alone', function () {
+    $field = createCkeditorField(['toolbar' => ['link'], 'linkSettings' => ['types' => ['tel']]]);
+
+    expect($field->serializeValue('<p title="Example: <a href=\'tel:+48 123\'>Call</a>">Text</p>', null))
+        ->toBe('<p title="Example: &lt;a href=&#039;tel:+48 123&#039;&gt;Call&lt;/a&gt;">Text</p>');
+});
+
+it('tells the editor which link schemes the field doesn’t allow', function () {
+    $config = null;
+    Event::listen(function (EditorConfigResolving $event) use (&$config) {
+        $config = $event->baseConfig;
+    });
+
+    // a type whose prefix has URL’s scheme doesn’t block it, as URL links are always allowed
+    $whatsApp = new class extends Sms
+    {
+        public static function id(): string
+        {
+            return 'whatsapp';
+        }
+
+        protected function urlPrefix(): string
+        {
+            return 'https://wa.me/';
+        }
+    };
+    app(LinkTypes::class)->register($whatsApp::class);
+
+    createCkeditorField(['toolbar' => ['link'], 'linkSettings' => ['types' => ['tel']]])
+        ->uiControl(new FieldContext('body'));
+
+    expect($config['disallowedLinkSchemes'])->toBe(['mailto' => 'Email', 'sms' => 'SMS']);
+});
+
+it('lists the link types besides URL in its settings, without a Label field setting', function () {
+    $field = createCkeditorField(['toolbar' => ['link'], 'linkSettings' => ['types' => ['tel', 'entry']]]);
+    $context = new UiContext(namespace: 'settings');
+    $payload = app(UiResolver::class)->resolve($field->settingsUi($context), $context);
+    $flatten = function (array $nodes) use (&$flatten): array {
+        return array_merge(...array_map(fn (array $node) => [$node, ...$flatten($node['children'] ?? [])], $nodes));
+    };
+    $controls = collect($flatten(array_map(fn ($node): array => $node->jsonSerialize(), $payload->nodes)))
+        ->pluck('control')->filter()->keyBy(fn (array $control): string => implode('.', $control['path']));
+    $types = array_column($controls['settings.linkSettings.types']['props']['options'], 'value');
+
+    expect(array_slice($types, 0, 2))->toBe(['tel', 'entry'])
+        ->and($types)->not->toContain('url')
+        ->and($controls->keys())->not->toContain('settings.linkSettings.showLabelField')
+        ->and($controls->keys()->filter(fn (string $path) => str_starts_with($path, 'settings.linkSettings.typeSettings.url')))->toBeEmpty();
 });
 
 it('preserves page breaks', function () {

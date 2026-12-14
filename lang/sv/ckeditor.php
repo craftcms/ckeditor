@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'En kommersiell CKEditor-licensnyckel. Om fältet lämnas tomt används CKEditor under GPL-licensen.',
     'Add nested content' => 'Lägg till inbäddat innehåll',
-    'Advanced Link Fields' => 'Avancerade länkfält',
     'Advanced' => 'Avancerat',
     'An unknown error occurred.' => 'Ett okänt fel uppstod.',
     'Available Transforms' => 'Tillgängliga omvandlingar',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Länka till en mediefil',
     'Link to an entry' => 'Länka till ett inlägg',
     'Link to the current site' => 'Länka till den aktuella webbplatsen',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Det här fältet tillåter inte länkar av typen ”{type}”.',
     'Links' => 'Länkar',
     'Nested entries' => 'Inbäddade inlägg',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'Det finns inga CSS-filer i `config/craft/ckeditor/`.',

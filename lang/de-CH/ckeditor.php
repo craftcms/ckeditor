@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Ein kommerzieller CKEditor-Lizenzschlüssel. Wenn das Feld leer bleibt, wird CKEditor unter der GPL-Lizenz verwendet.',
     'Add nested content' => 'Verschachtelten Inhalt hinzufügen',
-    'Advanced Link Fields' => 'Erweiterte Link-Felder',
     'Advanced' => 'Erweitert',
     'An unknown error occurred.' => 'Ein unbekannter Fehler ist aufgetreten.',
     'Available Transforms' => 'Verfügbare Transformationen',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Link zu einer Datei',
     'Link to an entry' => 'Link zu einem Eintrag',
     'Link to the current site' => 'Link zur aktuellen Website',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Dieses Feld erlaubt keine Links vom Typ «{type}».',
     'Links' => 'Links',
     'Nested entries' => 'Verschachtelte Einträge',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'In `config/craft/ckeditor/` sind keine CSS-Dateien vorhanden.',

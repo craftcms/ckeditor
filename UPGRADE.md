@@ -85,7 +85,7 @@ CKEditor’s Yii-style events were replaced by Laravel event classes. There is n
 | Before | After |
 | --- | --- |
 | `craft\ckeditor\Field::EVENT_MODIFY_CONFIG` (`craft\ckeditor\events\ModifyConfigEvent`) | `CraftCms\Ckeditor\Events\EditorConfigResolving` |
-| `craft\ckeditor\Field::EVENT_DEFINE_LINK_OPTIONS` (`craft\ckeditor\events\DefineLinkOptionsEvent`) | `CraftCms\Ckeditor\Events\LinkOptionsResolving` |
+| `craft\ckeditor\Field::EVENT_DEFINE_LINK_OPTIONS` (`craft\ckeditor\events\DefineLinkOptionsEvent`) | Removed. Register a link type with `CraftCms\Cms\Field\LinkTypes` instead (see [Link types](#link-types)). |
 | `craft\ckeditor\Field::EVENT_MODIFY_PURIFIER_CONFIG` (`craft\htmlfield\events\ModifyPurifierConfigEvent`) | `CraftCms\Ckeditor\Events\HtmlSanitizerConfigResolving` (see [HTML sanitizing](#html-sanitizing)) |
 
 Before:
@@ -112,21 +112,38 @@ After:
 
 ```php
 use CraftCms\Ckeditor\Events\EditorConfigResolving;
-use CraftCms\Ckeditor\Events\LinkOptionsResolving;
 use Illuminate\Support\Facades\Event;
 
 Event::listen(function(EditorConfigResolving $event): void {
     // $event->field, $event->element, $event->baseConfig and $event->toolbar
     $event->toolbar[] = 'underline';
 });
+```
 
-Event::listen(function(LinkOptionsResolving $event): void {
-    // $event->field, $event->element and $event->linkOptions
-    $event->linkOptions[] = [
-        'label' => 'Products',
-        'elementType' => Product::class,
-    ];
-});
+### Link types
+
+CKEditor fields now have the same link settings as Link and Markdown fields, in a “Links” settings group:
+
+- “Allowed Link Types” chooses which link types each field offers, and in which order. It lists the types registered with Craft’s `CraftCms\Cms\Field\LinkTypes` registry: entries, assets, email, phone and SMS, plus categories when `craftcms/yii2-adapter` is installed. URL links are always available, after the other types, so URL isn’t listed.
+- Each element link type has its own sources and “Selectable {Type} Condition” setting. Asset link sources no longer follow the field’s “Available Volumes”, which now only apply to images.
+- “Advanced Fields” replaces “Advanced Link Fields”.
+
+Fields saved before these settings existed get settings that offer the links they did before: entries from all sections, categories when they exist, and assets from the field’s available volumes, limited to files the author can view unless “Show unpermitted files” was on. `Field::$advancedLinkFields` is deprecated; use `$linkSettingsAdvancedFields`, alongside `$linkSettingsTypes` and `$linkSettingsTypeSettings`.
+
+The link form doesn’t let authors add or change links of the types a field doesn’t allow, but existing ones keep working.
+
+To add a link type, register it with the registry instead of listening for `EVENT_DEFINE_LINK_OPTIONS`. Admins then choose which fields offer it, as they do for Link fields. Element link types extend `CraftCms\Cms\Field\LinkTypes\BaseElementLinkType`, and text link types (such as email addresses) extend `CraftCms\Cms\Field\LinkTypes\BaseTextLinkType`.
+
+```php
+use CraftCms\Cms\Field\LinkTypes;
+
+public function boot(LinkTypes $linkTypes): void
+{
+    // ProductLinkType extends BaseElementLinkType.
+    // A text link type (BaseTextLinkType) needs a URL prefix with a scheme, such as `skype:`,
+    // so the field’s HTML sanitizer allows that scheme. Prefixes without one, such as `www.`, add no scheme.
+    $linkTypes->register(ProductLinkType::class);
+}
 ```
 
 ### GraphQL

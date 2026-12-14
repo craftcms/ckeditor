@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'کلید لایسنس تجاری CKEditor. اگر خالی بماند، CKEditor تحت لایسنس GPL استفاده خواهد شد.',
     'Add nested content' => 'افزودن محتوای تودرتو',
-    'Advanced Link Fields' => 'فیلدهای پیشرفته پیوند',
     'Advanced' => 'پیشرفته',
     'An unknown error occurred.' => 'خطای ناشناخته‌ای رخ داد.',
     'Available Transforms' => 'تغییر شکل‌های در دسترس',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'پیوند به یک فایل پروژه',
     'Link to an entry' => 'پیوند به یک محتوا',
     'Link to the current site' => 'پیوند به سایت فعلی',
+    'Links of type “{type}” aren’t allowed in this field.' => 'این فیلد اجازهٔ پیوندهای از نوع «{type}» را نمی‌دهد.',
     'Links' => 'پیوندها',
     'Nested entries' => 'ورودی‌های تودرتو',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'هیچ فایل CSS در `config/craft/ckeditor/` وجود ندارد.',

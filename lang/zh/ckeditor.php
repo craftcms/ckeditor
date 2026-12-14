@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'CKEditor 商业许可证密钥。如果留空，CKEditor 将在 GPL 许可证下使用。',
     'Add nested content' => '添加嵌套内容',
-    'Advanced Link Fields' => '高级链接字段',
     'Advanced' => '高级选项',
     'An unknown error occurred.' => '发生未知错误。',
     'Available Transforms' => '可用转换',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => '链接到资源',
     'Link to an entry' => '链接到条目',
     'Link to the current site' => '链接到当前站点',
+    'Links of type “{type}” aren’t allowed in this field.' => '此字段不允许“{type}”类型的链接。',
     'Links' => '链接',
     'Nested entries' => '嵌套条目',
     'No CSS files exist within `config/craft/ckeditor/`.' => '`config/craft/ckeditor/` 中不存在 CSS 文件。',

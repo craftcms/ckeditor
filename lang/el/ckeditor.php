@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Εμπορικό κλειδί άδειας CKEditor. Αν μείνει κενό, το CKEditor θα χρησιμοποιείται με την άδεια GPL.',
     'Add nested content' => 'Προσθήκη ένθετου περιεχομένου',
-    'Advanced Link Fields' => 'Προχωρημένα πεδία συνδέσμων',
     'Advanced' => 'Προχωρημένα',
     'An unknown error occurred.' => 'Παρουσιάστηκε άγνωστο σφάλμα.',
     'Available Transforms' => 'Διαθέσιμοι μετασχηματισμοί',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Σύνδεσμος σε αρχείο',
     'Link to an entry' => 'Σύνδεσμος σε καταχώρηση',
     'Link to the current site' => 'Σύνδεσμος στον τρέχοντα ιστότοπο',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Αυτό το πεδίο δεν επιτρέπει συνδέσμους τύπου «{type}».',
     'Links' => 'Σύνδεσμοι',
     'Nested entries' => 'Ένθετες καταχωρήσεις',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'Δεν υπάρχουν αρχεία CSS μέσα στο `config/craft/ckeditor/`.',

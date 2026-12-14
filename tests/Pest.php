@@ -80,8 +80,10 @@ function createEntryType(string $handle, array $fields = []): EntryType
 
 /**
  * Creates and saves a channel section for the given entry type, enabled for every site.
+ *
+ * @param  array  $siteSettings  Settings for every site, such as `hasUrls` and `uriFormat`
  */
-function createSection(EntryType $entryType, string $handle = 'pages'): Section
+function createSection(EntryType $entryType, string $handle = 'pages', array $siteSettings = []): Section
 {
     $section = new Section([
         'name' => Str::title($handle),
@@ -89,7 +91,7 @@ function createSection(EntryType $entryType, string $handle = 'pages'): Section
         'type' => SectionType::Channel,
         'entryTypes' => [$entryType->id],
         'siteSettings' => Sites::getAllSites()
-            ->map(fn (Site $site) => new SectionSiteSettings(['siteId' => $site->id]))
+            ->map(fn (Site $site) => new SectionSiteSettings(['siteId' => $site->id, ...$siteSettings]))
             ->values()
             ->all(),
     ]);

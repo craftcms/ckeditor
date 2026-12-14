@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => '商用のCKEditorライセンスキー。空欄の場合、CKEditorはGPLライセンスの下で使用されます。',
     'Add nested content' => 'ネストされたコンテンツを追加',
-    'Advanced Link Fields' => 'リンクの詳細フィールド',
     'Advanced' => '高度',
     'An unknown error occurred.' => '不明なエラーが発生しました。',
     'Available Transforms' => '利用可能な変換',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'アセットへのリンク',
     'Link to an entry' => 'エントリへのリンク',
     'Link to the current site' => '現在のサイトへのリンク',
+    'Links of type “{type}” aren’t allowed in this field.' => 'このフィールドでは「{type}」タイプのリンクを使用できません。',
     'Links' => 'リンク',
     'Nested entries' => 'ネストされたエントリ',
     'No CSS files exist within `config/craft/ckeditor/`.' => '`config/craft/ckeditor/` 内にCSSファイルがありません。',
