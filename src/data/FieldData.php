@@ -23,6 +23,7 @@ use Embed\Extractor;
 use Embed\Http\Crawler;
 use Illuminate\Support\Collection;
 use IteratorAggregate;
+use SplDoublyLinkedList;
 use Throwable;
 use Traversable;
 use Twig\Markup as TwigMarkup;
@@ -36,12 +37,15 @@ use Twig\Markup as TwigMarkup;
 class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
 {
     /**
-     * @var Collection<BaseChunk>
+     * Stores the owner element (index 0) and parsed chunks (index 1) inside an SplDoublyLinkedList
+     * so PHP’s == / != comparison does not recurse into them (Element -> FieldData -> Element,
+     * Entry chunk -> FieldData, or nested Entry -> owner).
+     *
+     * @var SplDoublyLinkedList<ElementInterface|Collection<BaseChunk>|null>
      */
-    private Collection $chunks;
+    private SplDoublyLinkedList $state;
     private bool $loadedEntries = false;
     private bool $rendered = false;
-    private ?ElementInterface $owner = null;
 
     /**
      * @inheritdoc
@@ -51,6 +55,8 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
     {
         $this->rawContent = $content;
         $this->siteId = $siteId;
+
+        $this->initState();
 
         // Initialize Twig\Markup's properties, as Twig's escaper may read them before the content is rendered
         TwigMarkup::__construct('', Craft::$app->charset);
@@ -98,7 +104,7 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
      */
     public function setOwner(ElementInterface $owner): void
     {
-        $this->owner = $owner;
+        $this->state[0] = $owner;
     }
 
     /**
@@ -110,8 +116,20 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
      */
     public function __sleep(): array
     {
-        $exclude = array_map(fn(string $name) => "\0" . self::class . "\0$name", ['owner', 'chunks', 'loadedEntries']);
+        $exclude = array_map(fn(string $name) => "\0" . self::class . "\0$name", ['state', 'loadedEntries']);
         return array_values(array_diff(array_keys((array)$this), $exclude));
+    }
+
+    public function __wakeup(): void
+    {
+        $this->initState();
+    }
+
+    private function initState(): void
+    {
+        $this->state = new SplDoublyLinkedList();
+        $this->state->push(null); // 0: owner
+        $this->state->push(null); // 1: chunks
     }
 
     public function getIterator(): Traversable
@@ -139,21 +157,23 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
     public function getChunks(bool $enabledEntriesOnly = true): Collection
     {
         $this->parse();
+        /** @var Collection<BaseChunk> $chunks */
+        $chunks = $this->state[1];
 
         if ($enabledEntriesOnly) {
             $this->loadEntries();
-            return $this->chunks->filter(fn(BaseChunk $chunk) => (
+            return $chunks->filter(fn(BaseChunk $chunk) => (
                 !$chunk instanceof Entry ||
                 $chunk->getEntry()?->getStatus() === EntryElement::STATUS_LIVE
             ));
         }
 
-        return $this->chunks;
+        return $chunks;
     }
 
     private function parse(): void
     {
-        if (isset($this->chunks)) {
+        if ($this->state[1] !== null) {
             return;
         }
 
@@ -166,7 +186,8 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
             $content = $this->parseEmbeds($content);
         }
 
-        $this->chunks = Collection::make();
+        $chunks = Collection::make();
+        $this->state[1] = $chunks;
         $offset = 0;
 
         while (($pos = stripos($content, '<craft-entry', $offset)) !== false) {
@@ -179,7 +200,7 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
 
             $attributes = Html::parseTagAttributes($content, $pos);
             if (!empty($attributes['data']['entry-id'])) {
-                $this->chunks->push(new Entry($attributes['data']['entry-id'], $this));
+                $chunks->push(new Entry($attributes['data']['entry-id'], $this));
             }
 
             $offset = $gtPos + 1;
@@ -244,12 +265,14 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
             return;
         }
 
-        $lastChunk = $this->chunks->last();
+        /** @var Collection<BaseChunk> $chunks */
+        $chunks = $this->state[1];
+        $lastChunk = $chunks->last();
 
         if ($lastChunk instanceof Markup) {
             $lastChunk->rawHtml .= $content;
         } else {
-            $this->chunks->push(new Markup($content, $this->siteId));
+            $chunks->push(new Markup($content, $this->siteId));
         }
     }
 
@@ -262,7 +285,9 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
     public function getEntries(): EntryQuery
     {
         $this->parse();
-        $entryChunks = $this->chunks->filter(fn(BaseChunk $chunk) => $chunk instanceof Entry);
+        /** @var Collection<BaseChunk> $chunks */
+        $chunks = $this->state[1];
+        $entryChunks = $chunks->filter(fn(BaseChunk $chunk) => $chunk instanceof Entry);
         $entryIds = $entryChunks->map(fn(Entry $chunk) => $chunk->entryId)->all();
         $query = EntryElement::find();
 
@@ -291,12 +316,17 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
             return;
         }
 
-        $entryChunks = $this->chunks->filter(fn(BaseChunk $chunk) => $chunk instanceof Entry);
+        $this->parse();
+        /** @var Collection<BaseChunk> $chunks */
+        $chunks = $this->state[1];
+        $entryChunks = $chunks->filter(fn(BaseChunk $chunk) => $chunk instanceof Entry);
         if ($entryChunks->isNotEmpty()) {
+            /** @var ElementInterface|null $owner */
+            $owner = $this->state[0];
             // owner() also sets the query's site to the owner's, so skip it if setSiteId() changed the site
-            if (isset($this->owner->id) && $this->owner->siteId === $this->siteId) {
+            if (isset($owner->id) && $owner->siteId === $this->siteId) {
                 // Pass the owner along so the nested entries don't each query for it
-                $entries = $this->getEntries()->owner($this->owner)->indexBy('id')->all();
+                $entries = $this->getEntries()->owner($owner)->indexBy('id')->all();
 
                 // Content saved outside of Craft can reference entries the owner doesn't own
                 $missingIds = $entryChunks
