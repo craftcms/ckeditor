@@ -111,6 +111,32 @@ class FieldDataTest extends Unit
         self::assertSame(json_encode('<p>Before</p><p>After</p>'), json_encode($value));
     }
 
+    public function testComparesFieldValuesAcrossOwners(): void
+    {
+        $nested = $this->createNestedEntry($this->owner, $this->field, $this->nestedEntryType, 'A quote');
+
+        $first = $this->bodyWithNestedEntries($nested);
+        $secondOwner = Entry::find()->id($this->owner->id)->one();
+        $second = $secondOwner->getFieldValue('body');
+
+        self::assertTrue($first == $second);
+        self::assertFalse($first != $second);
+
+        // Rendering and iterating populates parsed chunks and loads nested entries with their owner
+        self::assertSame((string)$first, (string)$second);
+        self::assertCount(3, iterator_to_array($first));
+        self::assertCount(3, iterator_to_array($second));
+
+        self::assertTrue($first == $second);
+        self::assertFalse($first != $second);
+
+        $other = new FieldData('<p>Different</p>', Craft::$app->getSites()->getPrimarySite()->id, $this->field);
+        $other->setOwner($this->owner);
+
+        self::assertFalse($first == $other);
+        self::assertTrue($first != $other);
+    }
+
     /**
      * Saves the owner with the given nested entries placed between two paragraphs, and returns its field value.
      */
