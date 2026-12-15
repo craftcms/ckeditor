@@ -10,6 +10,11 @@ import {Command} from 'ckeditor5';
  * The transform image command.
  */
 export default class ImageEditorCommand extends Command {
+  /**
+   * When each asset was last saved from the Image Editor, by asset ID.
+   */
+  revisions = new Map();
+
   refresh() {
     const element = this._element();
     const srcInfo = this._srcInfo(element);
@@ -145,7 +150,7 @@ export default class ImageEditorCommand extends Command {
   async _updateImage(image, url) {
     // The URL is often the same as before the edit, such as when revAssetUrls is off
     // or a plugin builds the URL. Refetch it into the browser cache, so the image
-    // shows the new file without a cache-busting param that would get saved in the content.
+    // shows the new file after the page reloads too.
     await fetch(url, {
       cache: 'reload',
       mode: 'no-cors',
@@ -158,11 +163,15 @@ export default class ImageEditorCommand extends Command {
       newSrc += ':transform:' + image.srcInfo.transform;
     }
 
+    // Firefox keeps showing its in-memory copy of an image URL, so the editing view
+    // gets a URL with this revision in it (see ImageEditorEditing)
+    this.revisions.set(image.srcInfo.assetId, Date.now());
+
     this.editor.model.change((writer) => {
       writer.setAttribute('src', newSrc, image.element);
     });
 
-    // Render the image again even if its src didn’t change, so the browser loads the new file
+    // Render the image again even if its src didn’t change, so it gets the new revision
     this.editor.editing.reconvertItem(image.element);
   }
 
