@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Komerčný licenčný kľúč pre CKEditor. Ak zostane prázdny, CKEditor sa bude používať v rámci licencie GPL.',
     'Add nested content' => 'Pridať vnorený obsah',
-    'Advanced Link Fields' => 'Pokročilé polia odkazov',
     'Advanced' => 'Rozšírené',
     'An unknown error occurred.' => 'Došlo k neznámej chybe.',
     'Available Transforms' => 'Dostupné transformácie',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Odkaz na súbor',
     'Link to an entry' => 'Odkaz na záznam',
     'Link to the current site' => 'Odkaz na aktuálny web',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Toto pole nepovoľuje odkazy typu „{type}“.',
     'Links' => 'Odkazy',
     'Nested entries' => 'Vnorené záznamy',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'V priečinku `config/craft/ckeditor/` neexistujú žiadne súbory CSS.',
@@ -82,6 +82,7 @@ return [
     '{num, number} {num, plural, =1{character} other{characters}}' => '{num, number} {num, plural, =1{znak} few{znaky} many{znaku} other{znakov}}',
     '{num, number} {num, plural, =1{word} other{words}}' => '{num, number} {num, plural, =1{slovo} few{slová} many{slova} other{slov}}',
     '“+” Button Tooltip' => 'Popis tlačidla „+“',
+    'Advanced Link Fields' => 'Pokročilé polia odkazov',
     'Available Volumes' => 'Dostupné zväzky',
     'Choose a CSS file within `config/ckeditor/`.' => 'Vyberte súbor CSS v priečinku `config/ckeditor/`.',
     'Choose a JS/JSON file within `config/ckeditor/`.' => 'Vyberte súbor JS/JSON v priečinku `config/ckeditor/`.',

@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Kunci lisensi komersial CKEditor. Jika dibiarkan kosong, CKEditor akan digunakan di bawah lisensi GPL.',
     'Add nested content' => 'Tambahkan konten bersarang',
-    'Advanced Link Fields' => 'Bidang Tautan Lanjutan',
     'Advanced' => 'Lanjutan',
     'An unknown error occurred.' => 'Terjadi kesalahan yang tidak diketahui.',
     'Available Transforms' => 'Transformasi yang Tersedia',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Tautkan ke aset',
     'Link to an entry' => 'Tautkan ke entri',
     'Link to the current site' => 'Tautkan ke situs saat ini',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Bidang ini tidak mengizinkan tautan berjenis “{type}”.',
     'Links' => 'Tautan',
     'Nested entries' => 'Entri bersarang',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'Tidak ada berkas CSS di dalam `config/craft/ckeditor/`.',
@@ -82,6 +82,7 @@ return [
     '{num, number} {num, plural, =1{character} other{characters}}' => '{num, number} {num, plural, =1{karakter} other{karakter}}',
     '{num, number} {num, plural, =1{word} other{words}}' => '{num, number} {num, plural, =1{kata} other{kata}}',
     '“+” Button Tooltip' => 'Tooltip Tombol “+”',
+    'Advanced Link Fields' => 'Bidang Tautan Lanjutan',
     'Available Volumes' => 'Volume yang Tersedia',
     'Choose a CSS file within `config/ckeditor/`.' => 'Pilih berkas CSS di dalam `config/ckeditor/`.',
     'Choose a JS/JSON file within `config/ckeditor/`.' => 'Pilih berkas JS/JSON di dalam `config/ckeditor/`.',

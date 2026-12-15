@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'En kommersiell CKEditor-lisensnøkkel. Hvis feltet står tomt, brukes CKEditor under GPL-lisensen.',
     'Add nested content' => 'Legg til nestet innhold',
-    'Advanced Link Fields' => 'Avanserte lenkefelter',
     'Advanced' => 'Avansert',
     'An unknown error occurred.' => 'Det oppstod en ukjent feil.',
     'Available Transforms' => 'Tilgjengelige bildeomforminger',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Lenke til en fil',
     'Link to an entry' => 'Lenke til en artikkel',
     'Link to the current site' => 'Lenke til gjeldende nettsted',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Dette feltet tillater ikke lenker av typen «{type}».',
     'Links' => 'Lenker',
     'Nested entries' => 'Nestede artikler',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'Det finnes ingen CSS-filer i `config/craft/ckeditor/`.',
@@ -82,6 +82,7 @@ return [
     '{num, number} {num, plural, =1{character} other{characters}}' => '{num, number} {num, plural, =1{tegn} other{tegn}}',
     '{num, number} {num, plural, =1{word} other{words}}' => '{num, number} {num, plural, =1{ord} other{ord}}',
     '“+” Button Tooltip' => 'Verktøytips for «+»-knappen',
+    'Advanced Link Fields' => 'Avanserte lenkefelter',
     'Available Volumes' => 'Tilgjengelige volumer',
     'Choose a CSS file within `config/ckeditor/`.' => 'Velg en CSS-fil i `config/ckeditor/`.',
     'Choose a JS/JSON file within `config/ckeditor/`.' => 'Velg en JS/JSON-fil i `config/ckeditor/`.',

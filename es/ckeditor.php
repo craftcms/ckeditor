@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Una clave de licencia comercial de CKEditor. Si se deja en blanco, CKEditor se usará bajo la licencia GPL.',
     'Add nested content' => 'Añadir contenido anidado',
-    'Advanced Link Fields' => 'Campos de enlace avanzados',
     'Advanced' => 'Avanzado',
     'An unknown error occurred.' => 'Se ha producido un error desconocido.',
     'Available Transforms' => 'Transformaciones disponibles',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Enlace a un activo',
     'Link to an entry' => 'Enlace a una entrada',
     'Link to the current site' => 'Enlace al sitio actual',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Este campo no admite enlaces de tipo “{type}”.',
     'Links' => 'Enlaces',
     'Nested entries' => 'Entradas anidadas',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'No existe ningún archivo CSS dentro de `config/craft/ckeditor/`.',
@@ -82,6 +82,7 @@ return [
     '{num, number} {num, plural, =1{character} other{characters}}' => '{num, number} {num, plural, =1{carácter} other{caracteres}}',
     '{num, number} {num, plural, =1{word} other{words}}' => '{num, number} {num, plural, =1{palabra} other{palabras}}',
     '“+” Button Tooltip' => 'Información sobre herramientas del botón “+”',
+    'Advanced Link Fields' => 'Campos de enlace avanzados',
     'Available Volumes' => 'Volúmenes disponibles',
     'Choose a CSS file within `config/ckeditor/`.' => 'Elige un archivo CSS dentro de `config/ckeditor/`.',
     'Choose a JS/JSON file within `config/ckeditor/`.' => 'Elige un archivo JS/JSON dentro de `config/ckeditor/`.',

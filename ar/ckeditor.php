@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'مفتاح ترخيص CKEditor تجاري. إذا تُرك فارغًا، فسيُستخدم CKEditor بموجب ترخيص GPL.',
     'Add nested content' => 'إضافة محتوى متداخل',
-    'Advanced Link Fields' => 'حقول الروابط المتقدمة',
     'Advanced' => 'متقدم',
     'An unknown error occurred.' => 'حدث خطأ غير معروف.',
     'Available Transforms' => 'التحويلات المتاحة',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'رابط إلى أصل',
     'Link to an entry' => 'رابط إلى إدخال',
     'Link to the current site' => 'رابط إلى الموقع الحالي',
+    'Links of type “{type}” aren’t allowed in this field.' => 'لا يسمح هذا الحقل بالروابط من نوع “{type}”.',
     'Links' => 'الروابط',
     'Nested entries' => 'الإدخالات المتداخلة',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'لا توجد ملفات CSS داخل `config/craft/ckeditor/`.',
@@ -82,6 +82,7 @@ return [
     '{num, number} {num, plural, =1{character} other{characters}}' => '{num, number} {num, plural, =1{حرف} few{أحرف} many{حرفًا} other{حرف}}',
     '{num, number} {num, plural, =1{word} other{words}}' => '{num, number} {num, plural, =1{كلمة} few{كلمات} many{كلمة} other{كلمة}}',
     '“+” Button Tooltip' => 'تلميح زر “+”',
+    'Advanced Link Fields' => 'حقول الروابط المتقدمة',
     'Available Volumes' => 'وحدات التخزين المتاحة',
     'Choose a CSS file within `config/ckeditor/`.' => 'اختر ملف CSS داخل `config/ckeditor/`.',
     'Choose a JS/JSON file within `config/ckeditor/`.' => 'اختر ملف JS/JSON داخل `config/ckeditor/`.',

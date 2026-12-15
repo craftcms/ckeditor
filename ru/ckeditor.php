@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Коммерческий лицензионный ключ CKEditor. Если оставить поле пустым, CKEditor будет использоваться по лицензии GPL.',
     'Add nested content' => 'Добавить вложенное содержимое',
-    'Advanced Link Fields' => 'Расширенные поля ссылок',
     'Advanced' => 'Расширенные',
     'An unknown error occurred.' => 'Произошла неизвестная ошибка.',
     'Available Transforms' => 'Доступные преобразования',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Ссылка на ресурс',
     'Link to an entry' => 'Ссылка на запись',
     'Link to the current site' => 'Ссылка на текущий сайт',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Это поле не допускает ссылки типа «{type}».',
     'Links' => 'Ссылки',
     'Nested entries' => 'Вложенные записи',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'В `config/craft/ckeditor/` нет файлов CSS.',
@@ -82,6 +82,7 @@ return [
     '{num, number} {num, plural, =1{character} other{characters}}' => '{num, number} {num, plural, =1{символ} one{символ} few{символа} many{символов} other{символа}}',
     '{num, number} {num, plural, =1{word} other{words}}' => '{num, number} {num, plural, =1{слово} one{слово} few{слова} many{слов} other{слова}}',
     '“+” Button Tooltip' => 'Подсказка кнопки «+»',
+    'Advanced Link Fields' => 'Расширенные поля ссылок',
     'Available Volumes' => 'Доступные тома',
     'Choose a CSS file within `config/ckeditor/`.' => 'Выберите CSS-файл в `config/ckeditor/`.',
     'Choose a JS/JSON file within `config/ckeditor/`.' => 'Выберите файл JS/JSON в `config/ckeditor/`.',

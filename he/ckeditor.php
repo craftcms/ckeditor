@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'מפתח רישיון מסחרי של CKEditor. אם יישאר ריק, CKEditor ישמש תחת רישיון GPL.',
     'Add nested content' => 'הוסף תוכן מקונן',
-    'Advanced Link Fields' => 'שדות קישור מתקדמים',
     'Advanced' => 'מתקדם',
     'An unknown error occurred.' => 'אירעה שגיאה לא ידועה.',
     'Available Transforms' => 'שינויי צורה זמינים',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'קישור לנכס',
     'Link to an entry' => 'קישור לרשומה',
     'Link to the current site' => 'קישור לאתר הנוכחי',
+    'Links of type “{type}” aren’t allowed in this field.' => 'שדה זה אינו מאפשר קישורים מסוג “{type}”.',
     'Links' => 'קישורים',
     'Nested entries' => 'רשומות מקוננות',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'לא קיימים קבצי CSS בתוך `config/craft/ckeditor/`.',
@@ -82,6 +82,7 @@ return [
     '{num, number} {num, plural, =1{character} other{characters}}' => '{num, number} {num, plural, =1{תו} other{תווים}}',
     '{num, number} {num, plural, =1{word} other{words}}' => '{num, number} {num, plural, =1{מילה} other{מילים}}',
     '“+” Button Tooltip' => 'תיאור הכלי של כפתור “+”',
+    'Advanced Link Fields' => 'שדות קישור מתקדמים',
     'Available Volumes' => 'אמצעי אחסון זמינים',
     'Choose a CSS file within `config/ckeditor/`.' => 'בחר קובץ CSS בתוך `config/ckeditor/`.',
     'Choose a JS/JSON file within `config/ckeditor/`.' => 'בחר קובץ JS/JSON בתוך `config/ckeditor/`.',

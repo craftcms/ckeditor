@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Viðskiptaleyfislykill fyrir CKEditor. Ef þetta er skilið eftir autt verður CKEditor notað samkvæmt GPL-leyfinu.',
     'Add nested content' => 'Bæta við hreiðruðu efni',
-    'Advanced Link Fields' => 'Ítarlegir tenglareitir',
     'Advanced' => 'Ítarlegri',
     'An unknown error occurred.' => 'Óþekkt villa kom upp.',
     'Available Transforms' => 'Tiltækar myndbreytingar',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Tengill á skrá',
     'Link to an entry' => 'Tengill á færslu',
     'Link to the current site' => 'Tengill á núverandi síðu',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Þessi reitur leyfir ekki tengla af tegundinni „{type}“.',
     'Links' => 'Tenglar',
     'Nested entries' => 'Hreiðraðar færslur',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'Engar CSS-skrár eru til í `config/craft/ckeditor/`.',
@@ -82,6 +82,7 @@ return [
     '{num, number} {num, plural, =1{character} other{characters}}' => '{num, number} {num, plural, =1{stafur} one{stafur} other{stafir}}',
     '{num, number} {num, plural, =1{word} other{words}}' => '{num, number} {num, plural, =1{orð} other{orð}}',
     '“+” Button Tooltip' => 'Verkfæraábending „+“-hnapps',
+    'Advanced Link Fields' => 'Ítarlegir tenglareitir',
     'Available Volumes' => 'Tiltæk söfn',
     'Choose a CSS file within `config/ckeditor/`.' => 'Veldu CSS-skrá í `config/ckeditor/`.',
     'Choose a JS/JSON file within `config/ckeditor/`.' => 'Veldu JS/JSON-skrá í `config/ckeditor/`.',

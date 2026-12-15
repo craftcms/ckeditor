@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Εμπορικό κλειδί άδειας CKEditor. Αν μείνει κενό, το CKEditor θα χρησιμοποιείται με την άδεια GPL.',
     'Add nested content' => 'Προσθήκη ένθετου περιεχομένου',
-    'Advanced Link Fields' => 'Προχωρημένα πεδία συνδέσμων',
     'Advanced' => 'Προχωρημένα',
     'An unknown error occurred.' => 'Παρουσιάστηκε άγνωστο σφάλμα.',
     'Available Transforms' => 'Διαθέσιμοι μετασχηματισμοί',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Σύνδεσμος σε αρχείο',
     'Link to an entry' => 'Σύνδεσμος σε καταχώρηση',
     'Link to the current site' => 'Σύνδεσμος στον τρέχοντα ιστότοπο',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Αυτό το πεδίο δεν επιτρέπει συνδέσμους τύπου «{type}».',
     'Links' => 'Σύνδεσμοι',
     'Nested entries' => 'Ένθετες καταχωρήσεις',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'Δεν υπάρχουν αρχεία CSS μέσα στο `config/craft/ckeditor/`.',
@@ -82,6 +82,7 @@ return [
     '{num, number} {num, plural, =1{character} other{characters}}' => '{num, number} {num, plural, =1{χαρακτήρας} other{χαρακτήρες}}',
     '{num, number} {num, plural, =1{word} other{words}}' => '{num, number} {num, plural, =1{λέξη} other{λέξεις}}',
     '“+” Button Tooltip' => 'Επεξήγηση εργαλείου κουμπιού «+»',
+    'Advanced Link Fields' => 'Προχωρημένα πεδία συνδέσμων',
     'Available Volumes' => 'Διαθέσιμοι τόμοι',
     'Choose a CSS file within `config/ckeditor/`.' => 'Επιλέξτε ένα αρχείο CSS μέσα στο `config/ckeditor/`.',
     'Choose a JS/JSON file within `config/ckeditor/`.' => 'Επιλέξτε ένα αρχείο JS/JSON μέσα στο `config/ckeditor/`.',

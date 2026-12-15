@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => '상용 CKEditor 라이선스 키입니다. 비워 두면 CKEditor가 GPL 라이선스로 사용됩니다.',
     'Add nested content' => '중첩된 콘텐츠 추가',
-    'Advanced Link Fields' => '고급 링크 필드',
     'Advanced' => '고급',
     'An unknown error occurred.' => '알 수 없는 오류가 발생했습니다.',
     'Available Transforms' => '사용 가능한 변환',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => '에셋에 링크',
     'Link to an entry' => '항목에 링크',
     'Link to the current site' => '현재 사이트에 링크',
+    'Links of type “{type}” aren’t allowed in this field.' => '이 필드에는 “{type}” 유형의 링크를 사용할 수 없습니다.',
     'Links' => '링크',
     'Nested entries' => '중첩된 항목',
     'No CSS files exist within `config/craft/ckeditor/`.' => '`config/craft/ckeditor/` 내에 CSS 파일이 없습니다.',
@@ -82,6 +82,7 @@ return [
     '{num, number} {num, plural, =1{character} other{characters}}' => '{num, number}{num, plural, =1{자} other{자}}',
     '{num, number} {num, plural, =1{word} other{words}}' => '{num, number}{num, plural, =1{단어} other{단어}}',
     '“+” Button Tooltip' => '“+” 버튼 툴팁',
+    'Advanced Link Fields' => '고급 링크 필드',
     'Available Volumes' => '사용 가능한 볼륨',
     'Choose a CSS file within `config/ckeditor/`.' => '`config/ckeditor/` 내의 CSS 파일을 선택하십시오.',
     'Choose a JS/JSON file within `config/ckeditor/`.' => '`config/ckeditor/` 내의 JS/JSON 파일을 선택하십시오.',

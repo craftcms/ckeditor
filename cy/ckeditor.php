@@ -3,7 +3,6 @@
 return [
     'A commercial CKEditor license key. If left blank, CKEditor will be used under the GPL license.' => 'Allwedd trwydded fasnachol CKEditor. Os caiff ei gadael yn wag, bydd CKEditor yn cael ei ddefnyddio o dan y drwydded GPL.',
     'Add nested content' => 'Ychwanegu cynnwys nythog',
-    'Advanced Link Fields' => 'Meysydd Dolen Uwch',
     'Advanced' => 'Uwch',
     'An unknown error occurred.' => 'Digwyddodd gwall anhysbys.',
     'Available Transforms' => 'Trawsffurfiadau sydd ar Gael',
@@ -41,6 +40,7 @@ return [
     'Link to an asset' => 'Dolen i ased',
     'Link to an entry' => 'Dolen i gofnod',
     'Link to the current site' => 'Dolen i’r wefan bresennol',
+    'Links of type “{type}” aren’t allowed in this field.' => 'Nid yw’r maes hwn yn caniatáu dolenni o’r math “{type}”.',
     'Links' => 'Dolenni',
     'Nested entries' => 'Cofnodion nythog',
     'No CSS files exist within `config/craft/ckeditor/`.' => 'Does dim ffeiliau CSS yn `config/craft/ckeditor/`.',
@@ -82,6 +82,7 @@ return [
     '{num, number} {num, plural, =1{character} other{characters}}' => '{num, number} {num, plural, =1{nod} other{nod}}',
     '{num, number} {num, plural, =1{word} other{words}}' => '{num, number} {num, plural, =1{gair} other{gair}}',
     '“+” Button Tooltip' => 'Cyngor Offer y Botwm “+”',
+    'Advanced Link Fields' => 'Meysydd Dolen Uwch',
     'Available Volumes' => 'Cyfrolau sydd ar Gael',
     'Choose a CSS file within `config/ckeditor/`.' => 'Dewiswch ffeil CSS yn `config/ckeditor/`.',
     'Choose a JS/JSON file within `config/ckeditor/`.' => 'Dewiswch ffeil JS/JSON yn `config/ckeditor/`.',
