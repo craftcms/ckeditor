@@ -125,6 +125,14 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
         $this->initState();
     }
 
+    /**
+     * Gives the copy its own owner and chunks slots, so setting either copy’s owner or parsing it doesn’t affect the other.
+     */
+    public function __clone()
+    {
+        $this->state = clone $this->state;
+    }
+
     private function initState(): void
     {
         $this->state = new SplDoublyLinkedList();
