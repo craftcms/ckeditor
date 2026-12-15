@@ -7,11 +7,14 @@ use Codeception\Attribute\Examples;
 use Codeception\Example;
 use Craft;
 use craft\ckeditor\Field;
+use craft\db\Query;
+use craft\db\Table;
 use craft\elements\Asset;
 use craft\elements\Entry;
 use craft\elements\User;
 use craft\enums\CmsEdition;
 use craft\fields\Assets;
+use craft\helpers\DateTimeHelper;
 use craft\models\EntryType;
 use craft\models\Volume;
 use FunctionalTester;
@@ -48,6 +51,11 @@ class ImageActionsCest
             'url' => $this->image->getUrl(),
             'width' => 40,
             'height' => 30,
+            'dateModified' => DateTimeHelper::toDateTime((new Query())
+                ->select('dateModified')
+                ->from(Table::ASSETS)
+                ->where(['id' => $this->image->id])
+                ->scalar())->getTimestamp(),
         ], $this->json($I));
     }
 
