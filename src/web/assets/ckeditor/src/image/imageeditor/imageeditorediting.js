@@ -20,36 +20,48 @@ export default class ImageEditorEditing extends Plugin {
     const editor = this.editor;
     editor.commands.add('imageEditor', new ImageEditorCommand(editor));
 
-    // When each image asset’s file was last modified, by asset ID
-    this.revisions = new Map(
+    // Each image asset’s dateModified and revision, by asset ID (see craft\ckeditor\Field::imageRevision())
+    this.assets = new Map(
       Object.entries(editor.config.get('assetRevisions') ?? {}),
     );
 
-    // Add each asset’s revision to its image URL in the editor, so browsers that cache images
+    // The latest URL of each image asset and transform that has been refreshed, by key
+    this.urls = new Map();
+
+    // Show each image with its latest URL and revision in the editor, so browsers that cache images
     // by URL (such as Firefox, even across page loads) show the latest file.
-    // The model and the saved content keep the URL without it.
+    // The model and the saved content keep their URL.
     editor.editing.downcastDispatcher.on(
       'attribute:src:imageBlock',
       (evt, data, conversionApi) => {
         const match = data.attributeNewValue?.match(
-          /^([^#]*)(#asset:(\d+).*)$/,
+          /^([^#]*)(#asset:(\d+)(?::transform:([a-zA-Z][a-zA-Z0-9_]*))?.*)$/,
         );
-        const revision = match && this.revisions.get(match[3]);
 
-        if (!revision) {
+        if (!match) {
           return;
         }
 
-        const [, url, fragment] = match;
+        const [, modelUrl, fragment, assetId, transform] = match;
+        let url = this.urls.get(this._key(assetId, transform)) ?? modelUrl;
+        const revision = this.assets.get(assetId)?.revision;
+
+        if (revision) {
+          url +=
+            (url.includes('?') ? '&' : '?') +
+            'v=' +
+            encodeURIComponent(revision);
+        }
+
+        if (url === modelUrl) {
+          return;
+        }
+
         const img = editor.plugins
           .get(ImageUtils)
           .findViewImgElement(conversionApi.mapper.toViewElement(data.item));
 
-        conversionApi.writer.setAttribute(
-          'src',
-          url + (url.includes('?') ? '&' : '?') + revision + fragment,
-          img,
-        );
+        conversionApi.writer.setAttribute('src', url + fragment, img);
       },
       {priority: 'low'},
     );
@@ -76,7 +88,9 @@ export default class ImageEditorEditing extends Plugin {
    * @private
    */
   async _refreshImages(assetId) {
-    if (!this._images(assetId).length) {
+    const images = this._images(assetId);
+
+    if (!images.length) {
       return;
     }
 
@@ -86,35 +100,58 @@ export default class ImageEditorEditing extends Plugin {
       {data: {assetId}},
     );
 
-    // The asset was saved without changing its file, such as a new title
-    if (
-      !data.dateModified ||
-      data.dateModified === this.revisions.get(assetId)
-    ) {
+    // The asset was saved without changing its file, such as with a new title
+    if (data.dateModified === this.assets.get(assetId)?.dateModified) {
       return;
     }
 
-    // Replacing a file deletes its transforms, so generate them again before showing them
-    const transforms = new Set(
-      this._images(assetId)
-        .map((image) => image.transform)
-        .filter(Boolean),
-    );
-    await Promise.all(
-      [...transforms].map((handle) =>
-        Craft.sendActionRequest('POST', 'assets/generate-transform', {
-          data: {assetId, handle},
-        }),
-      ),
-    );
+    const urls = new Map();
+
+    for (const image of images) {
+      const key = this._key(assetId, image.transform);
+
+      if (urls.has(key)) {
+        continue;
+      }
+
+      let url = data.url;
+
+      if (image.transform) {
+        // Replacing a file deletes its transforms, so generate them again
+        const response = await Craft.sendActionRequest(
+          'POST',
+          'assets/generate-transform',
+          {data: {assetId, handle: image.transform}},
+        );
+        url = response.data.url;
+      }
+
+      // An image whose URL doesn’t change only shows the new file once its cached copy is replaced,
+      // which works in most browsers, but not Firefox
+      if (!data.revision && url === (this.urls.get(key) ?? image.url)) {
+        await fetch(url, {
+          cache: 'reload',
+          mode: 'no-cors',
+          credentials: 'include',
+        }).catch(() => {});
+      }
+
+      urls.set(key, url);
+    }
 
     if (this.editor.state === 'destroyed') {
       return;
     }
 
-    this.revisions.set(assetId, data.dateModified);
+    this.assets.set(assetId, {
+      dateModified: data.dateModified,
+      revision: data.revision,
+    });
+    for (const [key, url] of urls) {
+      this.urls.set(key, url);
+    }
 
-    // Render the images again with the new revision, without changing the content
+    // Render the images again with their new URLs, without changing the content
     for (const {element} of this._images(assetId)) {
       this.editor.editing.reconvertItem(element);
     }
@@ -124,7 +161,7 @@ export default class ImageEditorEditing extends Plugin {
    * Returns the editor’s block images for an asset.
    *
    * @param {string} assetId
-   * @returns {{element: *, transform: string|undefined}[]}
+   * @returns {{element: *, url: string, transform: string|undefined}[]}
    * @private
    */
   _images(assetId) {
@@ -140,13 +177,17 @@ export default class ImageEditorEditing extends Plugin {
 
       const match = item
         .getAttribute('src')
-        ?.match(/#asset:(\d+)(?::transform:([a-zA-Z][a-zA-Z0-9_]*))?/);
+        ?.match(/^([^#]*)#asset:(\d+)(?::transform:([a-zA-Z][a-zA-Z0-9_]*))?/);
 
-      if (match?.[1] === assetId) {
-        images.push({element: item, transform: match[2]});
+      if (match?.[2] === assetId) {
+        images.push({element: item, url: match[1], transform: match[3]});
       }
     }
 
     return images;
+  }
+
+  _key(assetId, transform) {
+    return `${assetId}:${transform ?? ''}`;
   }
 }

@@ -13,11 +13,13 @@ use craft\elements\Asset;
 use craft\elements\Entry;
 use craft\elements\User;
 use craft\enums\CmsEdition;
+use craft\events\DefineAssetUrlEvent;
 use craft\fields\Assets;
 use craft\helpers\DateTimeHelper;
 use craft\models\EntryType;
 use craft\models\Volume;
 use FunctionalTester;
+use yii\base\Event;
 
 /**
  * Covers the CKEditor control panel actions for images.
@@ -47,16 +49,41 @@ class ImageActionsCest
         $I->sendAjaxPostRequest($this->cpAction('image-url'), ['assetId' => $this->image->id]);
         $I->seeResponseCodeIs(200);
 
+        $dateModified = DateTimeHelper::toDateTime((new Query())
+            ->select('dateModified')
+            ->from(Table::ASSETS)
+            ->where(['id' => $this->image->id])
+            ->scalar())->getTimestamp();
+
         $I->assertSame([
             'url' => $this->image->getUrl(),
             'width' => 40,
             'height' => 30,
-            'dateModified' => DateTimeHelper::toDateTime((new Query())
-                ->select('dateModified')
-                ->from(Table::ASSETS)
-                ->where(['id' => $this->image->id])
-                ->scalar())->getTimestamp(),
+            'dateModified' => $dateModified,
+            'revision' => (string)$dateModified,
         ], $this->json($I));
+    }
+
+    public function imageUrlReturnsNoRevisionForUrlsFromOtherServices(FunctionalTester $I): void
+    {
+        // Like a CDN’s signed transform URLs, which break when params are added (#477)
+        $url = 'https://cdn.example.com/photo.png?w=40&s=abc123';
+        $handler = function(DefineAssetUrlEvent $event) use ($url) {
+            $event->url = $url;
+        };
+        Event::on(Asset::class, Asset::EVENT_DEFINE_URL, $handler);
+
+        try {
+            $I->amLoggedInAs($this->admin());
+            $I->sendAjaxPostRequest($this->cpAction('image-url'), ['assetId' => $this->image->id]);
+            $I->seeResponseCodeIs(200);
+
+            $json = $this->json($I);
+            $I->assertSame($url, $json['url']);
+            $I->assertNull($json['revision']);
+        } finally {
+            Event::off(Asset::class, Asset::EVENT_DEFINE_URL, $handler);
+        }
     }
 
     public function imageUrlRejectsAssetsThatArentImages(FunctionalTester $I): void

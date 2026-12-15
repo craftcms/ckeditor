@@ -74,6 +74,7 @@ class CkeditorController extends Controller
             'width' => $asset->getWidth($transform),
             'height' => $asset->getHeight($transform),
             'dateModified' => $asset->dateModified?->getTimestamp(),
+            'revision' => Field::imageRevision($asset),
         ]);
     }
 

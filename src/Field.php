@@ -2611,9 +2611,26 @@ JS;
     }
 
     /**
-     * Returns when each image asset referenced by the value was last modified, by asset ID.
+     * Returns the `v` param the editor adds to an image asset’s URLs, so browsers show its latest file.
      *
-     * The editor adds these to the images’ URLs, so browsers don’t show a cached copy of an edited image.
+     * Like Craft’s control panel thumbnails, only URLs on the asset’s own filesystems get one, and only when
+     * they don’t have it already (`revAssetUrls`). Other URLs, such as signed transform URLs from a CDN,
+     * could break if it were added.
+     *
+     * @internal
+     */
+    public static function imageRevision(Asset $asset): ?string
+    {
+        $url = $asset->getUrl();
+        if (!$url || AssetsHelper::revUrl($url, $asset, fsOnly: true) === $url) {
+            return null;
+        }
+
+        return AssetsHelper::revParams($asset)['v'] ?? null;
+    }
+
+    /**
+     * Returns the revisions of the image assets referenced by the value, by asset ID.
      */
     private function _assetRevisions(mixed $value): array
     {
@@ -2625,9 +2642,10 @@ JS;
         $revisions = [];
         /** @var Asset $asset */
         foreach (Asset::find()->id($assetIds)->kind(Asset::KIND_IMAGE)->all() as $asset) {
-            if ($asset->dateModified) {
-                $revisions[$asset->id] = $asset->dateModified->getTimestamp();
-            }
+            $revisions[$asset->id] = [
+                'dateModified' => $asset->dateModified?->getTimestamp(),
+                'revision' => static::imageRevision($asset),
+            ];
         }
 
         return $revisions;
