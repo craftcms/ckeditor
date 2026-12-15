@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use CraftCms\Ckeditor\Data\Entry as EntryChunk;
+use CraftCms\Ckeditor\Data\FieldData;
 use CraftCms\Ckeditor\Data\Markup;
 use CraftCms\Cms\Entry\Elements\Entry;
 use CraftCms\Cms\Support\Facades\Elements;
@@ -104,6 +105,29 @@ it('serializes to JSON as its rendered HTML', function () {
     $value = bodyWithNestedEntries($this->owner);
 
     expect(json_encode($value))->toBe(json_encode('<p>Before</p><p>After</p>'));
+});
+
+it('compares field values across owners', function () {
+    $nested = createNestedEntry($this->owner, $this->field, $this->nestedEntryType, 'A quote');
+
+    $first = bodyWithNestedEntries($this->owner, $nested);
+    $second = Entry::find()->id($this->owner->id)->one()->getFieldValue('body');
+
+    expect($first == $second)->toBeTrue()
+        ->and($first != $second)->toBeFalse();
+
+    // Rendering and iterating populates parsed chunks and loads nested entries with their owner
+    expect((string) $first)->toBe((string) $second)
+        ->and(iterator_to_array($first))->toHaveCount(3)
+        ->and(iterator_to_array($second))->toHaveCount(3)
+        ->and($first == $second)->toBeTrue()
+        ->and($first != $second)->toBeFalse();
+
+    $other = new FieldData('<p>Different</p>', $first->getSiteId(), $this->field);
+    $other->setOwner($this->owner);
+
+    expect($first == $other)->toBeFalse()
+        ->and($first != $other)->toBeTrue();
 });
 
 it('leaves its owner out of serialization', function (bool $loadNestedEntries) {
