@@ -570,7 +570,7 @@ class ev extends Us {
   constructor() {
     super(...arguments);
     /**
-     * When each asset was last saved from the Image Editor, by asset ID.
+     * When each asset was last modified (from the field) or saved from the Image Editor, by asset ID.
      */
     Zt(this, "revisions", /* @__PURE__ */ new Map());
   }
@@ -719,7 +719,12 @@ class pp extends Tt {
   }
   init() {
     const h = this.editor, f = new ev(h);
-    h.commands.add("imageEditor", f), h.editing.downcastDispatcher.on(
+    h.commands.add("imageEditor", f);
+    for (const [k, T] of Object.entries(
+      h.config.get("assetRevisions") ?? {}
+    ))
+      f.revisions.set(k, T);
+    h.editing.downcastDispatcher.on(
       "attribute:src:imageBlock",
       (k, T, I) => {
         var ye;

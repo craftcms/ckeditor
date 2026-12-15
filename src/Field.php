@@ -1866,6 +1866,7 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
             ],
             'imageMode' => $this->imageMode,
             'imageSources' => $this->_imageSources(),
+            'assetRevisions' => $this->_assetRevisions($value),
             'imageModalSettings' => $this->_imageModalSettings(),
             'imageFieldHandle' => $this->getImageField()?->handle,
             'assetSelectionCriteria' => $this->_assetSelectionCriteria(),
@@ -2607,6 +2608,29 @@ JS;
         }
 
         return $sources;
+    }
+
+    /**
+     * Returns when each image asset referenced by the value was last modified, by asset ID.
+     *
+     * The editor adds these to the images’ URLs, so browsers don’t show a cached copy of an edited image.
+     */
+    private function _assetRevisions(mixed $value): array
+    {
+        $assetIds = $this->getRefTargetIds($value, Asset::refHandle());
+        if (empty($assetIds)) {
+            return [];
+        }
+
+        $revisions = [];
+        /** @var Asset $asset */
+        foreach (Asset::find()->id($assetIds)->kind(Asset::KIND_IMAGE)->all() as $asset) {
+            if ($asset->dateModified) {
+                $revisions[$asset->id] = $asset->dateModified->getTimestamp();
+            }
+        }
+
+        return $revisions;
     }
 
     private function _imageSources(): array

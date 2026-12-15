@@ -11,7 +11,7 @@ import {Command} from 'ckeditor5';
  */
 export default class ImageEditorCommand extends Command {
   /**
-   * When each asset was last saved from the Image Editor, by asset ID.
+   * When each asset was last modified (from the field) or saved from the Image Editor, by asset ID.
    */
   revisions = new Map();
 

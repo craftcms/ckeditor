@@ -21,8 +21,15 @@ export default class ImageEditorEditing extends Plugin {
     const imageEditorCommand = new ImageEditorCommand(editor);
     editor.commands.add('imageEditor', imageEditorCommand);
 
-    // After an image is edited, add its revision to the URL shown in the editor, so every browser
-    // loads the new file. The model and the saved content keep the URL without it.
+    for (const [assetId, revision] of Object.entries(
+      editor.config.get('assetRevisions') ?? {},
+    )) {
+      imageEditorCommand.revisions.set(assetId, revision);
+    }
+
+    // Add each asset’s revision to its image URL in the editor, so browsers that cache images
+    // by URL (such as Firefox, even across page loads) show the latest file.
+    // The model and the saved content keep the URL without it.
     editor.editing.downcastDispatcher.on(
       'attribute:src:imageBlock',
       (evt, data, conversionApi) => {
