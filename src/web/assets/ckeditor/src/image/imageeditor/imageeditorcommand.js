@@ -100,9 +100,6 @@ export default class ImageEditorCommand extends Command {
    * @param data
    */
   _reloadImage(assetId, data) {
-    let editor = this.editor;
-    let model = editor.model;
-
     // get all images that are Craft Assets
     let images = this._getAllImageAssets();
 
@@ -119,11 +116,7 @@ export default class ImageEditorCommand extends Command {
           Craft.sendActionRequest('POST', 'ckeditor/ckeditor/image-url', {
             data,
           }).then((response) => {
-            let newSrc = this._getNewSrc(response.data, image);
-
-            model.change((writer) => {
-              writer.setAttribute('src', newSrc, image.element);
-            });
+            this._updateImage(image, response.data.url);
           });
         } else {
           let data = {
@@ -135,38 +128,42 @@ export default class ImageEditorCommand extends Command {
           Craft.sendActionRequest('POST', 'assets/generate-transform', {
             data,
           }).then((response) => {
-            // get new src
-            let newSrc = this._getNewSrc(response.data, image);
-
-            // and replace
-            model.change((writer) => {
-              writer.setAttribute('src', newSrc, image.element);
-            });
+            this._updateImage(image, response.data.url);
           });
         }
       }
     });
   }
 
-  _getNewSrc(data, image) {
-    let newSrc = data.url;
+  /**
+   * Points the image at the edited asset’s URL and shows the new file.
+   *
+   * @param image
+   * @param url
+   * @private
+   */
+  async _updateImage(image, url) {
+    // The URL is often the same as before the edit, such as when revAssetUrls is off
+    // or a plugin builds the URL. Refetch it into the browser cache, so the image
+    // shows the new file without a cache-busting param that would get saved in the content.
+    await fetch(url, {
+      cache: 'reload',
+      mode: 'no-cors',
+      credentials: 'include',
+    }).catch(() => {});
 
-    // this is negated on purpose;
-    // we want to include some sort of browser cache-busting query param,
-    // so that the image is reloaded after it was edited, because the URL might still be the same
-    // (e.g. if using native stuff and you "just" rotated the image)
-    // if revAssetUrls is on, then the asset's URL should already have a "v=" param
-    if (!Craft.revAssetUrls) {
-      newSrc += (newSrc.includes('?') ? '&' : '?') + new Date().getTime();
-    }
-
-    newSrc += '#asset:' + image.srcInfo.assetId;
+    let newSrc = url + '#asset:' + image.srcInfo.assetId;
 
     if (image.srcInfo.transform) {
       newSrc += ':transform:' + image.srcInfo.transform;
     }
 
-    return newSrc;
+    this.editor.model.change((writer) => {
+      writer.setAttribute('src', newSrc, image.element);
+    });
+
+    // Render the image again even if its src didn’t change, so the browser loads the new file
+    this.editor.editing.reconvertItem(image.element);
   }
 
   /**

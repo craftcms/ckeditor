@@ -5,6 +5,7 @@
 - Added “Email”, “Phone”, and “SMS” link types. ([#646](https://github.com/craftcms/ckeditor/issues/646))
 - Added `craft\ckeditor\events\DefineLinkOptionsEvent::$textLinkOptions`. ([#646](https://github.com/craftcms/ckeditor/issues/646))
 - Fixed a fatal error that occurred when comparing CKEditor field values from different elements. ([#706](https://github.com/craftcms/ckeditor/issues/706))
+- Fixed a bug where images in CKEditor fields could keep showing the old file after being edited with the Image Editor. ([#595](https://github.com/craftcms/ckeditor/issues/595))
 
 ## 5.11.2 - 2026-12-08
 
