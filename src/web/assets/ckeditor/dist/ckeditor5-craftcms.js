@@ -701,11 +701,11 @@ class pp extends Ot {
    * @private
    */
   async _refreshImages(p) {
-    const h = this._images(p);
-    if (!h.length)
+    const h = Symbol();
+    this.refreshes.set(p, h);
+    const k = this._images(p);
+    if (!k.length)
       return;
-    const k = Symbol();
-    this.refreshes.set(p, k);
     const { data: S } = await Craft.sendActionRequest(
       "POST",
       "ckeditor/ckeditor/image-url",
@@ -715,7 +715,7 @@ class pp extends Ot {
       return;
     const R = /* @__PURE__ */ new Map();
     let z = { "": S.revision };
-    for (const ne of h) {
+    for (const ne of k) {
       const G = this._key(p, ne.transform);
       if (R.has(G))
         continue;
@@ -735,7 +735,7 @@ class pp extends Ot {
       }).catch(() => {
       }), R.set(G, we), z[ne.transform ?? ""] = ge;
     }
-    if (this.editor.state === "destroyed" || this.refreshes.get(p) !== k)
+    if (this.editor.state === "destroyed" || this.refreshes.get(p) !== h)
       return;
     const F = this.assets.get(p);
     (F == null ? void 0 : F.version) === S.version && (z = { ...F.revisions, ...z }), this.assets.set(p, { version: S.version, revisions: z }), this.versions.set(p, S.version);

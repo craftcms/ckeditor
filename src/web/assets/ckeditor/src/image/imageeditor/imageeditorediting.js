@@ -143,16 +143,17 @@ export default class ImageEditorEditing extends Plugin {
    * @private
    */
   async _refreshImages(assetId) {
+    // Only the latest refresh for an asset applies its result, so an earlier one that finishes
+    // later can’t bring back an older file. Start one even when no images are shown, so imageUrl()
+    // asks again for an image that’s being inserted.
+    const refresh = Symbol();
+    this.refreshes.set(assetId, refresh);
+
     const images = this._images(assetId);
 
     if (!images.length) {
       return;
     }
-
-    // Only the latest refresh for an asset applies its result, so an earlier one that finishes
-    // later can’t bring back an older file
-    const refresh = Symbol();
-    this.refreshes.set(assetId, refresh);
 
     const {data} = await Craft.sendActionRequest(
       'POST',
