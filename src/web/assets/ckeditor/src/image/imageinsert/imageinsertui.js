@@ -237,6 +237,12 @@ export default class CraftImageInsertUI extends ImageInsertUI {
       alert('There was an error generating the transform URL.');
     }
 
+    if (this.editor.plugins.has('ImageEditorEditing')) {
+      this.editor.plugins
+        .get('ImageEditorEditing')
+        .setImageRevision(assetId, handle, response.data);
+    }
+
     return this._buildAssetUrl(assetId, response.data.url, handle);
   }
 

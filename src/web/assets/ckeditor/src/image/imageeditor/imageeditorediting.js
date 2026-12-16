@@ -86,6 +86,28 @@ export default class ImageEditorEditing extends Plugin {
   }
 
   /**
+   * Records the revision of an asset URL the editor just got from the server, such as when an image is
+   * switched to another transform, so the editing view shows that URL with its revision.
+   *
+   * @param {string} assetId
+   * @param {string|null|undefined} transform
+   * @param {{version: string|null, revision: string|null}} data The `ckeditor/ckeditor/image-url` response
+   */
+  setImageRevision(assetId, transform, {version, revision}) {
+    assetId = String(assetId);
+    let asset = this.assets.get(assetId);
+
+    // Revisions from an older version of the asset are out of date
+    if (!asset || asset.version !== version) {
+      asset = {version, revisions: {}};
+      this.assets.set(assetId, asset);
+    }
+
+    asset.revisions[transform ?? ''] = revision;
+    this.urls.delete(this._key(assetId, transform));
+  }
+
+  /**
    * Shows the latest file for the asset’s images, if it has changed.
    *
    * @param {string} assetId

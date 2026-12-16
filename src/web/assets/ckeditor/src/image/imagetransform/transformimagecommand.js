@@ -94,6 +94,12 @@ export default class TransformImageCommand extends Command {
           transform: options.transform,
         },
       }).then(({data}) => {
+        if (this.editor.plugins.has('ImageEditorEditing')) {
+          this.editor.plugins
+            .get('ImageEditorEditing')
+            .setImageRevision(srcInfo.assetId, options.transform, data);
+        }
+
         model.change((writer) => {
           const src = data.url + hash;
           writer.setAttribute('src', src, element);
