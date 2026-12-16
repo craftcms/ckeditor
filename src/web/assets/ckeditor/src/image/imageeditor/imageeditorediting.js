@@ -39,7 +39,7 @@ export default class ImageEditorEditing extends Plugin {
       'attribute:src:imageBlock',
       (evt, data, conversionApi) => {
         const match = data.attributeNewValue?.match(
-          /^([^#]*)(#asset:(\d+)(?::transform:([a-zA-Z][a-zA-Z0-9_]*))?.*)$/,
+          /^([^#]*)(#asset:(\d+)(?:@\d+)?(?::transform:([a-zA-Z][a-zA-Z0-9_]*))?.*)$/,
         );
 
         if (!match) {
@@ -115,7 +115,8 @@ export default class ImageEditorEditing extends Plugin {
     }
 
     const urls = new Map();
-    const revisions = {};
+    // Keep the original’s revision even when only transforms are shown, for when it’s added back
+    const revisions = {'': data.revision};
 
     for (const image of images) {
       const key = this._key(assetId, image.transform);
@@ -162,6 +163,12 @@ export default class ImageEditorEditing extends Plugin {
     }
 
     this.assets.set(assetId, {version: data.version, revisions});
+    // Forget URLs from earlier refreshes, which may be out of date
+    for (const key of [...this.urls.keys()]) {
+      if (key.startsWith(`${assetId}:`)) {
+        this.urls.delete(key);
+      }
+    }
     for (const [key, url] of urls) {
       this.urls.set(key, url);
     }
@@ -192,7 +199,9 @@ export default class ImageEditorEditing extends Plugin {
 
       const match = item
         .getAttribute('src')
-        ?.match(/^([^#]*)#asset:(\d+)(?::transform:([a-zA-Z][a-zA-Z0-9_]*))?/);
+        ?.match(
+          /^([^#]*)#asset:(\d+)(?:@\d+)?(?::transform:([a-zA-Z][a-zA-Z0-9_]*))?/,
+        );
 
       if (match?.[2] === assetId) {
         images.push({element: item, url: match[1], transform: match[3]});
