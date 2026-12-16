@@ -86,6 +86,59 @@ class ImageActionsCest
         }
     }
 
+    public function imageUrlReturnsNoRevisionWhenTheUrlAlreadyHasOne(FunctionalTester $I): void
+    {
+        // With revAssetUrls on, Craft adds its own v param, so the editor mustn’t add a second one
+        $generalConfig = Craft::$app->getConfig()->getGeneral();
+        $revAssetUrls = $generalConfig->revAssetUrls;
+        $generalConfig->revAssetUrls = true;
+
+        try {
+            $I->amLoggedInAs($this->admin());
+            $I->sendAjaxPostRequest($this->cpAction('image-url'), ['assetId' => $this->image->id]);
+            $I->seeResponseCodeIs(200);
+
+            $json = $this->json($I);
+            $I->assertStringContainsString('?v=', $json['url']);
+            $I->assertNull($json['revision']);
+        } finally {
+            $generalConfig->revAssetUrls = $revAssetUrls;
+        }
+    }
+
+    public function fieldInputIncludesTheRevisionsOfReferencedImages(FunctionalTester $I): void
+    {
+        $folder = Craft::$app->getAssets()->getRootFolderByVolumeId($this->volume->id);
+        // An image the field doesn’t reference, which mustn’t get a revision
+        $this->uploadAsset($folder, 'other.png', $this->pngContents(20, 10));
+        ['field' => $field, 'section' => $section, 'entryType' => $entryType] = $this->createCkeditorSetup();
+        $entry = $this->createEntry($section, $entryType, sprintf(
+            '<figure class="image"><img src="{asset:%s:url}"></figure>',
+            $this->image->id,
+        ));
+
+        $I->amLoggedInAs($this->admin());
+        $view = Craft::$app->getView();
+        $view->startScriptBuffer();
+        $field->getInputHtml($entry->getFieldValue('body'), $entry);
+        $js = implode("\n", array_merge(...array_values($view->clearScriptBuffer())));
+        $I->assertMatchesRegularExpression('/"assetRevisions":(\{(?:[^{}]|\{[^{}]*\})*\})/', $js);
+        preg_match('/"assetRevisions":(\{(?:[^{}]|\{[^{}]*\})*\})/', $js, $match);
+
+        $dateModified = DateTimeHelper::toDateTime((new Query())
+            ->select('dateModified')
+            ->from(Table::ASSETS)
+            ->where(['id' => $this->image->id])
+            ->scalar())->getTimestamp();
+
+        $I->assertSame([
+            (string)$this->image->id => [
+                'dateModified' => $dateModified,
+                'revision' => (string)$dateModified,
+            ],
+        ], json_decode($match[1], true));
+    }
+
     public function imageUrlRejectsAssetsThatArentImages(FunctionalTester $I): void
     {
         $folder = Craft::$app->getAssets()->getRootFolderByVolumeId($this->volume->id);
