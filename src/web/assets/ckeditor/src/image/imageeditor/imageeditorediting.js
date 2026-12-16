@@ -27,7 +27,7 @@ export default class ImageEditorEditing extends Plugin {
     );
 
     // The version each asset’s images were last refreshed for, by asset ID. Kept apart from
-    // this.assets, which setImageRevision() updates for a single URL.
+    // this.assets, which imageUrl() updates for a single URL.
     this.versions = new Map(
       [...this.assets].map(([assetId, {version}]) => [assetId, version]),
     );
@@ -92,15 +92,38 @@ export default class ImageEditorEditing extends Plugin {
   }
 
   /**
-   * Records the revision of an asset URL the editor just got from the server, such as when an image is
-   * switched to another transform, so the editing view shows that URL with its revision.
+   * Returns an asset URL from the server, such as when an image is switched to another transform, and
+   * records its revision so the editing view shows the URL with it.
    *
+   * @param {string|number} assetId
+   * @param {string|null|undefined} transform
+   * @returns {Promise<Object>} The `ckeditor/ckeditor/image-url` response data
+   */
+  async imageUrl(assetId, transform) {
+    assetId = String(assetId);
+    let data, refresh;
+
+    // Ask again if the asset was refreshed during the request, as the response may be for an older file
+    do {
+      refresh = this.refreshes.get(assetId);
+      ({data} = await Craft.sendActionRequest(
+        'POST',
+        'ckeditor/ckeditor/image-url',
+        {data: {assetId, transform}},
+      ));
+    } while (this.refreshes.get(assetId) !== refresh);
+
+    this._setImageRevision(assetId, transform, data);
+    return data;
+  }
+
+  /**
    * @param {string} assetId
    * @param {string|null|undefined} transform
-   * @param {{version: string|null, revision: string|null}} data The `ckeditor/ckeditor/image-url` response
+   * @param {{version: string|null, revision: string|null}} data
+   * @private
    */
-  setImageRevision(assetId, transform, {version, revision}) {
-    assetId = String(assetId);
+  _setImageRevision(assetId, transform, {version, revision}) {
     let asset = this.assets.get(assetId);
 
     // Revisions from an older version of the asset are out of date
@@ -144,7 +167,7 @@ export default class ImageEditorEditing extends Plugin {
 
     const urls = new Map();
     // Keep the original’s revision even when only transforms are shown, for when it’s added back
-    const revisions = {'': data.revision};
+    let revisions = {'': data.revision};
 
     for (const image of images) {
       const key = this._key(assetId, image.transform);
@@ -190,6 +213,11 @@ export default class ImageEditorEditing extends Plugin {
       return;
     }
 
+    // Keep revisions recorded for this version while the refresh ran, such as for a new transform
+    const asset = this.assets.get(assetId);
+    if (asset?.version === data.version) {
+      revisions = {...asset.revisions, ...revisions};
+    }
     this.assets.set(assetId, {version: data.version, revisions});
     this.versions.set(assetId, data.version);
     // Forget URLs from earlier refreshes, which may be out of date

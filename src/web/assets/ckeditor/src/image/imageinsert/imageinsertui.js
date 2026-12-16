@@ -142,7 +142,7 @@ export default class CraftImageInsertUI extends ImageInsertUI {
       // Get the URL from the server rather than the modal, so the editor gets its revision too
       const url = await this._getTransformUrl(
         asset.id,
-        this._isTransformUrl(asset.url) ? transform : defaultTransform,
+        transform ?? defaultTransform,
       );
       urls.push({src: url, alt: alt});
     }
@@ -213,29 +213,28 @@ export default class CraftImageInsertUI extends ImageInsertUI {
   }
 
   async _getTransformUrl(assetId, handle) {
-    let response;
+    const plugins = this.editor.plugins;
+    let data;
     try {
-      response = await Craft.sendActionRequest(
-        'POST',
-        'ckeditor/ckeditor/image-url',
-        {
-          data: {
-            assetId: assetId,
-            transform: handle,
-          },
-        },
-      );
+      data = plugins.has('ImageEditorEditing')
+        ? await plugins.get('ImageEditorEditing').imageUrl(assetId, handle)
+        : (
+            await Craft.sendActionRequest(
+              'POST',
+              'ckeditor/ckeditor/image-url',
+              {
+                data: {
+                  assetId: assetId,
+                  transform: handle,
+                },
+              },
+            )
+          ).data;
     } catch {
       alert('There was an error generating the transform URL.');
     }
 
-    if (this.editor.plugins.has('ImageEditorEditing')) {
-      this.editor.plugins
-        .get('ImageEditorEditing')
-        .setImageRevision(assetId, handle, response.data);
-    }
-
-    return this._buildAssetUrl(assetId, response.data.url, handle);
+    return this._buildAssetUrl(assetId, data.url, handle);
   }
 
   _getAssetUrlComponents(url) {
