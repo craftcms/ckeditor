@@ -26,6 +26,12 @@ export default class ImageEditorEditing extends Plugin {
       Object.entries(editor.config.get('assetRevisions') ?? {}),
     );
 
+    // The version each asset’s images were last refreshed for, by asset ID. Kept apart from
+    // this.assets, which setImageRevision() updates for a single URL.
+    this.versions = new Map(
+      [...this.assets].map(([assetId, {version}]) => [assetId, version]),
+    );
+
     // The latest URL of each image asset and transform that has been refreshed, by key
     this.urls = new Map();
 
@@ -132,7 +138,7 @@ export default class ImageEditorEditing extends Plugin {
     );
 
     // The asset was saved without changing its file or focal point, such as with a new title
-    if (data.version === this.assets.get(assetId)?.version) {
+    if (data.version === this.versions.get(assetId)) {
       return;
     }
 
@@ -185,6 +191,7 @@ export default class ImageEditorEditing extends Plugin {
     }
 
     this.assets.set(assetId, {version: data.version, revisions});
+    this.versions.set(assetId, data.version);
     // Forget URLs from earlier refreshes, which may be out of date
     for (const key of [...this.urls.keys()]) {
       if (key.startsWith(`${assetId}:`)) {

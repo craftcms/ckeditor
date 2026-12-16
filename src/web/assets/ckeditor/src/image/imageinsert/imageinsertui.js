@@ -139,20 +139,12 @@ export default class CraftImageInsertUI extends ImageInsertUI {
       const siteId = asset.siteId ?? editor.config.get('elementSiteId');
       const alt = `${asset.$element.data('alt') ?? ''}#asset:${asset.id}${siteId ? `@${siteId}` : ''}:alt`;
 
-      const hasTransform = this._isTransformUrl(asset.url);
-
-      // Do we need to apply the default transform?
-      if (!hasTransform && defaultTransform) {
-        const url = await this._getTransformUrl(asset.id, defaultTransform);
-        urls.push({src: url, alt: alt});
-      } else {
-        const url = this._buildAssetUrl(
-          asset.id,
-          asset.url,
-          hasTransform ? transform : defaultTransform,
-        );
-        urls.push({src: url, alt: alt});
-      }
+      // Get the URL from the server rather than the modal, so the editor gets its revision too
+      const url = await this._getTransformUrl(
+        asset.id,
+        this._isTransformUrl(asset.url) ? transform : defaultTransform,
+      );
+      urls.push({src: url, alt: alt});
     }
 
     editor.execute('insertImage', {source: urls});
