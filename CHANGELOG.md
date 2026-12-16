@@ -4,6 +4,7 @@
 
 - Added “Email”, “Phone”, and “SMS” link types. ([#646](https://github.com/craftcms/ckeditor/issues/646))
 - Added `craft\ckeditor\events\DefineLinkOptionsEvent::$textLinkOptions`. ([#646](https://github.com/craftcms/ckeditor/issues/646))
+- Deprecated the `Craft.revAssetUrls` JavaScript property.
 - Fixed a fatal error that occurred when comparing CKEditor field values from different elements. ([#706](https://github.com/craftcms/ckeditor/issues/706))
 - Fixed a bug where images in CKEditor fields could keep showing the old file after it was edited with the Image Editor or replaced. ([#595](https://github.com/craftcms/ckeditor/issues/595))
 
