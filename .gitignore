@@ -8,3 +8,4 @@ node_modules
 .env
 /.claude/settings.local.json
 .amp/portals/*
+.amp/databases/

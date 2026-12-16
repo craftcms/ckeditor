@@ -28,8 +28,17 @@ fi
 echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ $VERSION_CODENAME main" |
     sudo tee /etc/apt/sources.list.d/php.list >/dev/null
 
-packages=(unzip)
-for ext in cli bcmath curl gd intl mbstring sqlite3 xml zip; do
+# The tests need a database. Use Oracle MySQL, not Debian's MariaDB substitute,
+# to match CI's MySQL 8.
+if [[ ! -f /usr/share/keyrings/craft-mysql.asc ]]; then
+    curl -fsSL https://repo.mysql.com/RPM-GPG-KEY-mysql-2025 -o "$scratch/mysql.asc"
+    sudo install -m 644 "$scratch/mysql.asc" /usr/share/keyrings/craft-mysql.asc
+fi
+echo "deb [signed-by=/usr/share/keyrings/craft-mysql.asc] https://repo.mysql.com/apt/debian/ $VERSION_CODENAME mysql-8.4-lts" |
+    sudo tee /etc/apt/sources.list.d/craft-mysql.list >/dev/null
+
+packages=(unzip mysql-community-server-core mysql-community-client-core)
+for ext in cli bcmath curl gd intl mbstring mysql sqlite3 xml zip; do
     packages+=("php$php_version-$ext")
 done
 missing=()
@@ -78,6 +87,35 @@ if [[ ! -f node_modules/.package-lock.json || package-lock.json -nt node_modules
     step 'Install frontend dependencies' npm ci --no-audit --no-fund
 fi
 
+# 5.x's Codeception tests need MySQL. 6.x's Pest tests use in-memory SQLite
+# when there's no tests/.env, so leave it alone there.
+if [[ -f codeception.yml ]]; then
+    [[ -f tests/.env ]] || cp tests/.env.example.mysql tests/.env
+fi
+
+# Initialize a private, disposable MySQL with craft_test created, then stop
+# it; .amp/services.yaml starts it. Never reinitialize restored data.
+db_dir=$PWD/.amp/databases
+mkdir -p "$db_dir"
+if [[ ! -d $db_dir/mysql/mysql ]]; then
+    step 'Initialize MySQL' /usr/sbin/mysqld --no-defaults --initialize-insecure --datadir="$db_dir/mysql"
+fi
+if [[ ! -f $db_dir/mysql-ready ]]; then
+    /usr/sbin/mysqld --no-defaults --datadir="$db_dir/mysql" --socket="$db_dir/mysql.sock" \
+        --pid-file="$db_dir/mysql.pid" --secure-file-priv="$db_dir" \
+        --skip-networking --mysqlx=OFF --skip-log-bin &
+    for _ in {1..60}; do
+        mysql --socket="$db_dir/mysql.sock" -u root -e "SELECT 1" >/dev/null 2>&1 && break
+        sleep 1
+    done
+    mysql --socket="$db_dir/mysql.sock" -u root -e 'CREATE DATABASE IF NOT EXISTS craft_test'
+    # CI imports zone info so CONVERT_TZ() works.
+    mysql_tzinfo_to_sql /usr/share/zoneinfo 2>/dev/null | mysql --socket="$db_dir/mysql.sock" -u root mysql
+    mysql --socket="$db_dir/mysql.sock" -u root -e SHUTDOWN
+    wait
+    touch "$db_dir/mysql-ready"
+fi
+
 guidance_marker='# CKEditor orb'
 if ! grep -Fqx "$guidance_marker" ~/.config/amp/AGENTS.md 2>/dev/null; then
     mkdir -p ~/.config/amp
@@ -87,8 +125,9 @@ $guidance_marker
 
 - PHP, Composer and Node are installed at the versions in \`composer.json\` and \`.nvmrc\`, and Composer and npm dependencies are ready. If you check out a branch with different versions, rerun \`.agents/setup\`.
 - CI checks: \`composer check-cs\`, \`composer phpstan\` and \`npx prettier --check .\`.
+- Tests: on 5.x (it has \`codeception.yml\`), run \`amp orb services ensure\` to start the local MySQL service (an empty \`craft_test\` database, user \`root\`, no password; \`tests/.env\` points at it), then \`vendor/bin/codecept run\`. On 6.x, run \`composer tests\`, which uses in-memory SQLite when there's no \`tests/.env\`. If \`tests/.env\` is left over from 5.x (it has no \`DB_CONNECTION\`), delete it first. To test MySQL there, start the service and copy \`tests/.env.example.mysql\` to \`tests/.env\`.
 - Rebuild the committed JS bundles with \`npm run build\` after editing their \`src/\` files.
 EOF
 fi
 
-printf '\nOrb toolchain and dependencies are ready.\n'
+printf '\nOrb toolchain, dependencies, and database are ready.\n'
