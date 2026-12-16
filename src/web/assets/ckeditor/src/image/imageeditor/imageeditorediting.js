@@ -20,13 +20,17 @@ export default class ImageEditorEditing extends Plugin {
     const editor = this.editor;
     editor.commands.add('imageEditor', new ImageEditorCommand(editor));
 
-    // Each image asset’s dateModified and revision, by asset ID (see craft\ckeditor\Field::imageRevision())
+    // Each image asset’s version, and the revision of each of its URLs by transform handle
+    // (or '' for the original), by asset ID. See craft\ckeditor\Field::imageRevision().
     this.assets = new Map(
       Object.entries(editor.config.get('assetRevisions') ?? {}),
     );
 
     // The latest URL of each image asset and transform that has been refreshed, by key
     this.urls = new Map();
+
+    // The latest refresh started for each asset, by asset ID
+    this.refreshes = new Map();
 
     // Show each image with its latest URL and revision in the editor, so browsers that cache images
     // by URL (such as Firefox, even across page loads) show the latest file.
@@ -44,7 +48,7 @@ export default class ImageEditorEditing extends Plugin {
 
         const [, modelUrl, fragment, assetId, transform] = match;
         let url = this.urls.get(this._key(assetId, transform)) ?? modelUrl;
-        const revision = this.assets.get(assetId)?.revision;
+        const revision = this.assets.get(assetId)?.revisions?.[transform ?? ''];
 
         if (revision) {
           url +=
@@ -94,18 +98,24 @@ export default class ImageEditorEditing extends Plugin {
       return;
     }
 
+    // Only the latest refresh for an asset applies its result, so an earlier one that finishes
+    // later can’t bring back an older file
+    const refresh = Symbol();
+    this.refreshes.set(assetId, refresh);
+
     const {data} = await Craft.sendActionRequest(
       'POST',
       'ckeditor/ckeditor/image-url',
       {data: {assetId}},
     );
 
-    // The asset was saved without changing its file, such as with a new title
-    if (data.dateModified === this.assets.get(assetId)?.dateModified) {
+    // The asset was saved without changing its file or focal point, such as with a new title
+    if (data.version === this.assets.get(assetId)?.version) {
       return;
     }
 
     const urls = new Map();
+    const revisions = {};
 
     for (const image of images) {
       const key = this._key(assetId, image.transform);
@@ -114,21 +124,25 @@ export default class ImageEditorEditing extends Plugin {
         continue;
       }
 
-      let url = data.url;
+      let {url, revision} = data;
 
       if (image.transform) {
-        // Replacing a file deletes its transforms, so generate them again
-        const response = await Craft.sendActionRequest(
+        // Replacing a file or changing its focal point deletes its transforms, so generate them again
+        await Craft.sendActionRequest('POST', 'assets/generate-transform', {
+          data: {assetId, handle: image.transform},
+        });
+        ({
+          data: {url, revision},
+        } = await Craft.sendActionRequest(
           'POST',
-          'assets/generate-transform',
-          {data: {assetId, handle: image.transform}},
-        );
-        url = response.data.url;
+          'ckeditor/ckeditor/image-url',
+          {data: {assetId, transform: image.transform}},
+        ));
       }
 
       // An image whose URL doesn’t change only shows the new file once its cached copy is replaced,
       // which works in most browsers, but not Firefox
-      if (!data.revision && url === (this.urls.get(key) ?? image.url)) {
+      if (!revision && url === (this.urls.get(key) ?? image.url)) {
         await fetch(url, {
           cache: 'reload',
           mode: 'no-cors',
@@ -137,16 +151,17 @@ export default class ImageEditorEditing extends Plugin {
       }
 
       urls.set(key, url);
+      revisions[image.transform ?? ''] = revision;
     }
 
-    if (this.editor.state === 'destroyed') {
+    if (
+      this.editor.state === 'destroyed' ||
+      this.refreshes.get(assetId) !== refresh
+    ) {
       return;
     }
 
-    this.assets.set(assetId, {
-      dateModified: data.dateModified,
-      revision: data.revision,
-    });
+    this.assets.set(assetId, {version: data.version, revisions});
     for (const [key, url] of urls) {
       this.urls.set(key, url);
     }

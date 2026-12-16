@@ -2611,7 +2611,17 @@ JS;
     }
 
     /**
-     * Returns the `v` param the editor adds to an image asset’s URLs, so browsers show its latest file.
+     * Returns the version of an image asset, which changes when its file or focal point does.
+     *
+     * @internal
+     */
+    public static function imageVersion(Asset $asset): ?string
+    {
+        return AssetsHelper::revParams($asset)['v'] ?? null;
+    }
+
+    /**
+     * Returns the `v` param the editor adds to one of an image asset’s URLs, so browsers show its latest file.
      *
      * Like Craft’s control panel thumbnails, only URLs on the asset’s own filesystems get one, and only when
      * they don’t have it already (`revAssetUrls`). Other URLs, such as signed transform URLs from a CDN,
@@ -2619,18 +2629,24 @@ JS;
      *
      * @internal
      */
-    public static function imageRevision(Asset $asset): ?string
+    public static function imageRevision(Asset $asset, ?string $url): ?string
     {
-        $url = $asset->getUrl();
-        if (!$url || AssetsHelper::revUrl($url, $asset, fsOnly: true) === $url) {
+        if (!$url) {
             return null;
         }
 
-        return AssetsHelper::revParams($asset)['v'] ?? null;
+        // Craft’s transform URLs get a v param based on the transform, not the asset
+        parse_str((string)parse_url($url, PHP_URL_QUERY), $query);
+        if (isset($query['v']) || AssetsHelper::revUrl($url, $asset, fsOnly: true) === $url) {
+            return null;
+        }
+
+        return static::imageVersion($asset);
     }
 
     /**
-     * Returns the revisions of the image assets referenced by the value, by asset ID.
+     * Returns the version of each image asset referenced by the value, and the revision of each of its
+     * URLs the value uses (by transform handle, or `''` for the original), by asset ID.
      */
     private function _assetRevisions(mixed $value): array
     {
@@ -2639,12 +2655,29 @@ JS;
             return [];
         }
 
+        // The transforms each asset is used with
+        $transforms = [];
+        $html = $value instanceof FieldData ? $value->getRawContent() : $value;
+        if (is_string($html) && preg_match_all('/asset:(\d+)(?:@\d+)?:transform:([a-zA-Z][a-zA-Z0-9_]*)/', $html, $matches, PREG_SET_ORDER)) {
+            foreach ($matches as [, $assetId, $handle]) {
+                $transforms[$assetId][$handle] = true;
+            }
+        }
+
+        $imageTransforms = Craft::$app->getImageTransforms();
         $revisions = [];
         /** @var Asset $asset */
         foreach (Asset::find()->id($assetIds)->kind(Asset::KIND_IMAGE)->all() as $asset) {
+            $urlRevisions = ['' => static::imageRevision($asset, $asset->getUrl())];
+            foreach (array_keys($transforms[$asset->id] ?? []) as $handle) {
+                if ($imageTransforms->getTransformByHandle($handle)) {
+                    $urlRevisions[$handle] = static::imageRevision($asset, $asset->getUrl($handle));
+                }
+            }
+
             $revisions[$asset->id] = [
-                'dateModified' => $asset->dateModified?->getTimestamp(),
-                'revision' => static::imageRevision($asset),
+                'version' => static::imageVersion($asset),
+                'revisions' => $urlRevisions,
             ];
         }
 
