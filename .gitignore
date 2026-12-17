@@ -10,3 +10,4 @@ node_modules
 /public/hot
 /.phpunit.cache
 .amp/portals/*
+.amp/databases/
