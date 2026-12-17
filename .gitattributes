@@ -3,6 +3,7 @@
 /.gitignore export-ignore
 /.lintstagedrc.json export-ignore
 /.nvmrc export-ignore
+/AGENTS.md export-ignore
 /CHANGELOG.md export-ignore
 /README.md export-ignore
 /composer.lock export-ignore
@@ -20,6 +21,7 @@
 /resources/assets/fieldsettings/src/ export-ignore
 /resources/assets/fieldsettings/vite.config.js export-ignore
 /tests/ export-ignore
+/.agents/ export-ignore
 /.github/ export-ignore
 /.husky/ export-ignore
 /workbench/ export-ignore
