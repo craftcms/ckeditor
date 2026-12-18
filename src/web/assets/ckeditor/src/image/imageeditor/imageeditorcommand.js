@@ -76,123 +76,14 @@ export default class ImageEditorCommand extends Command {
    * @fires execute
    */
   execute() {
-    const editor = this.editor;
-    const model = editor.model;
-    const element = this._element();
-    const srcInfo = this._srcInfo(element);
+    const srcInfo = this._srcInfo(this._element());
 
     if (srcInfo) {
-      let settings = {
+      // ImageEditorEditing refreshes the image when the Image Editor broadcasts the saved asset
+      new Craft.AssetImageEditor(srcInfo.assetId, {
         allowSavingAsNew: false, // todo: we might want to change that, but currently we're doing the same functionality as in Redactor
-        onSave: (data) => {
-          this._reloadImage(srcInfo.assetId, data);
-        },
         allowDegreeFractions: Craft.isImagick,
-      };
-
-      new Craft.AssetImageEditor(srcInfo.assetId, settings);
+      });
     }
-  }
-
-  /**
-   * Reloads the matching images after save was triggered from the Image Editor.
-   *
-   * @param data
-   */
-  _reloadImage(assetId, data) {
-    let editor = this.editor;
-    let model = editor.model;
-
-    // get all images that are Craft Assets
-    let images = this._getAllImageAssets();
-
-    // go through them all and get the ones with matching asset id
-    images.forEach((image) => {
-      // if it's the image we just edited
-      if (image.srcInfo.assetId == assetId) {
-        // if it doesn't have a transform
-        if (!image.srcInfo.transform) {
-          let data = {
-            assetId: image.srcInfo.assetId,
-          };
-
-          Craft.sendActionRequest('POST', 'ckeditor/ckeditor/image-url', {
-            data,
-          }).then((response) => {
-            let newSrc = this._getNewSrc(response.data, image);
-
-            model.change((writer) => {
-              writer.setAttribute('src', newSrc, image.element);
-            });
-          });
-        } else {
-          let data = {
-            assetId: image.srcInfo.assetId,
-            handle: image.srcInfo.transform,
-          };
-
-          // get the new url
-          Craft.sendActionRequest('POST', 'assets/generate-transform', {
-            data,
-          }).then((response) => {
-            // get new src
-            let newSrc = this._getNewSrc(response.data, image);
-
-            // and replace
-            model.change((writer) => {
-              writer.setAttribute('src', newSrc, image.element);
-            });
-          });
-        }
-      }
-    });
-  }
-
-  _getNewSrc(data, image) {
-    let newSrc = data.url;
-
-    // this is negated on purpose;
-    // we want to include some sort of browser cache-busting query param,
-    // so that the image is reloaded after it was edited, because the URL might still be the same
-    // (e.g. if using native stuff and you "just" rotated the image)
-    // if revAssetUrls is on, then the asset's URL should already have a "v=" param
-    if (!Craft.revAssetUrls) {
-      newSrc += (newSrc.includes('?') ? '&' : '?') + new Date().getTime();
-    }
-
-    newSrc += '#asset:' + image.srcInfo.assetId;
-
-    if (image.srcInfo.transform) {
-      newSrc += ':transform:' + image.srcInfo.transform;
-    }
-
-    return newSrc;
-  }
-
-  /**
-   * Returns all images present in the editor that are Craft Assets.
-   *
-   * @returns {*[]}
-   * @private
-   */
-  _getAllImageAssets() {
-    const editor = this.editor;
-    const model = editor.model;
-    const range = model.createRangeIn(model.document.getRoot());
-
-    let images = [];
-    for (const value of range.getWalker({ignoreElementEnd: true})) {
-      if (value.item.is('element') && value.item.name === 'imageBlock') {
-        let srcInfo = this._srcInfo(value.item);
-        if (srcInfo) {
-          images.push({
-            element: value.item,
-            srcInfo: srcInfo,
-          });
-        }
-      }
-    }
-
-    return images;
   }
 }

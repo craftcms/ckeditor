@@ -7,14 +7,20 @@ use Codeception\Attribute\Examples;
 use Codeception\Example;
 use Craft;
 use craft\ckeditor\Field;
+use craft\db\Query;
+use craft\db\Table;
 use craft\elements\Asset;
 use craft\elements\Entry;
 use craft\elements\User;
 use craft\enums\CmsEdition;
+use craft\events\DefineAssetUrlEvent;
 use craft\fields\Assets;
+use craft\helpers\DateTimeHelper;
 use craft\models\EntryType;
+use craft\models\ImageTransform;
 use craft\models\Volume;
 use FunctionalTester;
+use yii\base\Event;
 
 /**
  * Covers the CKEditor control panel actions for images.
@@ -22,6 +28,9 @@ use FunctionalTester;
 class ImageActionsCest
 {
     use CkeditorTestHelpers;
+
+    // The editor config’s assetRevisions object, nested up to three levels deep
+    private const ASSET_REVISIONS_PATTERN = '/"assetRevisions":(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})/';
 
     private Volume $volume;
     private Asset $image;
@@ -44,11 +53,124 @@ class ImageActionsCest
         $I->sendAjaxPostRequest($this->cpAction('image-url'), ['assetId' => $this->image->id]);
         $I->seeResponseCodeIs(200);
 
+        $version = (string)$this->dateModified($this->image);
+
         $I->assertSame([
             'url' => $this->image->getUrl(),
             'width' => 40,
             'height' => 30,
+            'version' => $version,
+            'revision' => $version,
         ], $this->json($I));
+    }
+
+    public function imageUrlReturnsANewVersionWhenOnlyTheFocalPointChanges(FunctionalTester $I): void
+    {
+        // Changing the focal point deletes the asset’s transforms, but keeps its file and dateModified
+        $I->amLoggedInAs($this->admin());
+        $I->sendAjaxPostRequest($this->cpAction('image-url'), ['assetId' => $this->image->id]);
+        $before = $this->json($I)['version'];
+
+        $this->image->setFocalPoint(['x' => 0.25, 'y' => 0.75]);
+        $I->assertTrue(Craft::$app->getElements()->saveElement($this->image));
+        $I->assertSame((string)$this->dateModified($this->image), $before);
+
+        $I->sendAjaxPostRequest($this->cpAction('image-url'), ['assetId' => $this->image->id]);
+        $I->assertNotSame($before, $this->json($I)['version']);
+    }
+
+    public function imageUrlReturnsNoRevisionForUrlsFromOtherServices(FunctionalTester $I): void
+    {
+        // Like a CDN’s signed transform URLs, which break when params are added (#477)
+        $url = 'https://cdn.example.com/photo.png?w=40&s=abc123';
+        $handler = function(DefineAssetUrlEvent $event) use ($url) {
+            $event->url = $url;
+        };
+        Event::on(Asset::class, Asset::EVENT_DEFINE_URL, $handler);
+
+        try {
+            $I->amLoggedInAs($this->admin());
+            $I->sendAjaxPostRequest($this->cpAction('image-url'), ['assetId' => $this->image->id]);
+            $I->seeResponseCodeIs(200);
+
+            $json = $this->json($I);
+            $I->assertSame($url, $json['url']);
+            $I->assertNull($json['revision']);
+        } finally {
+            Event::off(Asset::class, Asset::EVENT_DEFINE_URL, $handler);
+        }
+    }
+
+    public function imageUrlReturnsNoRevisionWhenTheUrlAlreadyHasOne(FunctionalTester $I): void
+    {
+        // With revAssetUrls on, Craft adds its own v param, so the editor mustn’t add a second one
+        $generalConfig = Craft::$app->getConfig()->getGeneral();
+        $revAssetUrls = $generalConfig->revAssetUrls;
+        $generalConfig->revAssetUrls = true;
+
+        try {
+            $I->amLoggedInAs($this->admin());
+            $I->sendAjaxPostRequest($this->cpAction('image-url'), ['assetId' => $this->image->id]);
+            $I->seeResponseCodeIs(200);
+
+            $json = $this->json($I);
+            $I->assertStringContainsString('?v=', $json['url']);
+            $I->assertNull($json['revision']);
+        } finally {
+            $generalConfig->revAssetUrls = $revAssetUrls;
+        }
+    }
+
+    public function imageRevisionIsNullForUrlsWithAnotherVersion(FunctionalTester $I): void
+    {
+        // Like Craft’s transform URLs with revAssetUrls on, versioned by the transform’s dateUpdated
+        $url = $this->image->getUrl() . '?v=123';
+
+        $I->assertNotNull(Field::imageRevision($this->image, $this->image->getUrl()));
+        $I->assertNull(Field::imageRevision($this->image, $url));
+    }
+
+    public function fieldInputIncludesTheRevisionsOfReferencedImageUrls(FunctionalTester $I): void
+    {
+        $folder = Craft::$app->getAssets()->getRootFolderByVolumeId($this->volume->id);
+        // An image the field doesn’t reference, which mustn’t get a revision
+        $this->uploadAsset($folder, 'other.png', $this->pngContents(20, 10));
+        $transform = new ImageTransform(['name' => 'Small', 'handle' => 'small', 'width' => 20, 'height' => 15]);
+        $I->assertTrue(Craft::$app->getImageTransforms()->saveTransform($transform));
+        ['field' => $field, 'section' => $section, 'entryType' => $entryType] = $this->createCkeditorSetup();
+        $entry = $this->createEntry($section, $entryType, sprintf(
+            '<figure class="image"><img src="{asset:%1$s:url}"></figure><figure class="image"><img src="{asset:%1$s:transform:small}"></figure>',
+            $this->image->id,
+        ));
+
+        // The original is on the asset’s filesystem, but its transforms are signed URLs from another service
+        $handler = function(DefineAssetUrlEvent $event) {
+            if ($event->transform) {
+                $event->url = 'https://cdn.example.com/photo.png?w=20&s=abc123';
+            }
+        };
+        Event::on(Asset::class, Asset::EVENT_DEFINE_URL, $handler);
+
+        try {
+            $I->amLoggedInAs($this->admin());
+            $view = Craft::$app->getView();
+            $view->startScriptBuffer();
+            $field->getInputHtml($entry->getFieldValue('body'), $entry);
+            $js = implode("\n", array_merge(...array_values($view->clearScriptBuffer())));
+        } finally {
+            Event::off(Asset::class, Asset::EVENT_DEFINE_URL, $handler);
+        }
+
+        $I->assertMatchesRegularExpression(self::ASSET_REVISIONS_PATTERN, $js);
+        preg_match(self::ASSET_REVISIONS_PATTERN, $js, $match);
+        $version = (string)$this->dateModified($this->image);
+
+        $I->assertSame([
+            $this->image->id => [
+                'version' => $version,
+                'revisions' => ['' => $version, 'small' => null],
+            ],
+        ], json_decode($match[1], true));
     }
 
     public function imageUrlRejectsAssetsThatArentImages(FunctionalTester $I): void
@@ -265,6 +387,15 @@ class ImageActionsCest
     private function admin(): User
     {
         return User::find()->admin()->one();
+    }
+
+    private function dateModified(Asset $asset): int
+    {
+        return DateTimeHelper::toDateTime((new Query())
+            ->select('dateModified')
+            ->from(Table::ASSETS)
+            ->where(['id' => $asset->id])
+            ->scalar())->getTimestamp();
     }
 
     private function json(FunctionalTester $I): array

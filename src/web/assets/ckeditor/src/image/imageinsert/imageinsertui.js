@@ -139,20 +139,12 @@ export default class CraftImageInsertUI extends ImageInsertUI {
       const siteId = asset.siteId ?? editor.config.get('elementSiteId');
       const alt = `${asset.$element.data('alt') ?? ''}#asset:${asset.id}${siteId ? `@${siteId}` : ''}:alt`;
 
-      const hasTransform = this._isTransformUrl(asset.url);
-
-      // Do we need to apply the default transform?
-      if (!hasTransform && defaultTransform) {
-        const url = await this._getTransformUrl(asset.id, defaultTransform);
-        urls.push({src: url, alt: alt});
-      } else {
-        const url = this._buildAssetUrl(
-          asset.id,
-          asset.url,
-          hasTransform ? transform : defaultTransform,
-        );
-        urls.push({src: url, alt: alt});
-      }
+      // Get the URL from the server rather than the modal, so the editor gets its revision too
+      const url = await this._getTransformUrl(
+        asset.id,
+        transform ?? defaultTransform,
+      );
+      urls.push({src: url, alt: alt});
     }
 
     editor.execute('insertImage', {source: urls});
@@ -221,23 +213,28 @@ export default class CraftImageInsertUI extends ImageInsertUI {
   }
 
   async _getTransformUrl(assetId, handle) {
-    let response;
+    const plugins = this.editor.plugins;
+    let data;
     try {
-      response = await Craft.sendActionRequest(
-        'POST',
-        'ckeditor/ckeditor/image-url',
-        {
-          data: {
-            assetId: assetId,
-            transform: handle,
-          },
-        },
-      );
+      data = plugins.has('ImageEditorEditing')
+        ? await plugins.get('ImageEditorEditing').imageUrl(assetId, handle)
+        : (
+            await Craft.sendActionRequest(
+              'POST',
+              'ckeditor/ckeditor/image-url',
+              {
+                data: {
+                  assetId: assetId,
+                  transform: handle,
+                },
+              },
+            )
+          ).data;
     } catch {
       alert('There was an error generating the transform URL.');
     }
 
-    return this._buildAssetUrl(assetId, response.data.url, handle);
+    return this._buildAssetUrl(assetId, data.url, handle);
   }
 
   _getAssetUrlComponents(url) {

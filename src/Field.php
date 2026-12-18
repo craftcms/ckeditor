@@ -1866,6 +1866,7 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
             ],
             'imageMode' => $this->imageMode,
             'imageSources' => $this->_imageSources(),
+            'assetRevisions' => $this->_assetRevisions($value),
             'imageModalSettings' => $this->_imageModalSettings(),
             'imageFieldHandle' => $this->getImageField()?->handle,
             'assetSelectionCriteria' => $this->_assetSelectionCriteria(),
@@ -2607,6 +2608,80 @@ JS;
         }
 
         return $sources;
+    }
+
+    /**
+     * Returns the version of an image asset, which changes when its file or focal point does.
+     *
+     * @internal
+     */
+    public static function imageVersion(Asset $asset): ?string
+    {
+        return AssetsHelper::revParams($asset)['v'] ?? null;
+    }
+
+    /**
+     * Returns the `v` param the editor adds to one of an image asset’s URLs, so browsers show its latest file.
+     *
+     * Like Craft’s control panel thumbnails, only URLs on the asset’s own filesystems get one, and only when
+     * they don’t have it already (`revAssetUrls`). Other URLs, such as signed transform URLs from a CDN,
+     * could break if it were added.
+     *
+     * @internal
+     */
+    public static function imageRevision(Asset $asset, ?string $url): ?string
+    {
+        if (!$url) {
+            return null;
+        }
+
+        // Craft’s transform URLs get a v param based on the transform, not the asset
+        parse_str((string)parse_url($url, PHP_URL_QUERY), $query);
+        if (isset($query['v']) || AssetsHelper::revUrl($url, $asset, fsOnly: true) === $url) {
+            return null;
+        }
+
+        return static::imageVersion($asset);
+    }
+
+    /**
+     * Returns the version of each image asset referenced by the value, and the revision of each of its
+     * URLs the value uses (by transform handle, or `''` for the original), by asset ID.
+     */
+    private function _assetRevisions(mixed $value): array
+    {
+        $assetIds = $this->getRefTargetIds($value, Asset::refHandle());
+        if (empty($assetIds)) {
+            return [];
+        }
+
+        // The transforms each asset is used with
+        $transforms = [];
+        $html = $value instanceof FieldData ? $value->getRawContent() : $value;
+        if (is_string($html) && preg_match_all('/asset:(\d+)(?:@\d+)?:transform:([a-zA-Z][a-zA-Z0-9_]*)/', $html, $matches, PREG_SET_ORDER)) {
+            foreach ($matches as [, $assetId, $handle]) {
+                $transforms[$assetId][$handle] = true;
+            }
+        }
+
+        $imageTransforms = Craft::$app->getImageTransforms();
+        $revisions = [];
+        /** @var Asset $asset */
+        foreach (Asset::find()->id($assetIds)->kind(Asset::KIND_IMAGE)->all() as $asset) {
+            $urlRevisions = ['' => static::imageRevision($asset, $asset->getUrl())];
+            foreach (array_keys($transforms[$asset->id] ?? []) as $handle) {
+                if ($imageTransforms->getTransformByHandle($handle)) {
+                    $urlRevisions[$handle] = static::imageRevision($asset, $asset->getUrl($handle));
+                }
+            }
+
+            $revisions[$asset->id] = [
+                'version' => static::imageVersion($asset),
+                'revisions' => $urlRevisions,
+            ];
+        }
+
+        return $revisions;
     }
 
     private function _imageSources(): array

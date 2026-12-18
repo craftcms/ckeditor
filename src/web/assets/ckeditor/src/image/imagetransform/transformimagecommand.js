@@ -88,12 +88,17 @@ export default class TransformImageCommand extends Command {
       });
 
       // load the real URL and then update the src again
-      Craft.sendActionRequest('post', 'ckeditor/ckeditor/image-url', {
-        data: {
-          assetId: srcInfo.assetId,
-          transform: options.transform,
-        },
-      }).then(({data}) => {
+      (editor.plugins.has('ImageEditorEditing')
+        ? editor.plugins
+            .get('ImageEditorEditing')
+            .imageUrl(srcInfo.assetId, options.transform)
+        : Craft.sendActionRequest('post', 'ckeditor/ckeditor/image-url', {
+            data: {
+              assetId: srcInfo.assetId,
+              transform: options.transform,
+            },
+          }).then(({data}) => data)
+      ).then((data) => {
         model.change((writer) => {
           const src = data.url + hash;
           writer.setAttribute('src', src, element);
