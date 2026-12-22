@@ -19,7 +19,6 @@ use craft\elements\Entry as EntryElement;
 use craft\helpers\Html;
 use craft\htmlfield\HtmlFieldData;
 use Embed\Embed;
-use Embed\Extractor;
 use Embed\Http\Crawler;
 use Illuminate\Support\Collection;
 use IteratorAggregate;
@@ -257,14 +256,21 @@ class FieldData extends HtmlFieldData implements IteratorAggregate, Countable
         $crawler = new Crawler(Craft::createGuzzleClient());
         $embed = new Embed($crawler);
 
-        try {
-            $infos = $embed->getMulti(...$urls);
-            $html = array_map(fn(Extractor $info) => $info->code->html, $infos);
-            return str_replace(array_keys($urls), $html, $content);
-        } catch (Throwable $e) {
-            Craft::$app->getErrorHandler()->logException($e);
-            return $content;
+        foreach ($urls as $tag => $url) {
+            try {
+                // Not every URL has embed code; leave those tags as they are
+                $code = $embed->get($url)->code;
+            } catch (Throwable $e) {
+                Craft::$app->getErrorHandler()->logException($e);
+                continue;
+            }
+
+            if ($code !== null) {
+                $content = str_replace($tag, $code->html, $content);
+            }
         }
+
+        return $content;
     }
 
     private function addContentChunk(string $content): void
