@@ -73,6 +73,8 @@ class CkeditorController extends Controller
             'url' => $url,
             'width' => $asset->getWidth($transform),
             'height' => $asset->getHeight($transform),
+            'version' => Field::imageVersion($asset),
+            'revision' => Field::imageRevision($asset, $url),
         ]);
     }
 

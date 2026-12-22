@@ -83,7 +83,14 @@ class CkeditorAsset extends BaseCkeditorPackageAsset
 
             $view->registerJsWithVars(fn($attach, $revAssetUrls) => <<<JS
 Craft.showCkeditorInspector = $attach;
-Craft.revAssetUrls = $revAssetUrls;
+// Deprecated: CKEditor no longer uses it
+Object.defineProperty(Craft, 'revAssetUrls', {
+  configurable: true,
+  get() {
+    console.warn('Craft.revAssetUrls is deprecated. Read the revAssetUrls config setting on the server instead.');
+    return $revAssetUrls;
+  },
+});
 JS, [
                 (bool)App::env('CRAFT_SHOW_CKEDITOR_INSPECTOR'),
                 Craft::$app->getConfig()->getGeneral()->revAssetUrls,
