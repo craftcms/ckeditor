@@ -21,7 +21,6 @@ use CraftCms\Cms\Http\Controllers\Gql\ApiController as GqlApiController;
 use CraftCms\Cms\Support\Html;
 use CraftCms\HtmlField\HtmlFieldData;
 use Embed\Embed;
-use Embed\Extractor;
 use Embed\Http\Crawler;
 use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Support\Collection;
@@ -274,19 +273,25 @@ class FieldData extends HtmlFieldData implements Countable, IteratorAggregate
             return $content;
         }
 
-        $crawler = new Crawler(new GuzzleClient);
+        $crawler = new Crawler(app(GuzzleClient::class));
         $embed = new Embed($crawler);
 
-        try {
-            $infos = $embed->getMulti(...$urls);
-            $html = array_map(fn (Extractor $info) => $info->code->html, $infos);
+        foreach ($urls as $tag => $url) {
+            try {
+                // Not every URL has embed code; leave those tags as they are
+                $code = $embed->get($url)->code;
+            } catch (Throwable $e) {
+                report($e);
 
-            return str_replace(array_keys($urls), $html, $content);
-        } catch (Throwable $e) {
-            report($e);
+                continue;
+            }
 
-            return $content;
+            if ($code !== null) {
+                $content = str_replace($tag, $code->html, $content);
+            }
         }
+
+        return $content;
     }
 
     private function addContentChunk(string $content): void
