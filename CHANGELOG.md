@@ -10,6 +10,7 @@
 - Deprecated `CraftCms\Ckeditor\Events\LinkOptionsResolving`, which no longer has any effect. Link types should be registered with `CraftCms\Cms\Field\LinkTypes` instead. ([#646](https://github.com/craftcms/ckeditor/issues/646))
 - Fixed a fatal error that occurred when comparing CKEditor field values from different elements. ([#706](https://github.com/craftcms/ckeditor/issues/706))
 - Fixed a bug where media embeds could be removed or left unconverted in CKEditor fields with “Parse embeds” enabled. ([#712](https://github.com/craftcms/ckeditor/pull/712))
+- Fixed a bug where nested entries that had been removed since a revision weren’t restored when the revision’s CKEditor field value was copied back. ([#715](https://github.com/craftcms/ckeditor/pull/715))
 
 ## 6.0.0-beta.4 - 2026-12-08
 
