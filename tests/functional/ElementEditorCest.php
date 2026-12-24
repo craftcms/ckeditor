@@ -126,6 +126,20 @@ class ElementEditorCest
         $I->assertSame($entryIds, $this->ownedEntryIds($this->owner->id));
     }
 
+    public function refusesToCreateANestedEntryForAMissingOwner(FunctionalTester $I): void
+    {
+        $cpTrigger = Craft::$app->getConfig()->getGeneral()->cpTrigger;
+        $I->sendAjaxPostRequest("/$cpTrigger/actions/elements/create", [
+            'elementType' => Entry::class,
+            'typeId' => $this->nestedEntryType->id,
+            'fieldId' => $this->field->id,
+            'ownerId' => 999999,
+            'siteId' => $this->owner->siteId,
+        ]);
+
+        $I->seeResponseCodeIs(403);
+    }
+
     public function removesANestedEntryInTheOwnersDraft(FunctionalTester $I): void
     {
         $ownerDraftId = $this->autosaveOwner($I, $this->body([], intro: 'Changed'));
