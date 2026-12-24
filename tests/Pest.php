@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use CraftCms\Ckeditor\Data\Entry as EntryChunk;
 use CraftCms\Ckeditor\Field;
 use CraftCms\Ckeditor\Tests\TestCase;
 use CraftCms\Cms\Entry\Data\EntryType;
@@ -181,15 +182,27 @@ function entryEmbeds(int ...$entryIds): string
 }
 
 /**
- * Returns the nested entry IDs that an element’s saved field content refers to, in order.
+ * Returns the nested entry IDs that an element’s saved field content refers to, in order,
+ * after checking that the field value loads each of them, so they render too.
  *
  * @return int[]
  */
 function embeddedEntryIds(?Entry $element, string $handle = 'body'): array
 {
-    preg_match_all('/data-entry-id="(\d+)"/', (string) $element?->getFieldValue($handle)?->getRawContent(), $matches);
+    $value = $element?->getFieldValue($handle);
+    preg_match_all('/data-entry-id="(\d+)"/', (string) $value?->getRawContent(), $matches);
+    $entryIds = array_map('intval', $matches[1]);
 
-    return array_map('intval', $matches[1]);
+    if ($value) {
+        $loadedIds = $value->getChunks(false)
+            ->filter(fn ($chunk) => $chunk instanceof EntryChunk)
+            ->map(fn (EntryChunk $chunk) => $chunk->getEntry()?->id)
+            ->values()
+            ->all();
+        expect($loadedIds)->toBe($entryIds, 'The field value loads every nested entry its content refers to.');
+    }
+
+    return $entryIds;
 }
 
 /**
