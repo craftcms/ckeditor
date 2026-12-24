@@ -7,6 +7,7 @@ use Craft;
 use craft\ckeditor\Field;
 use craft\elements\Entry;
 use craft\elements\User;
+use craft\helpers\Json;
 use craft\models\EntryType;
 use craft\models\Section;
 use craft\models\Section_SiteSettings;
@@ -297,10 +298,9 @@ class ElementEditorCest
     {
         $cpTrigger = Craft::$app->getConfig()->getGeneral()->cpTrigger;
         $I->sendAjaxPostRequest("/$cpTrigger/actions/$action", $params);
-        $response = json_decode($I->grabPageSource(), true) ?? [];
         $I->seeResponseCodeIs(200);
 
-        return $response;
+        return Json::decode($I->grabPageSource());
     }
 
     /**

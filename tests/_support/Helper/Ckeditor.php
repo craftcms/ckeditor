@@ -17,6 +17,8 @@ use yii\base\Event;
  */
 class Ckeditor extends Module
 {
+    private ?Closure $dropReplacedPluginHandlers = null;
+
     public function _before(TestInterface $test): void
     {
         // Nested entry managers are cached by field ID, and IDs get reused once a suite reinstalls the database
@@ -25,9 +27,17 @@ class Ckeditor extends Module
         // Craft’s test connector creates the plugin again before each request, which registers its class-level
         // handlers again, so every save would maintain nested entries once per plugin instance.
         // Production requests only create it once, so drop the handlers of the instances that were replaced.
-        Event::on(Application::class, Application::EVENT_BEFORE_REQUEST, function() {
-            $this->dropReplacedPluginHandlers();
-        });
+        $this->dropReplacedPluginHandlers = fn() => $this->dropReplacedPluginHandlers();
+        Event::on(Application::class, Application::EVENT_BEFORE_REQUEST, $this->dropReplacedPluginHandlers);
+    }
+
+    public function _after(TestInterface $test): void
+    {
+        // Without a handler, Event::off() would remove every class-level handler for the event
+        if ($this->dropReplacedPluginHandlers) {
+            Event::off(Application::class, Application::EVENT_BEFORE_REQUEST, $this->dropReplacedPluginHandlers);
+            $this->dropReplacedPluginHandlers = null;
+        }
     }
 
     private function dropReplacedPluginHandlers(): void
