@@ -160,12 +160,36 @@ function createNestedEntry(Entry $owner, Field $field, EntryType $entryType, str
         'fieldId' => $field->id,
         'ownerId' => $owner->id,
         'typeId' => $entryType->id,
+        'siteId' => $owner->siteId,
         'title' => $title,
     ]);
 
     expect(Elements::saveElement($entry))->toBeTrue();
 
-    return Entry::find()->id($entry->id)->status(null)->one();
+    return Entry::find()->id($entry->id)->siteId($owner->siteId)->status(null)->one();
+}
+
+/**
+ * Returns the markup that embeds the given nested entries in a CKEditor field.
+ */
+function entryEmbeds(int ...$entryIds): string
+{
+    return implode('', array_map(
+        fn (int $id) => sprintf('<craft-entry data-entry-id="%s"></craft-entry>', $id),
+        $entryIds,
+    ));
+}
+
+/**
+ * Returns the nested entry IDs that an element’s saved field content refers to, in order.
+ *
+ * @return int[]
+ */
+function embeddedEntryIds(?Entry $element, string $handle = 'body'): array
+{
+    preg_match_all('/data-entry-id="(\d+)"/', (string) $element?->getFieldValue($handle)?->getRawContent(), $matches);
+
+    return array_map('intval', $matches[1]);
 }
 
 /**

@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use CraftCms\Ckeditor\Data\Entry as EntryChunk;
 use CraftCms\Cms\Asset\AssetUploadHandler;
 use CraftCms\Cms\Asset\Data\AssetIngest;
 use CraftCms\Cms\Asset\Data\Volume;
 use CraftCms\Cms\Asset\Elements\Asset;
+use CraftCms\Cms\Element\Jobs\PruneRevisions;
 use CraftCms\Cms\Entry\Elements\Entry;
 use CraftCms\Cms\Filesystem\Data\UploadedFile;
 use CraftCms\Cms\Support\Facades\Assets;
@@ -44,6 +46,45 @@ beforeEach(function () {
 function revisionNestedEntries(int $revisionId): array
 {
     return Entry::find()->ownerId($revisionId)->revisions()->status(null)->trashed(null)->all();
+}
+
+/**
+ * Returns the titles of the nested entries that a revision’s content points at, in order.
+ *
+ * @return array<string|null>
+ */
+function revisionEntryTitles(Entry $revision): array
+{
+    return array_map(
+        fn (int $id) => Entry::find()->id($id)->revisions(null)->status(null)->trashed(null)->one()?->title,
+        embeddedEntryIds($revision),
+    );
+}
+
+/**
+ * Saves the owner without the nested entry, which trashes it.
+ */
+function removeNestedEntryFromOwner(Entry $owner, Entry $nested): void
+{
+    $owner = Entry::find()->id($owner->id)->one();
+    $owner->setFieldValue('body', '<p>Intro</p>');
+    expect(Elements::saveElement($owner))->toBeTrue()
+        ->and(Entry::find()->id($nested->id)->status(null)->one())->toBeNull();
+}
+
+/**
+ * Checks that the owner’s content points at one live nested entry with the original title.
+ */
+function expectOwnerToHaveItsOwnOriginalEntry(Entry $owner, int $fieldId): void
+{
+    $entryIds = embeddedEntryIds(Entry::find()->id($owner->id)->one());
+    $restored = Entry::find()->id($entryIds[0] ?? 0)->status(null)->one();
+
+    expect($entryIds)->toHaveCount(1)
+        ->and($restored?->title)->toBe('Original')
+        ->and($restored?->getIsRevision())->toBeFalse()
+        ->and($restored?->primaryOwnerId)->toBe($owner->id)
+        ->and(array_map('intval', Entry::find()->ownerId($owner->id)->fieldId($fieldId)->status(null)->ids()))->toBe($entryIds);
 }
 
 it('copies the nested entries for a new revision', function () {
@@ -90,6 +131,57 @@ it('gives the owner its own copies of the nested entries when the revision’s c
         ->and($copy?->title)->toBe('Original')
         // The revision keeps its own copy
         ->and(array_map(fn (Entry $entry) => $entry->id, revisionNestedEntries($this->revisionId)))->toBe([$revisionCopy->id]);
+});
+
+it('keeps each revision’s own snapshot of the nested entries', function () {
+    // Craft reuses a nested entry’s last revision unless it changed since, comparing dates to the second
+    sleep(1);
+    $this->nested->title = 'Changed';
+    expect(Elements::saveElement($this->nested))->toBeTrue();
+    $newRevisionId = Revisions::createRevision(Entry::find()->id($this->owner->id)->one(), force: true);
+
+    expect(revisionEntryTitles($this->revision))->toBe(['Original'])
+        ->and(revisionEntryTitles(Entry::find()->id($newRevisionId)->revisions()->status(null)->one()))->toBe(['Changed']);
+});
+
+it('shows a revision’s copies of the nested entries after the live ones change', function () {
+    $this->nested->title = 'Changed';
+    expect(Elements::saveElement($this->nested))->toBeTrue();
+
+    $revision = Entry::find()->id($this->revisionId)->revisions()->status(null)->one();
+    $titles = $revision->getFieldValue('body')->getChunks()
+        ->filter(fn ($chunk) => $chunk instanceof EntryChunk)
+        ->map(fn (EntryChunk $chunk) => $chunk->getEntry()?->title)
+        ->values()
+        ->all();
+
+    expect($titles)->toBe(['Original']);
+});
+
+it('restores an entry removed since the revision when reverting to it', function () {
+    removeNestedEntryFromOwner($this->owner, $this->nested);
+
+    Revisions::revertToRevision($this->revision, User::first()->id);
+
+    expectOwnerToHaveItsOwnOriginalEntry($this->owner, $this->field->id);
+});
+
+it('keeps the remaining revisions’ nested entries when pruning revisions', function () {
+    foreach (['Second', 'Third'] as $title) {
+        sleep(1);
+        $this->nested->title = $title;
+        expect(Elements::saveElement($this->nested))->toBeTrue();
+        Revisions::createRevision(Entry::find()->id($this->owner->id)->one(), force: true);
+    }
+
+    new PruneRevisions(Entry::class, $this->owner->id, $this->owner->siteId, 2)->handle();
+
+    $revisions = Entry::find()->revisionOf($this->owner->id)->status(null)->orderBy(['num' => SORT_ASC])->all();
+
+    expect(array_map(fn (Entry $revision) => revisionEntryTitles($revision), $revisions))->toBe([['Second'], ['Third']])
+        ->and(revisionNestedEntries($this->revisionId))->toBe([])
+        // The live entry is left alone
+        ->and(embeddedEntryIds(Entry::find()->id($this->owner->id)->one()))->toBe([$this->nested->id]);
 });
 
 it('copies entries nested within nested entries as revisions, without creating live copies', function () {
