@@ -1933,6 +1933,8 @@ JS;
             ->unique()
             ->status(null)
             ->revisions(null)
+            // A revision’s copies are trashed along with the entry they were made from
+            ->trashed(null)
             ->collect()
             ->keyBy('id');
 
