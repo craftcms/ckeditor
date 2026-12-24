@@ -166,6 +166,17 @@ it('restores an entry removed since the revision when reverting to it', function
     expectOwnerToHaveItsOwnOriginalEntry($this->owner, $this->field->id);
 });
 
+it('restores an entry removed since the revision when the revision’s content is copied back', function () {
+    removeNestedEntryFromOwner($this->owner, $this->nested);
+
+    // The Compare screen copies the value as is
+    $owner = Entry::find()->id($this->owner->id)->one();
+    $owner->setFieldValue('body', $this->revision->getFieldValue('body')->getRawContent());
+    expect(Elements::saveElement($owner))->toBeTrue();
+
+    expectOwnerToHaveItsOwnOriginalEntry($this->owner, $this->field->id);
+});
+
 it('keeps the remaining revisions’ nested entries when pruning revisions', function () {
     foreach (['Second', 'Third'] as $title) {
         sleep(1);
