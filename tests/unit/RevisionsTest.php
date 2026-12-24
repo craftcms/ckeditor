@@ -5,11 +5,16 @@ namespace craftcms\ckeditortests\unit;
 use CkeditorTestHelpers;
 use Codeception\Test\Unit;
 use Craft;
+use craft\ckeditor\data\Entry as EntryChunk;
 use craft\ckeditor\Field;
 use craft\elements\Asset;
 use craft\elements\Entry;
 use craft\elements\User;
+use craft\queue\jobs\PruneRevisions;
 
+/**
+ * Covers nested entries in revisions: creating, viewing, reverting to and pruning them.
+ */
 class RevisionsTest extends Unit
 {
     use CkeditorTestHelpers;
@@ -91,9 +96,79 @@ class RevisionsTest extends Unit
         self::assertSame([$revisionCopy->id], array_map(fn(Entry $entry) => $entry->id, $this->revisionNestedEntries($this->revisionId)));
     }
 
+    public function testKeepsEachRevisionsOwnSnapshotOfTheNestedEntries(): void
+    {
+        // Craft reuses a nested entry’s last revision unless it changed since, comparing dates to the second
+        sleep(1);
+        $this->nested->title = 'Changed';
+        self::assertTrue(Craft::$app->getElements()->saveElement($this->nested));
+        $newRevisionId = Craft::$app->getRevisions()->createRevision(Entry::find()->id($this->owner->id)->one(), force: true);
+
+        self::assertSame(['Original'], $this->revisionEntryTitles($this->revision));
+        self::assertSame(['Changed'], $this->revisionEntryTitles(Entry::find()->id($newRevisionId)->revisions()->status(null)->one()));
+    }
+
+    public function testShowsARevisionsCopiesOfTheNestedEntriesAfterTheLiveOnesChange(): void
+    {
+        $this->nested->title = 'Changed';
+        self::assertTrue(Craft::$app->getElements()->saveElement($this->nested));
+
+        $revision = Entry::find()->id($this->revisionId)->revisions()->status(null)->one();
+        $entries = $revision->getFieldValue('body')->getChunks()
+            ->filter(fn($chunk) => $chunk instanceof EntryChunk)
+            ->map(fn(EntryChunk $chunk) => $chunk->getEntry()?->title)
+            ->values()
+            ->all();
+
+        self::assertSame(['Original'], $entries);
+    }
+
+    public function testRestoresAnEntryRemovedSinceTheRevisionWhenReverting(): void
+    {
+        $owner = Entry::find()->id($this->owner->id)->one();
+        $owner->setFieldValue('body', '<p>Intro</p>');
+        self::assertTrue(Craft::$app->getElements()->saveElement($owner));
+        self::assertNull(Entry::find()->id($this->nested->id)->status(null)->one());
+
+        Craft::$app->getRevisions()->revertToRevision($this->revision, User::find()->admin()->one()->id);
+
+        $entryIds = $this->embeddedEntryIds(Entry::find()->id($this->owner->id)->one());
+        $restored = Entry::find()->id($entryIds[0] ?? 0)->status(null)->one();
+
+        self::assertCount(1, $entryIds);
+        self::assertSame('Original', $restored?->title);
+        self::assertFalse($restored?->getIsRevision());
+        self::assertSame($this->owner->id, $restored?->primaryOwnerId);
+        self::assertSame($entryIds, array_map('intval', Entry::find()->ownerId($this->owner->id)->fieldId($this->field->id)->status(null)->ids()));
+    }
+
+    public function testKeepsTheRemainingRevisionsNestedEntriesWhenPruningRevisions(): void
+    {
+        foreach (['Second', 'Third'] as $title) {
+            sleep(1);
+            $this->nested->title = $title;
+            self::assertTrue(Craft::$app->getElements()->saveElement($this->nested));
+            Craft::$app->getRevisions()->createRevision(Entry::find()->id($this->owner->id)->one(), force: true);
+        }
+
+        (new PruneRevisions([
+            'elementType' => Entry::class,
+            'canonicalId' => $this->owner->id,
+            'siteId' => $this->owner->siteId,
+            'maxRevisions' => 2,
+        ]))->execute(Craft::$app->getQueue());
+
+        $revisions = Entry::find()->revisionOf($this->owner->id)->status(null)->orderBy(['num' => SORT_ASC])->all();
+
+        self::assertSame([['Second'], ['Third']], array_map(fn(Entry $revision) => $this->revisionEntryTitles($revision), $revisions));
+        self::assertSame([], $this->revisionNestedEntries($this->revisionId));
+        // The live entry is left alone
+        self::assertSame([$this->nested->id], $this->embeddedEntryIds(Entry::find()->id($this->owner->id)->one()));
+    }
+
     public function testCopiesEntriesNestedWithinNestedEntriesAsRevisionsWithoutCreatingLiveCopies(): void
     {
-        ['owner' => $owner, 'group' => $group, 'inner' => $inner] = $this->createGroupWithInnerEntry();
+        ['owner' => $owner, 'group' => $group, 'inner' => $inner] = $this->createGroupWithInnerEntry($this->nested->getType());
 
         $revisionId = Craft::$app->getRevisions()->createRevision(Entry::find()->id($owner->id)->one(), force: true);
 
@@ -115,7 +190,7 @@ class RevisionsTest extends Unit
         // A file uploaded while the field had no upload location, so it’s still a temporary upload
         $tempAsset = $this->uploadAsset(Craft::$app->getAssets()->getUserTemporaryUploadFolder(), 'notes.txt', 'contents');
 
-        ['field' => $field, 'owner' => $owner] = $this->createGroupWithInnerEntry(fn(int $innerId) => sprintf(
+        ['field' => $field, 'owner' => $owner] = $this->createGroupWithInnerEntry($this->nested->getType(), fn(int $innerId) => sprintf(
             '<p><a href="https://localhost/notes.txt#asset:%s:url">Notes</a></p>%s',
             $tempAsset->id,
             $this->entryEmbeds($innerId),
@@ -136,34 +211,16 @@ class RevisionsTest extends Unit
     }
 
     /**
-     * Creates an entry whose content has a “group” nested entry, which has an “inner” nested entry of its own.
+     * Returns the titles of the nested entries that a revision’s content points at, in order.
      *
-     * Uses its own `content` field, which is saved with both entry types before the page entry type is created,
-     * since entry type layouts keep a copy of the field as it was when they were created.
-     *
-     * @param callable|null $groupBody Returns the group’s content, given the inner entry’s ID
-     * @return array{field: Field, owner: Entry, group: Entry, inner: Entry}
+     * @return array<string|null>
      */
-    private function createGroupWithInnerEntry(?callable $groupBody = null): array
+    private function revisionEntryTitles(Entry $revision): array
     {
-        $quoteType = $this->nested->getType();
-        $field = $this->createCkeditorField(['toolbar' => ['createEntry'], 'entryTypes' => [$quoteType]], 'content');
-
-        // A nested entry type with the same CKEditor field, so its entries can have their own nested entries
-        $groupType = $this->createEntryType('group', [$field]);
-        $field->setEntryTypes([$quoteType, $groupType]);
-        self::assertTrue(Craft::$app->getFields()->saveField($field));
-
-        $articleType = $this->createEntryType('article', [$field]);
-        $owner = $this->createEntry($this->createSection($articleType, 'articles'), $articleType, title: 'Another entry');
-        $group = $this->createNestedEntry($owner, $field, $groupType, 'Group');
-        $inner = $this->createNestedEntry($group, $field, $quoteType, 'Inner');
-        $group->setFieldValue('content', $groupBody ? $groupBody($inner->id) : $this->entryEmbeds($inner->id));
-        self::assertTrue(Craft::$app->getElements()->saveElement($group));
-        $owner->setFieldValue('content', '<p>Intro</p>' . $this->entryEmbeds($group->id));
-        self::assertTrue(Craft::$app->getElements()->saveElement($owner));
-
-        return ['field' => $field, 'owner' => $owner, 'group' => $group, 'inner' => $inner];
+        return array_map(
+            fn(int $id) => Entry::find()->id($id)->revisions(null)->status(null)->trashed(null)->one()?->title,
+            $this->embeddedEntryIds($revision),
+        );
     }
 
     /**

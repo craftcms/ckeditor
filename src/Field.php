@@ -1086,7 +1086,8 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
      */
     public function canViewElement(NestedElementInterface $element, User $user): ?bool
     {
-        return Craft::$app->getElements()->canView($element->getOwner(), $user);
+        $owner = $element->getOwner();
+        return $owner && Craft::$app->getElements()->canView($owner, $user);
     }
 
     /**
@@ -1094,7 +1095,8 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
      */
     public function canSaveElement(NestedElementInterface $element, User $user): ?bool
     {
-        return Craft::$app->getElements()->canSave($element->getOwner(), $user);
+        $owner = $element->getOwner();
+        return $owner && Craft::$app->getElements()->canSave($owner, $user);
     }
 
     /**
@@ -1102,7 +1104,7 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
      */
     public function canDuplicateElement(NestedElementInterface $element, User $user): ?bool
     {
-        return Craft::$app->getElements()->canSave($element->getOwner(), $user);
+        return $this->canSaveElement($element, $user);
     }
 
     /**
@@ -1110,7 +1112,7 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
      */
     public function canDeleteElement(NestedElementInterface $element, User $user): ?bool
     {
-        return Craft::$app->getElements()->canSave($element->getOwner(), $user);
+        return $this->canSaveElement($element, $user);
     }
 
     /**
