@@ -157,7 +157,7 @@ trait CkeditorTestHelpers
 
         Assert::assertTrue(Craft::$app->getElements()->saveElement($entry), json_encode($entry->getErrors()));
 
-        return Entry::find()->id($entry->id)->status(null)->one();
+        return Entry::find()->id($entry->id)->siteId($owner->siteId)->status(null)->one();
     }
 
     /**
@@ -181,6 +181,36 @@ trait CkeditorTestHelpers
         preg_match_all('/data-entry-id="(\d+)"/', (string)$element?->getFieldValue($handle)?->getRawContent(), $matches);
 
         return array_map('intval', $matches[1]);
+    }
+
+    /**
+     * Creates an entry whose content has a “group” nested entry, which has an “inner” nested entry of its own.
+     *
+     * Uses its own `content` field, which is saved with both entry types before the article entry type is created,
+     * since entry type layouts keep a copy of the field as it was when they were created.
+     *
+     * @param callable|null $groupBody Returns the group’s content, given the inner entry’s ID
+     * @return array{field: Field, owner: Entry, group: Entry, inner: Entry}
+     */
+    protected function createGroupWithInnerEntry(EntryType $innerType, ?callable $groupBody = null): array
+    {
+        $field = $this->createCkeditorField(['toolbar' => ['createEntry'], 'entryTypes' => [$innerType]], 'content');
+
+        // A nested entry type with the same CKEditor field, so its entries can have their own nested entries
+        $groupType = $this->createEntryType('group', [$field]);
+        $field->setEntryTypes([$innerType, $groupType]);
+        Assert::assertTrue(Craft::$app->getFields()->saveField($field));
+
+        $articleType = $this->createEntryType('article', [$field]);
+        $owner = $this->createEntry($this->createSection($articleType, 'articles'), $articleType, title: 'Another entry');
+        $group = $this->createNestedEntry($owner, $field, $groupType, 'Group');
+        $inner = $this->createNestedEntry($group, $field, $innerType, 'Inner');
+        $group->setFieldValue('content', $groupBody ? $groupBody($inner->id) : $this->entryEmbeds($inner->id));
+        Assert::assertTrue(Craft::$app->getElements()->saveElement($group));
+        $owner->setFieldValue('content', '<p>Intro</p>' . $this->entryEmbeds($group->id));
+        Assert::assertTrue(Craft::$app->getElements()->saveElement($owner));
+
+        return ['field' => $field, 'owner' => $owner, 'group' => $group, 'inner' => $inner];
     }
 
     /**
