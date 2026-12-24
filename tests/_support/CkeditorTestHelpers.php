@@ -1,6 +1,7 @@
 <?php
 
 use craft\base\FieldInterface;
+use craft\ckeditor\data\Entry as EntryChunk;
 use craft\ckeditor\Field;
 use craft\elements\Asset;
 use craft\elements\Entry;
@@ -172,15 +173,27 @@ trait CkeditorTestHelpers
     }
 
     /**
-     * Returns the nested entry IDs that an element’s saved field content refers to, in order.
+     * Returns the nested entry IDs that an element’s saved field content refers to, in order,
+     * after checking that the field value loads each of them, so they render too.
      *
      * @return int[]
      */
     protected function embeddedEntryIds(?Entry $element, string $handle = 'body'): array
     {
-        preg_match_all('/data-entry-id="(\d+)"/', (string)$element?->getFieldValue($handle)?->getRawContent(), $matches);
+        $value = $element?->getFieldValue($handle);
+        preg_match_all('/data-entry-id="(\d+)"/', (string)$value?->getRawContent(), $matches);
+        $entryIds = array_map('intval', $matches[1]);
 
-        return array_map('intval', $matches[1]);
+        if ($value) {
+            $loadedIds = $value->getChunks(false)
+                ->filter(fn($chunk) => $chunk instanceof EntryChunk)
+                ->map(fn(EntryChunk $chunk) => $chunk->getEntry()?->id)
+                ->values()
+                ->all();
+            Assert::assertSame($entryIds, $loadedIds, 'The field value loads every nested entry its content refers to.');
+        }
+
+        return $entryIds;
     }
 
     /**
