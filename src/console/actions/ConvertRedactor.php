@@ -233,7 +233,7 @@ class ConvertRedactor extends Action
         $groupedFields = [];
         // group converted fields by path that precedes fields.<uid>
         foreach ($convertedFields as $path => $field) {
-            $prePath = rtrim(substr($path, 0, strrpos($path, '.')), '.fields.');
+            $prePath = StringHelper::removeRight(substr($path, 0, strrpos($path, '.')), '.fields');
             $fieldUid = substr($path, strrpos($path, '.') + 1);
             if (!isset($groupedFields[$prePath])) {
                 $groupedFields[$prePath] = [];
