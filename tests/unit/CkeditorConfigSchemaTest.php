@@ -58,6 +58,7 @@ class CkeditorConfigSchemaTest extends Unit
             'custom heading model' => [['heading' => ['options' => [['model' => 'headingFancy', 'view' => 'h2', 'title' => 'Fancy', 'class' => 'fancy']]]]],
             'numeric converter priority' => [['heading' => ['options' => [['model' => 'heading2', 'view' => 'h2', 'title' => 'H2', 'class' => 'h2', 'converterPriority' => 5]]]]],
             'mixed table palette' => [['table' => ['tableCellProperties' => ['borderColors' => ['red', ['color' => 'blue']]]]]],
+            'HTML support matcher' => [['htmlSupport' => ['disallow' => [['name' => 'script', 'attributes' => true]]]]],
             'color names' => [['fontColor' => ['colors' => ['red', 'hsl(0, 0%, 0%)']]]],
             'list style types' => [['list' => ['properties' => ['styles' => ['numbered']]]]],
         ];
@@ -78,6 +79,7 @@ class CkeditorConfigSchemaTest extends Unit
             'media embed previews' => [['mediaEmbed' => ['previewsInData' => 'yes']]],
             'find and replace UI type' => [['findAndReplace' => ['uiType' => 'modal']]],
             'HTML support string pattern' => [['htmlSupport' => ['allow' => ['div']]]],
+            'HTML support legacy key' => [['htmlSupport' => ['disallow' => [['key' => 'script']]]]],
         ];
     }
 
