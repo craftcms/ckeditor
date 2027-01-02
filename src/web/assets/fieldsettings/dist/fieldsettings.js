@@ -33,20 +33,20 @@ const ToolbarBuilder = Garnish.Base.extend({
       imageSources: ["*"],
       entryTypeOptions: [{ label: "fake", value: "fake" }],
       plugins: n
-    }).then((a) => {
-      const h = a.ui.componentFactory;
+    }).then((d) => {
+      const h = d.ui.componentFactory;
       for (const i of h.names())
         this.components[i] = h.create(i);
       const c = JSON.parse(this.$container.attr("data-available-items"));
       for (let i = 0; i < c.length; i++) {
         const s = c[i];
         if (s.length > 1) {
-          const d = this.value.findIndex(
+          const a = this.value.findIndex(
             (l) => s.some((f) => f.button === l)
           );
-          if (d !== -1) {
+          if (a !== -1) {
             for (let l = 0; l < s.length; l++)
-              if (this.value[d + l] !== s[l].button) {
+              if (this.value[a + l] !== s[l].button) {
                 c.splice(i, 1, ...s.map((f) => [f])), i += s.length - 1;
                 break;
               }
@@ -58,10 +58,10 @@ const ToolbarBuilder = Garnish.Base.extend({
         helper: (i) => {
           const s = $(
             '<div class="offset-drag-helper ck ck-reset_all ck-editor ck-rounded-corners"/>'
-          ), d = $(
+          ), a = $(
             '<div class="ck ck-toolbar"/>'
           ).appendTo(s);
-          return i.appendTo(d), s;
+          return i.appendTo(a), s;
         },
         moveHelperToCursor: !0,
         onDragStart: () => {
@@ -79,8 +79,8 @@ const ToolbarBuilder = Garnish.Base.extend({
             if (this.draggingSeparator)
               i.css("visibility", "");
             else {
-              const s = Craft.orientation === "ltr" ? "margin-right" : "margin-left", d = -1 * i.outerWidth();
-              i.stop().velocity({ [s]: d }, 200, () => {
+              const s = Craft.orientation === "ltr" ? "margin-right" : "margin-left", a = -1 * i.outerWidth();
+              i.stop().velocity({ [s]: a }, 200, () => {
                 i.addClass("hidden");
               });
             }
@@ -100,10 +100,10 @@ const ToolbarBuilder = Garnish.Base.extend({
               if (this.draggingSeparator)
                 s = this.renderSeparator();
               else {
-                const d = i.data("componentNames");
-                s = this.renderComponentGroup(d);
-                for (const l of d) {
-                  const f = c.flat().find(({ button: g }) => g === l);
+                const a = i.data("componentNames");
+                s = this.renderComponentGroup(a);
+                for (const l of a) {
+                  const f = c.flat().find(({ button: p }) => p === l);
                   f && f.configOption && e.addSetting(f.configOption);
                 }
               }
@@ -114,25 +114,25 @@ const ToolbarBuilder = Garnish.Base.extend({
             if (!this.draggingSourceItem) {
               const s = $(i.data("sourceItem"));
               if (i.remove(), this.drag.$draggee = i = s, !this.draggingSeparator)
-                for (const d of s.data("componentNames")) {
-                  const l = c.flat().find(({ button: f }) => f === d);
+                for (const a of s.data("componentNames")) {
+                  const l = c.flat().find(({ button: f }) => f === a);
                   l && l.configOption && e.removeSetting(l.configOption);
                 }
             }
             if (!this.draggingSeparator) {
               i.removeClass("hidden");
-              const s = Craft.orientation === "ltr" ? "margin-right" : "margin-left", d = i.css(s);
+              const s = Craft.orientation === "ltr" ? "margin-right" : "margin-left", a = i.css(s);
               i.css(s, "");
               const l = i.css(s);
-              i.css(s, d), i.stop().velocity({ [s]: l }, 200, () => {
+              i.css(s, a), i.stop().velocity({ [s]: l }, 200, () => {
                 i.css(s, "");
               });
             }
           }
           this.drag.returnHelpersToDraggees(), this.$items = this.$targetContainer.children(), this.value = [];
           for (const s of this.$items.toArray()) {
-            const d = $(s);
-            d.hasClass("ckeditor-tb--separator") ? this.value.push("|") : this.value.push(...d.data("componentNames"));
+            const a = $(s);
+            a.hasClass("ckeditor-tb--separator") ? this.value.push("|") : this.value.push(...a.data("componentNames"));
           }
           this.$input.val(JSON.stringify(this.value));
         }
@@ -140,25 +140,25 @@ const ToolbarBuilder = Garnish.Base.extend({
       const u = {};
       for (let i of c) {
         const s = this.renderComponentGroup(i);
-        s && (s.appendTo(this.$sourceContainer), u[i.map((d) => d.button).join(",")] = s[0], this.value.includes(i[0].button) && s.addClass("hidden"));
+        s && (s.appendTo(this.$sourceContainer), u[i.map((a) => a.button).join(",")] = s[0], this.value.includes(i[0].button) && s.addClass("hidden"));
       }
       u["|"] = this.renderSeparator().appendTo(
         this.$sourceContainer
       )[0], this.$items = $();
       for (let i = 0; i < this.value.length; i++) {
         const s = this.value[i];
-        let d, l;
+        let a, l;
         if (s === "|")
-          d = this.renderSeparator().appendTo(this.$targetContainer), l = "|";
+          a = this.renderSeparator().appendTo(this.$targetContainer), l = "|";
         else {
           const f = c.find(
-            (g) => g.some((p) => p.button === s)
+            (p) => p.some((g) => g.button === s)
           );
-          if (!f || (d = this.renderComponentGroup(f), !d))
+          if (!f || (a = this.renderComponentGroup(f), !a))
             continue;
-          d.appendTo(this.$targetContainer), l = f.map((g) => g.button).join(","), i += f.length - 1;
+          a.appendTo(this.$targetContainer), l = f.map((p) => p.button).join(","), i += f.length - 1;
         }
-        d.data("sourceItem", u[l]), this.$items = this.$items.add(d);
+        a.data("sourceItem", u[l]), this.$items = this.$items.add(a);
       }
     }).catch(console.error);
   },
@@ -174,15 +174,15 @@ const ToolbarBuilder = Garnish.Base.extend({
     );
     const e = [], n = [];
     for (const r of t) {
-      let a;
+      let d;
       try {
-        a = this.renderComponent(r);
+        d = this.renderComponent(r);
       } catch (c) {
         console.warn(c);
         continue;
       }
-      e.push(a);
-      const h = (a.is("[data-cke-tooltip-text]") ? a : a.find("[data-cke-tooltip-text]")).attr("data-cke-tooltip-text");
+      e.push(d);
+      const h = (d.is("[data-cke-tooltip-text]") ? d : d.find("[data-cke-tooltip-text]")).attr("data-cke-tooltip-text");
       n.push(
         h ? h.replace(/ \(.*\)$/, "") : `${r[0].toUpperCase()}${r.slice(1)}`
       );
@@ -212,10 +212,10 @@ const ToolbarBuilder = Garnish.Base.extend({
     const t = this.$items.toArray();
     this.showingInsertion && t.push(this.$insertion[0]);
     const e = t.map((r) => {
-      const a = $.data(r, "midpoint");
+      const d = $.data(r, "midpoint");
       return Garnish.getDist(
-        a.left,
-        a.top,
+        d.left,
+        d.top,
         this.drag.mouseX,
         this.drag.mouseY
       );
@@ -234,8 +234,8 @@ const ToolbarBuilder = Garnish.Base.extend({
     const t = this.$items.toArray();
     this.showingInsertion && t.push(this.$insertion[0]);
     for (const e of t) {
-      const n = $(e), o = n.offset(), r = o.left + n.outerWidth() / 2, a = o.top + n.outerHeight() / 2;
-      n.data("midpoint", { left: r, top: a });
+      const n = $(e), o = n.offset(), r = o.left + n.outerWidth() / 2, d = o.top + n.outerHeight() / 2;
+      n.data("midpoint", { left: r, top: d });
     }
   }
 });
@@ -245,7 +245,6 @@ const ToolbarBuilder = Garnish.Base.extend({
  * @license GPL-3.0-or-later
  */
 const ConfigOptions = Garnish.Base.extend({
-  jsonSchemaUri: null,
   mode: null,
   lastCodeMode: null,
   $container: null,
@@ -256,8 +255,8 @@ const ConfigOptions = Garnish.Base.extend({
   jsonEditor: null,
   jsEditor: null,
   defaults: null,
-  init: function(id, jsonSchemaUri, mode, hasFiles) {
-    this.jsonSchemaUri = jsonSchemaUri, this.mode = mode, this.mode !== "file" && (this.lastCodeMode = mode), this.$container = $(`#${id}`), this.$modeInput = $(`#${id}-mode`), this.$jsonContainer = $(`#${id}-json-container`), this.$jsContainer = $(`#${id}-js-container`), this.$fileContainer = $(`#${id}-file-container`), this.jsonEditor = window.monacoEditorInstances[`${id}-json`], this.jsEditor = window.monacoEditorInstances[`${id}-js`];
+  init: function(id, mode, hasFiles) {
+    this.mode = mode, this.mode !== "file" && (this.lastCodeMode = mode), this.$container = $(`#${id}`), this.$modeInput = $(`#${id}-mode`), this.$jsonContainer = $(`#${id}-json-container`), this.$jsContainer = $(`#${id}-js-container`), this.$fileContainer = $(`#${id}-file-container`), this.jsonEditor = $(`#${id}-json`).data("codeEditor"), this.jsEditor = $(`#${id}-js`).data("codeEditor");
     const $modePicker = this.$container.children(".btngroup");
     this.defaults = {};
     const $containers = this.$jsonContainer.add(this.$jsContainer).add(this.$fileContainer);
@@ -266,7 +265,7 @@ const ConfigOptions = Garnish.Base.extend({
         switch (this.mode = t.data("mode"), (this.mode !== "file" || hasFiles) && this.$modeInput.val(this.mode), $containers.addClass("hidden"), this.mode) {
           case "json":
             if (this.lastCodeMode === "js") {
-              const e = this.jsEditor.getModel().getValue();
+              const e = this.jsEditor.getValue();
               if (this.jsContainsFunctions(e) && !confirm(
                 Craft.t(
                   "ckeditor",
@@ -277,18 +276,18 @@ const ConfigOptions = Garnish.Base.extend({
                 break;
               }
               const n = this.js2json(e);
-              this.jsonEditor.getModel().setValue(n || `{
+              this.jsonEditor.setValue(n || `{
   
-}`), this.jsEditor.getModel().setValue("");
+}`), this.jsEditor.setValue("");
             }
             this.$jsonContainer.removeClass("hidden");
             break;
           case "js":
             if (this.lastCodeMode === "json") {
-              const e = this.jsonEditor.getModel().getValue(), n = this.json2js(e);
-              this.jsEditor.getModel().setValue(n || `return {
+              const e = this.jsonEditor.getValue(), n = this.json2js(e);
+              this.jsEditor.setValue(n || `return {
   
-}`), this.jsonEditor.getModel().setValue("");
+}`), this.jsonEditor.setValue("");
             }
             this.$jsContainer.removeClass("hidden");
             break;
@@ -298,8 +297,8 @@ const ConfigOptions = Garnish.Base.extend({
         }
         this.mode !== "file" && (this.lastCodeMode = this.mode);
       }
-    }), this.jsonEditor.onDidPaste((ev) => {
-      const pastedContent = this.jsonEditor.getModel().getValueInRange(ev.range);
+    }), this.jsonEditor.on("paste", (ev) => {
+      const pastedContent = ev.text;
       let config;
       try {
         eval(`config = {${pastedContent}}`);
@@ -307,20 +306,15 @@ const ConfigOptions = Garnish.Base.extend({
         return;
       }
       const json = JSON.stringify(config, null, 2), trimmed = Craft.trim(json.substring(1, json.length - 1));
-      trimmed && this.jsonEditor.executeEdits("", [
-        {
-          range: ev.range,
-          text: trimmed
-        }
-      ]);
+      trimmed && this.jsonEditor.replaceRange(ev.from, ev.to, trimmed);
     });
   },
   getConfig: function() {
     let t;
     if (this.mode === "json")
-      t = Craft.trim(this.jsonEditor.getModel().getValue()) || "{}";
+      t = Craft.trim(this.jsonEditor.getValue()) || "{}";
     else {
-      const e = Craft.trim(this.jsEditor.getModel().getValue());
+      const e = Craft.trim(this.jsEditor.getValue());
       if (t = e ? this.js2json(e) : "{}", t === !1)
         return !1;
     }
@@ -334,10 +328,10 @@ const ConfigOptions = Garnish.Base.extend({
   setConfig: function(t) {
     const e = this.config2json(t);
     if (this.mode === "json")
-      this.jsonEditor.getModel().setValue(e);
+      this.jsonEditor.setValue(e);
     else {
       const n = this.json2js(e);
-      this.jsEditor.getModel().setValue(n || `return {
+      this.jsEditor.setValue(n || `return {
   
 }`);
     }
@@ -351,13 +345,9 @@ const ConfigOptions = Garnish.Base.extend({
     e && (typeof e[t] > "u" || (this.defaults[t] = e[t], delete e[t], this.setConfig(e)));
   },
   populateDefault: function(t) {
-    let e;
-    try {
-      e = window.monaco.languages.json.jsonDefaults.diagnosticsOptions.schemas.find(
-        (a) => a.uri === this.jsonSchemaUri
-      ).schema;
-    } catch (a) {
-      console.warn("Couldn’t get config options JSON schema.", a);
+    const e = this.jsonEditor.schema;
+    if (!e) {
+      console.warn("Couldn’t get config options JSON schema.");
       return;
     }
     if (!e.$defs || !e.$defs.EditorConfig || !e.$defs.EditorConfig.properties) {
@@ -460,8 +450,8 @@ const CssOptions = Garnish.Base.extend({
     this.mode = e, this.$container = $(`#${t}`), this.$modeInput = $(`#${t}-mode`), this.$cssContainer = $(`#${t}-css-container`), this.$fileContainer = $(`#${t}-file-container`);
     const o = this.$container.children(".btngroup"), r = this.$cssContainer.add(this.$fileContainer);
     new Craft.Listbox(o, {
-      onChange: (a) => {
-        switch (this.mode = a.data("mode"), (this.mode !== "file" || n) && this.$modeInput.val(this.mode), r.addClass("hidden"), this.mode) {
+      onChange: (d) => {
+        switch (this.mode = d.data("mode"), (this.mode !== "file" || n) && this.$modeInput.val(this.mode), r.addClass("hidden"), this.mode) {
           case "css":
             this.$cssContainer.removeClass("hidden");
             break;
@@ -490,14 +480,14 @@ const CssOptions = Garnish.Base.extend({
     this.on("applySettings", () => {
       this.applyIndicators(t, this.getConfigFromComponent(t));
     });
-    let e = this.getInput(t), o = t.find(".action-btn").disclosureMenu().data("disclosureMenu"), [r, a] = this.getButtons(
+    let e = this.getInput(t), o = t.find(".action-btn").disclosureMenu().data("disclosureMenu"), [r, d] = this.getButtons(
       o,
       t,
       e
     );
     o.on("show", () => {
       let h = o.$trigger.parents(".chip"), c = this.getConfigFromComponent(h);
-      o.toggleItem(r, !c.expanded), o.toggleItem(a, c.expanded);
+      o.toggleItem(r, !c.expanded), o.toggleItem(d, c.expanded);
     }), this.applyIndicators(t, this.getConfig(e)), this.base(t);
   },
   async applyConfigChange(t, e, n) {
@@ -520,12 +510,12 @@ const CssOptions = Garnish.Base.extend({
       throw Craft.cp.displayError((i = (u = s == null ? void 0 : s.response) == null ? void 0 : u.data) == null ? void 0 : i.message), s;
     }
     let o = t.find(".indicators");
-    const r = this.getInput(t), a = $(n.chip).find(".indicators"), h = this.getInput($(n.chip)), c = this.getConfig(h);
+    const r = this.getInput(t), d = $(n.chip).find(".indicators"), h = this.getInput($(n.chip)), c = this.getConfig(h);
     if (o.length == 0) {
       const s = t.find(".chip-label");
       o = $('<div class="indicators">').appendTo(s);
     }
-    o.replaceWith(a), this.updateConfig(r, c);
+    o.replaceWith(d), this.updateConfig(r, c);
   },
   updateConfig: function(t, e) {
     t.val(JSON.stringify(e));
@@ -535,15 +525,15 @@ const CssOptions = Garnish.Base.extend({
       icon: async () => await Craft.ui.icon("eye"),
       label: Craft.t("ckeditor", "Expand to a separate button"),
       callback: () => {
-        let a = this.getConfig(n);
-        a.expanded = !0, this.applyConfigChange(e, n, a);
+        let d = this.getConfig(n);
+        d.expanded = !0, this.applyConfigChange(e, n, d);
       }
     }), r = t.addItem({
       icon: async () => await Craft.ui.icon("eye-slash"),
       label: Craft.t("ckeditor", "Collapse to a dropdown"),
       callback: () => {
-        let a = this.getConfig(n);
-        a.expanded = !1, this.applyConfigChange(e, n, a);
+        let d = this.getConfig(n);
+        d.expanded = !1, this.applyConfigChange(e, n, d);
       }
     });
     return [o, r];

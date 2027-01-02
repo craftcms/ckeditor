@@ -8,7 +8,6 @@
 import './fieldsettings.css';
 
 export default Garnish.Base.extend({
-  jsonSchemaUri: null,
   mode: null,
   lastCodeMode: null,
   $container: null,
@@ -20,8 +19,7 @@ export default Garnish.Base.extend({
   jsEditor: null,
   defaults: null,
 
-  init: function (id, jsonSchemaUri, mode, hasFiles) {
-    this.jsonSchemaUri = jsonSchemaUri;
+  init: function (id, mode, hasFiles) {
     this.mode = mode;
     if (this.mode !== 'file') {
       this.lastCodeMode = mode;
@@ -31,8 +29,8 @@ export default Garnish.Base.extend({
     this.$jsonContainer = $(`#${id}-json-container`);
     this.$jsContainer = $(`#${id}-js-container`);
     this.$fileContainer = $(`#${id}-file-container`);
-    this.jsonEditor = window.monacoEditorInstances[`${id}-json`];
-    this.jsEditor = window.monacoEditorInstances[`${id}-js`];
+    this.jsonEditor = $(`#${id}-json`).data('codeEditor');
+    this.jsEditor = $(`#${id}-js`).data('codeEditor');
     const $modePicker = this.$container.children('.btngroup');
 
     this.defaults = {};
@@ -53,7 +51,7 @@ export default Garnish.Base.extend({
             // was JS the previously-selected non-file mode?
             if (this.lastCodeMode === 'js') {
               // get the js value
-              const js = this.jsEditor.getModel().getValue();
+              const js = this.jsEditor.getValue();
               // check if the js value has any functions in it
               if (this.jsContainsFunctions(js)) {
                 // if it does - show the confirmation dialogue
@@ -73,18 +71,18 @@ export default Garnish.Base.extend({
               }
 
               const json = this.js2json(js);
-              this.jsonEditor.getModel().setValue(json || '{\n  \n}');
-              this.jsEditor.getModel().setValue('');
+              this.jsonEditor.setValue(json || '{\n  \n}');
+              this.jsEditor.setValue('');
             }
 
             this.$jsonContainer.removeClass('hidden');
             break;
           case 'js':
             if (this.lastCodeMode === 'json') {
-              const json = this.jsonEditor.getModel().getValue();
+              const json = this.jsonEditor.getValue();
               const js = this.json2js(json);
-              this.jsEditor.getModel().setValue(js || 'return {\n  \n}');
-              this.jsonEditor.getModel().setValue('');
+              this.jsEditor.setValue(js || 'return {\n  \n}');
+              this.jsonEditor.setValue('');
             }
             this.$jsContainer.removeClass('hidden');
             break;
@@ -100,10 +98,8 @@ export default Garnish.Base.extend({
     });
 
     // Handle Paste
-    this.jsonEditor.onDidPaste((ev) => {
-      const pastedContent = this.jsonEditor
-        .getModel()
-        .getValueInRange(ev.range);
+    this.jsonEditor.on('paste', (ev) => {
+      const pastedContent = ev.text;
       let config;
       try {
         eval(`config = {${pastedContent}}`);
@@ -116,21 +112,16 @@ export default Garnish.Base.extend({
       if (!trimmed) {
         return;
       }
-      this.jsonEditor.executeEdits('', [
-        {
-          range: ev.range,
-          text: trimmed,
-        },
-      ]);
+      this.jsonEditor.replaceRange(ev.from, ev.to, trimmed);
     });
   },
 
   getConfig: function () {
     let json;
     if (this.mode === 'json') {
-      json = Craft.trim(this.jsonEditor.getModel().getValue()) || '{}';
+      json = Craft.trim(this.jsonEditor.getValue()) || '{}';
     } else {
-      const value = Craft.trim(this.jsEditor.getModel().getValue());
+      const value = Craft.trim(this.jsEditor.getValue());
       json = value ? this.js2json(value) : '{}';
       if (json === false) {
         return false;
@@ -149,10 +140,10 @@ export default Garnish.Base.extend({
     const json = this.config2json(config);
 
     if (this.mode === 'json') {
-      this.jsonEditor.getModel().setValue(json);
+      this.jsonEditor.setValue(json);
     } else {
       const js = this.json2js(json);
-      this.jsEditor.getModel().setValue(js || 'return {\n  \n}');
+      this.jsEditor.setValue(js || 'return {\n  \n}');
     }
   },
 
@@ -197,14 +188,9 @@ export default Garnish.Base.extend({
   },
 
   populateDefault: function (setting) {
-    let schema;
-    try {
-      schema =
-        window.monaco.languages.json.jsonDefaults.diagnosticsOptions.schemas.find(
-          (s) => s.uri === this.jsonSchemaUri,
-        ).schema;
-    } catch (e) {
-      console.warn('Couldn’t get config options JSON schema.', e);
+    const schema = this.jsonEditor.schema;
+    if (!schema) {
+      console.warn('Couldn’t get config options JSON schema.');
       return;
     }
 

@@ -1,22 +1,6 @@
 {% import '_includes/forms.twig' as forms %}
-{% import 'codeeditor/codeEditor.twig' as codeEditor %}
 
 {% set readOnly = readOnly ?? false %}
-
-{% set baseMonacoOptions = {
-  tabSize: 2,
-  showUnused: false,
-} %}
-
-{% if readOnly %}
-  {% set baseMonacoOptions = baseMonacoOptions|merge({
-    domReadOnly: true,
-    readOnly: true
-  }) %}
-{% endif %}
-
-{% set wrapperClasses = ['monaco-editor-background-frame'] %}
-{% set baseCodeEditorOptions = {} %}
 
 {% embed '_includes/forms/field.twig' with {
   label: 'Toolbar'|t('ckeditor'),
@@ -285,7 +269,6 @@
     data: {'error-key': 'json'},
   } %}
     {% block input %}
-      {% import 'codeeditor/codeEditor.twig' as codeEditor %}
       {% import '_includes/forms.twig' as forms %}
 
       <div id="config-options">
@@ -319,23 +302,18 @@
         id: 'config-options-json-container',
         class: {
           'mt-s': true,
+          'has-errors': field.hasErrors('json'),
           hidden: configMode != 'json',
           disabled: readOnly,
         }|filter|keys,
       } %}
-        {% set wrapperClasses = wrapperClasses|push(field.hasErrors('json') ? 'has-errors') %}
-        {{ codeEditor.textarea(
-          {
-            id: 'config-options-json',
-            name: 'json',
-            value: field.json ?? "{\n  \n}",
-          },
-          'ckeditor:EditorConfigJson',
-          baseMonacoOptions|merge({
-            language: 'json',
-          }),
-          baseCodeEditorOptions|merge({wrapperClass: wrapperClasses|join(' ')}),
-        ) }}
+        {{ forms.textarea({
+          id: 'config-options-json',
+          name: 'json',
+          value: field.json ?? "{\n  \n}",
+          class: 'code',
+          inputAttributes: {aria: {labelledby: 'config-options-label'}},
+        }) }}
       {% endtag %}
 
       {% tag 'div' with {
@@ -346,18 +324,13 @@
           disabled: readOnly,
         }|filter|keys,
       } %}
-        {{ codeEditor.textarea(
-          {
-            id: 'config-options-js',
-            name: 'js',
-            value: field.js ?? "return {\n  \n}",
-          },
-          'ckeditor:EditorConfigJs',
-          baseMonacoOptions|merge({
-            language: 'javascript',
-          }),
-          baseCodeEditorOptions|merge({wrapperClass: wrapperClasses|join(' ')}),
-        ) }}
+        {{ forms.textarea({
+          id: 'config-options-js',
+          name: 'js',
+          value: field.js ?? "return {\n  \n}",
+          class: 'code',
+          inputAttributes: {aria: {labelledby: 'config-options-label'}},
+        }) }}
       {% endtag %}
 
       {% tag 'div' with {
@@ -401,7 +374,6 @@
     data: {'error-key': 'css'},
   } %}
     {% block input %}
-      {% import 'codeeditor/codeEditor.twig' as codeEditor %}
       {% import '_includes/forms.twig' as forms %}
 
       <div id="css-options">
@@ -428,23 +400,18 @@
         id: 'css-options-css-container',
         class: {
           'mt-s': true,
+          'has-errors': field.hasErrors('css'),
           hidden: cssMode != 'css',
           disabled: readOnly,
         }|filter|keys,
       } %}
-        {% set wrapperClasses = wrapperClasses|push(field.hasErrors('css') ? 'has-errors') %}
-        {{ codeEditor.textarea(
-          {
-            id: 'css-options-css',
-            name: 'css',
-            value: cssMode == 'css' ? field.css,
-          },
-          'CodeEditor',
-          baseMonacoOptions|merge({
-            language: 'css',
-          }),
-          baseCodeEditorOptions|merge({wrapperClass: wrapperClasses|join(' ')}),
-        ) }}
+        {{ forms.textarea({
+          id: 'css-options-css',
+          name: 'css',
+          value: cssMode == 'css' ? field.css,
+          class: 'code',
+          inputAttributes: {aria: {labelledby: 'css-label'}},
+        }) }}
       {% endtag %}
 
       {% tag 'div' with {
@@ -478,57 +445,38 @@
     import {ConfigOptions, CssOptions, ToolbarBuilder} from '@craftcms/ckeditor-config';
     {{ importStatements|raw }}
 
-    function initializeConfig() {
-      const configOptions = new ConfigOptions(
-        {{ configOptionsId|json_encode|raw }},
-        {{ jsonSchemaUri|json_encode|raw }},
-        {{ configMode|json_encode|raw }},
-        {{ (jsFileOptions is not empty)|json_encode|raw }}
-      );
+    const readOnly = {{ readOnly|json_encode|raw }};
+    new Craft.CodeEditor({{ ('#' ~ configOptionsId ~ '-json')|json_encode|raw }}, {
+      language: 'json',
+      schema: {{ jsonSchema|json_encode|raw }},
+      readOnly,
+    });
+    new Craft.CodeEditor({{ ('#' ~ configOptionsId ~ '-js')|json_encode|raw }}, {
+      language: 'javascript',
+      readOnly,
+    });
+    new Craft.CodeEditor({{ ('#' ~ cssOptionsId ~ '-css')|json_encode|raw }}, {
+      language: 'css',
+      readOnly,
+    });
 
-      new ToolbarBuilder(
-        "{{ toolbarBuilderId }}",
-        configOptions,
-        [{{ plugins | join(',') }}]
-      );
+    const configOptions = new ConfigOptions(
+      {{ configOptionsId|json_encode|raw }},
+      {{ configMode|json_encode|raw }},
+      {{ (jsFileOptions is not empty)|json_encode|raw }}
+    );
 
-      new CssOptions(
-        {{ cssOptionsId|json_encode|raw }},
-        {{ cssMode|json_encode|raw }},
-        {{ (cssFileOptions is not empty)|json_encode|raw }}
-      );
+    new ToolbarBuilder(
+      "{{ toolbarBuilderId }}",
+      configOptions,
+      [{{ plugins | join(',') }}]
+    );
 
-      (() => {
-        // Register the config options JSON schema
-        const jsonSchemaUri = {{ jsonSchemaUri|json_encode|raw }};
-        const schema = JSON.parse(JSON.stringify({{ jsonSchema|json_encode|raw }}));
-
-        monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
-          validate: true,
-          schemas: [
-            {
-              uri: jsonSchemaUri,
-              fileMatch: [jsonSchemaUri],
-              schema: schema,
-            },
-          ],
-        });
-      })();
-    }
-
-    /**
-     * This is not ideal, but when loading the config in a slideout (seemingly only in FireFox)
-     * this module code can run `window.monacoEditorInstances` has been created.
-     */
-    function checkWindow() {
-      if (typeof window.monacoEditorInstances === 'undefined') {
-        setTimeout(checkWindow, 100);
-      } else {
-        initializeConfig();
-      }
-    }
-
-    checkWindow();
+    new CssOptions(
+      {{ cssOptionsId|json_encode|raw }},
+      {{ cssMode|json_encode|raw }},
+      {{ (cssFileOptions is not empty)|json_encode|raw }}
+    );
   </script>
 
   {{ forms.lightswitchField({
