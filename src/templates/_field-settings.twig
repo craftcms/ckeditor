@@ -309,6 +309,7 @@
       } %}
         {{ forms.textarea({
           id: 'config-options-json',
+          codeEditor: {language: 'json'},
           name: 'json',
           value: field.json ?? "{\n  \n}",
           class: 'code',
@@ -326,6 +327,7 @@
       } %}
         {{ forms.textarea({
           id: 'config-options-js',
+          codeEditor: {language: 'javascript'},
           name: 'js',
           value: field.js ?? "return {\n  \n}",
           class: 'code',
@@ -407,6 +409,7 @@
       } %}
         {{ forms.textarea({
           id: 'css-options-css',
+          codeEditor: {language: 'css'},
           name: 'css',
           value: cssMode == 'css' ? field.css,
           class: 'code',
