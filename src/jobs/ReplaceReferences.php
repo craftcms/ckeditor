@@ -67,6 +67,10 @@ class ReplaceReferences extends BaseBatchedElementJob
         $query = $this->sourceElementType::find()
             ->id(array_map(fn(array $ref) => $ref['sourceId'], $this->refs))
             ->siteId($this->sourceSiteId)
+            // Drafts and disabled elements are collected as sources too. Revisions are left as they were saved.
+            ->drafts(null)
+            ->provisionalDrafts(null)
+            ->status(null)
             ->orderBy([
                 'elements.id' => SORT_ASC,
             ]);
