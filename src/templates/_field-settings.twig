@@ -453,6 +453,7 @@
     });
     new Craft.CodeEditor({{ ('#' ~ configOptionsId ~ '-js')|json_encode|raw }}, {
       language: 'javascript',
+      schema: {{ jsonSchema|json_encode|raw }},
       readOnly,
     });
     new Craft.CodeEditor({{ ('#' ~ cssOptionsId ~ '-css')|json_encode|raw }}, {
