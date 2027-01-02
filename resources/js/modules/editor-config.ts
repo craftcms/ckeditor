@@ -12,14 +12,6 @@ const FIELDS = [
   'cssFile',
 ];
 
-export interface CodeEditorSettings {
-  baseUrl?: string;
-  autocompleteUrl?: string;
-  jsonSchemaUri?: string;
-  jsonSchema?: unknown;
-  readOnly?: boolean;
-}
-
 // Mounted parts, by group
 const groups = new Map<string, {parts: Set<string>; started: boolean}>();
 
@@ -83,46 +75,4 @@ export function readValue(root: HTMLElement): Record<string, unknown> {
     }
   }
   return value;
-}
-
-/**
- * Starts craft-code-editor’s Monaco editors for the settings’ code textareas.
- */
-export function startCodeEditors(
-  root: HTMLElement,
-  codeEditor: CodeEditorSettings,
-): void {
-  const monacoOptions = {
-    tabSize: 2,
-    showUnused: false,
-    ...(codeEditor.readOnly ? {domReadOnly: true, readOnly: true} : {}),
-  };
-
-  root
-    .querySelectorAll<HTMLTextAreaElement>('textarea[data-code-editor]')
-    .forEach((textarea) => {
-      window.makeMonacoEditor(
-        textarea.id,
-        textarea.dataset.codeEditor,
-        JSON.stringify({
-          ...monacoOptions,
-          language: textarea.dataset.codeEditorLanguage,
-        }),
-        JSON.stringify({wrapperClass: 'monaco-editor-background-frame'}),
-        codeEditor.autocompleteUrl,
-      );
-    });
-
-  // Register the config options JSON schema
-  window.monaco?.languages?.json?.jsonDefaults?.setDiagnosticsOptions({
-    validate: true,
-    schemas: [
-      {
-        uri: codeEditor.jsonSchemaUri,
-        fileMatch: [codeEditor.jsonSchemaUri],
-        // a plain copy, since reactive proxies can’t be sent to Monaco’s web workers
-        schema: JSON.parse(JSON.stringify(codeEditor.jsonSchema)),
-      },
-    ],
-  });
 }
