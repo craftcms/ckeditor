@@ -135,6 +135,6 @@ body:not(.dragging) .ckeditor-tb--item:hover {
   padding: 0 !important;
 }
 
-.has-errors > .cm-editor {
+.has-errors .cm-editor {
   border: 1px solid var(--fg-error) !important;
 }
