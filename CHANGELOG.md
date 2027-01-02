@@ -7,6 +7,7 @@
 - Fixed a fatal error that occurred when comparing CKEditor field values from different elements. ([#706](https://github.com/craftcms/ckeditor/issues/706))
 - Fixed a bug where media embeds could be removed or left unconverted in CKEditor fields with “Parse embeds” enabled. ([#712](https://github.com/craftcms/ckeditor/pull/712))
 - Fixed an error that occurred when checking permissions for a nested entry whose owner doesn’t exist. ([#714](https://github.com/craftcms/ckeditor/pull/714))
+- Fixed a bug where the “Config Options” setting’s autocomplete and validation rejected some valid options and left out others. ([#719](https://github.com/craftcms/ckeditor/pull/719))
 
 ## 5.11.2 - 2026-12-08
 
