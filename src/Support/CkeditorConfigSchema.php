@@ -103,12 +103,30 @@ final class CkeditorConfigSchema
             ],
             'ColorOption' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_ui_colorgrid_utils-ColorOption.html',
-                'properties' => [
-                    'color' => ['type' => 'string'],
-                    'hasBorder' => ['type' => 'boolean'],
-                    'label' => ['type' => 'string'],
+                'anyOf' => [
+                    ['type' => 'string'],
+                    [
+                        'type' => 'object',
+                        'properties' => [
+                            'color' => ['type' => 'string'],
+                            'hasBorder' => ['type' => 'boolean'],
+                            'label' => ['type' => 'string'],
+                        ],
+                        'required' => ['color'],
+                    ],
                 ],
-                'required' => ['color'],
+            ],
+            'ColorPickerConfig' => [
+                'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_ui_colorpicker_utils-ColorPickerConfig.html',
+                'anyOf' => [
+                    ['enum' => [false]],
+                    [
+                        'type' => 'object',
+                        'properties' => [
+                            'format' => ['enum' => ['hex', 'rgb', 'hsl', 'hwb', 'lab', 'lch']],
+                        ],
+                    ],
+                ],
             ],
             'EditorConfig' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_core_editor_editorconfig-EditorConfig.html',
@@ -116,6 +134,7 @@ final class CkeditorConfigSchema
                     'alignment' => ['interface' => 'AlignmentConfig'],
                     'bookmark' => ['interface' => 'BookmarkConfig'],
                     'codeBlock' => ['interface' => 'CodeBlockConfig'],
+                    'findAndReplace' => ['interface' => 'FindAndReplaceConfig'],
                     'fontBackgroundColor' => ['interface' => 'FontColorConfig'],
                     'fontColor' => ['interface' => 'FontColorConfig'],
                     'fontFamily' => ['interface' => 'FontFamilyConfig'],
@@ -125,6 +144,7 @@ final class CkeditorConfigSchema
                     'htmlEmbed' => ['interface' => 'HtmlEmbedConfig'],
                     'htmlSupport' => ['interface' => 'GeneralHtmlSupportConfig'],
                     'image' => ['interface' => 'ImageConfig'],
+                    'indentBlock' => ['interface' => 'IndentBlockConfig'],
                     'language' => [
                         'anyOf' => [
                             ['type' => 'string'],
@@ -137,6 +157,7 @@ final class CkeditorConfigSchema
                     'licenseKey' => ['type' => 'string'],
                     'link' => ['interface' => 'LinkConfig'],
                     'list' => ['interface' => 'ListConfig'],
+                    'mediaEmbed' => ['interface' => 'MediaEmbedConfig'],
                     'placeholder' => [
                         'type' => 'string',
                         'default' => 'Type some text…',
@@ -145,6 +166,7 @@ final class CkeditorConfigSchema
                     'style' => ['interface' => 'StyleConfig'],
                     'table' => ['interface' => 'TableConfig'],
                     'toolbar' => ['interface' => 'ToolbarConfig'],
+                    'typing' => ['interface' => 'TypingConfig'],
                     'wordCount' => ['interface' => 'WordCountConfig'],
                 ],
             ],
@@ -169,12 +191,22 @@ final class CkeditorConfigSchema
             'FontColorConfig' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_font_fontconfig-FontColorConfig.html#member-columns',
                 'properties' => [
+                    'colorPicker' => ['interface' => 'ColorPickerConfig'],
                     'colors' => [
                         'type' => 'array',
                         'items' => ['interface' => 'ColorOption'],
                     ],
                     'columns' => ['type' => 'integer'],
                     'documentColors' => ['type' => 'integer'],
+                ],
+            ],
+            'FindAndReplaceConfig' => [
+                'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_find-and-replace_findandreplaceconfig-FindAndReplaceConfig.html',
+                'properties' => [
+                    'uiType' => ['enum' => ['dialog', 'dropdown']],
+                ],
+                'default' => [
+                    'uiType' => 'dropdown',
                 ],
             ],
             'FontFamilyConfig' => [
@@ -245,8 +277,18 @@ final class CkeditorConfigSchema
             'FullscreenConfig' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_fullscreen_fullscreenconfig-FullscreenConfig.html',
                 'properties' => [
-                    'menuBar' => ['type' => 'object'],
-                    'toolbar' => ['type' => 'object'],
+                    'menuBar' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'isVisible' => ['type' => 'boolean'],
+                        ],
+                    ],
+                    'toolbar' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'shouldNotGroupWhenFull' => ['type' => 'boolean'],
+                        ],
+                    ],
                 ],
                 'default' => [
                     'menuBar' => [
@@ -259,12 +301,26 @@ final class CkeditorConfigSchema
                 'properties' => [
                     'allow' => [
                         'type' => 'array',
-                        'items' => ['interface' => 'MatcherPattern'],
+                        'items' => ['interface' => 'MatcherObjectPattern'],
+                    ],
+                    'allowEmpty' => [
+                        'type' => 'array',
+                        'items' => ['type' => 'string'],
                     ],
                     'disallow' => [
                         'type' => 'array',
-                        'items' => ['interface' => 'MatcherPattern'],
+                        'items' => ['interface' => 'MatcherObjectPattern'],
                     ],
+                    'htmlIframeSandbox' => [
+                        'anyOf' => [
+                            ['type' => 'boolean'],
+                            [
+                                'type' => 'array',
+                                'items' => ['type' => 'string'],
+                            ],
+                        ],
+                    ],
+                    'preserveEmptyBlocksInEditingView' => ['type' => 'boolean'],
                 ],
             ],
             'HeadingConfig' => [
@@ -285,12 +341,24 @@ final class CkeditorConfigSchema
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_heading_headingconfig-HeadingElementOption.html',
                 'properties' => [
                     'class' => ['type' => 'string'],
+                    'converterPriority' => [
+                        'anyOf' => [
+                            ['enum' => ['highest', 'high', 'normal', 'low', 'lowest']],
+                            ['type' => 'number'],
+                        ],
+                    ],
                     'icon' => ['type' => 'string'],
-                    'model' => ['enum' => ['heading1', 'heading2', 'heading3', 'heading4', 'heading5', 'heading6']],
+                    'model' => [
+                        'anyOf' => [
+                            ['enum' => ['heading1', 'heading2', 'heading3', 'heading4', 'heading5', 'heading6']],
+                            ['type' => 'string', 'pattern' => '^heading'],
+                        ],
+                    ],
                     'title' => ['type' => 'string'],
+                    'upcastAlso' => ['interface' => 'HeadingUpcastAlso'],
                     'view' => ['interface' => 'ElementDefinition'],
                 ],
-                'required' => ['class', 'model', 'title'],
+                'required' => ['class', 'model', 'title', 'view'],
             ],
             'HeadingParagraphOption' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_heading_headingconfig-HeadingParagraphOption.html',
@@ -301,6 +369,22 @@ final class CkeditorConfigSchema
                     'title' => ['type' => 'string'],
                 ],
                 'required' => ['class', 'model', 'title'],
+            ],
+            'HeadingUpcastAlso' => [
+                'title' => 'Element definition, matcher pattern, or a list of them',
+                'anyOf' => [
+                    ['interface' => 'ElementDefinition'],
+                    ['interface' => 'MatcherObjectPattern'],
+                    [
+                        'type' => 'array',
+                        'items' => [
+                            'anyOf' => [
+                                ['interface' => 'ElementDefinition'],
+                                ['interface' => 'MatcherObjectPattern'],
+                            ],
+                        ],
+                    ],
+                ],
             ],
             'HtmlEmbedConfig' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_html-embed_htmlembedconfig-HtmlEmbedConfig.html',
@@ -316,12 +400,21 @@ final class CkeditorConfigSchema
                 'properties' => [
                     'insert' => ['interface' => 'ImageInsertConfig'],
                     'styles' => ['interface' => 'ImageStyleConfig'],
+                    'toolbar' => [
+                        'type' => 'array',
+                        'items' => [
+                            'anyOf' => [
+                                ['type' => 'string'],
+                                ['interface' => 'ImageStyleDropdownDefinition'],
+                            ],
+                        ],
+                    ],
                 ],
             ],
             'ImageInsertConfig' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_image_imageconfig-ImageInsertConfig.html',
                 'properties' => [
-                    'type' => ['enum' => ['block', 'inline']],
+                    'type' => ['enum' => ['auto', 'block', 'inline']],
                     'integrations' => [
                         'type' => 'array',
                         'items' => ['type' => 'string'],
@@ -342,6 +435,19 @@ final class CkeditorConfigSchema
                     ],
                 ],
             ],
+            'ImageStyleDropdownDefinition' => [
+                'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_image_imageconfig-ImageStyleDropdownDefinition.html',
+                'properties' => [
+                    'defaultItem' => ['type' => 'string'],
+                    'items' => [
+                        'type' => 'array',
+                        'items' => ['type' => 'string'],
+                    ],
+                    'name' => ['type' => 'string'],
+                    'title' => ['type' => 'string'],
+                ],
+                'required' => ['defaultItem', 'items', 'name'],
+            ],
             'ImageStyleOptionDefinition' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_image_imageconfig-ImageStyleOptionDefinition.html',
                 'properties' => [
@@ -356,6 +462,17 @@ final class CkeditorConfigSchema
                     'title' => ['type' => 'string'],
                 ],
                 'required' => ['icon', 'modelElements', 'name', 'title'],
+            ],
+            'IndentBlockConfig' => [
+                'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_indent_indentconfig-IndentBlockConfig.html',
+                'properties' => [
+                    'classes' => [
+                        'type' => 'array',
+                        'items' => ['type' => 'string'],
+                    ],
+                    'offset' => ['type' => 'number'],
+                    'unit' => ['type' => 'string'],
+                ],
             ],
             'LanguageConfig' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_core_editor_editorconfig-LanguageConfig.html',
@@ -376,16 +493,22 @@ final class CkeditorConfigSchema
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_link_linkconfig-LinkConfig.html',
                 'properties' => [
                     'addTargetToExternalLinks' => ['type' => 'boolean'],
+                    'allowCreatingEmptyLinks' => ['type' => 'boolean'],
+                    'allowedProtocols' => [
+                        'type' => 'array',
+                        'items' => ['type' => 'string'],
+                    ],
                     'decorators' => [
                         'type' => 'object',
                         'patternProperties' => [
-                            '.*' => [
-                                'anyOf' => [
-                                    ['type' => 'string'],
-                                    ['interface' => 'LinkDecoratorManualDefinition'],
-                                ],
-                            ],
+                            // Automatic decorators need a callback function, so only manual ones can be defined in JSON
+                            '.*' => ['interface' => 'LinkDecoratorManualDefinition'],
                         ],
+                    ],
+                    'defaultProtocol' => ['type' => 'string'],
+                    'toolbar' => [
+                        'type' => 'array',
+                        'items' => ['type' => 'string'],
                     ],
                 ],
                 'default' => [
@@ -407,6 +530,9 @@ final class CkeditorConfigSchema
             'ListConfig' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_list_listconfig-ListConfig.html',
                 'properties' => [
+                    'enableListItemMarkerFormatting' => ['type' => 'boolean'],
+                    'enableSkipLevelLists' => ['type' => 'boolean'],
+                    'multiBlock' => ['type' => 'boolean'],
                     'properties' => ['interface' => 'ListPropertiesConfig'],
                 ],
                 'default' => [
@@ -426,6 +552,7 @@ final class CkeditorConfigSchema
                         'anyOf' => [
                             ['type' => 'boolean'],
                             ['interface' => 'ListPropertiesStyleConfig'],
+                            ['interface' => 'ListPropertiesStyleListTypes'],
                         ],
                     ],
                 ],
@@ -433,7 +560,33 @@ final class CkeditorConfigSchema
             'ListPropertiesStyleConfig' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_list_listconfig-ListPropertiesStyleConfig.html',
                 'properties' => [
+                    'listStyleTypes' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'bulleted' => [
+                                'type' => 'array',
+                                'items' => ['enum' => ['disc', 'circle', 'square']],
+                            ],
+                            'numbered' => [
+                                'type' => 'array',
+                                'items' => [
+                                    'enum' => ['decimal', 'decimal-leading-zero', 'lower-roman', 'upper-roman', 'lower-latin', 'upper-latin', 'arabic-indic'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'listTypes' => ['interface' => 'ListPropertiesStyleListTypes'],
                     'useAttribute' => ['type' => 'boolean'],
+                ],
+            ],
+            'ListPropertiesStyleListTypes' => [
+                'title' => 'List type or list of list types',
+                'anyOf' => [
+                    ['enum' => ['bulleted', 'numbered']],
+                    [
+                        'type' => 'array',
+                        'items' => ['enum' => ['bulleted', 'numbered']],
+                    ],
                 ],
             ],
             'MatcherObjectPattern' => [
@@ -441,15 +594,26 @@ final class CkeditorConfigSchema
                 'properties' => [
                     'attributes' => ['interface' => 'PropertyPatterns'],
                     'classes' => ['interface' => 'PropertyPatterns'],
-                    'key' => ['type' => 'string'],
+                    'name' => ['type' => 'string'],
                     'styles' => ['interface' => 'PropertyPatterns'],
                 ],
+                'additionalProperties' => false,
             ],
             'MatcherPattern' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_engine_view_matcher-MatcherPattern.html',
                 'anyOf' => [
                     ['type' => 'string'],
                     ['interface' => 'MatcherObjectPattern'],
+                ],
+            ],
+            'MediaEmbedConfig' => [
+                'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_media-embed_mediaembedconfig-MediaEmbedConfig.html',
+                'properties' => [
+                    'previewsInData' => ['type' => 'boolean'],
+                    'removeProviders' => [
+                        'type' => 'array',
+                        'items' => ['type' => 'string'],
+                    ],
                 ],
             ],
             'PluginList' => [
@@ -498,7 +662,9 @@ final class CkeditorConfigSchema
                 'properties' => [
                     'backgroundColors' => ['interface' => 'TableColorConfig'],
                     'borderColors' => ['interface' => 'TableColorConfig'],
+                    'colorPicker' => ['interface' => 'ColorPickerConfig'],
                     'defaultProperties' => ['interface' => 'TableCellPropertiesOptions'],
+                    'scopedHeaders' => ['type' => 'boolean'],
                 ],
             ],
             'TableCellPropertiesOptions' => [
@@ -527,7 +693,22 @@ final class CkeditorConfigSchema
                         'type' => 'array',
                         'items' => ['interface' => 'ToolbarConfigItem'],
                     ],
-                    'defaultHeadings' => ['type' => 'object'],
+                    'defaultFooters' => ['type' => 'integer'],
+                    'defaultHeadings' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'columns' => ['type' => 'integer'],
+                            'rows' => ['type' => 'integer'],
+                        ],
+                    ],
+                    'enableFooters' => ['type' => 'boolean'],
+                    'showHiddenBorders' => ['type' => 'boolean'],
+                    'tableCaption' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'useCaptionElement' => ['type' => 'boolean'],
+                        ],
+                    ],
                     'tableCellProperties' => ['interface' => 'TableCellPropertiesConfig'],
                     'tableProperties' => ['interface' => 'TablePropertiesConfig'],
                     'tableToolbar' => [
@@ -539,9 +720,16 @@ final class CkeditorConfigSchema
             'TablePropertiesConfig' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_table_tableconfig-TablePropertiesConfig.html',
                 'properties' => [
-                    'backgroundColors' => 'TableColorConfig',
-                    'borderColors' => 'TableColorConfig',
-                    'defaultProperties' => 'TablePropertiesOptions',
+                    'alignment' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'useInlineStyles' => ['type' => 'boolean'],
+                        ],
+                    ],
+                    'backgroundColors' => ['interface' => 'TableColorConfig'],
+                    'borderColors' => ['interface' => 'TableColorConfig'],
+                    'colorPicker' => ['interface' => 'ColorPickerConfig'],
+                    'defaultProperties' => ['interface' => 'TablePropertiesOptions'],
                 ],
             ],
             'TablePropertiesOptions' => [
@@ -563,10 +751,15 @@ final class CkeditorConfigSchema
                     'textDirection' => ['interface' => 'LanguageDirection'],
                     'title' => ['type' => 'string'],
                 ],
+                'required' => ['languageCode', 'title'],
             ],
             'ToolbarConfig' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_core_editor_editorconfig-ToolbarConfig.html',
                 'properties' => [
+                    'removeItems' => [
+                        'type' => 'array',
+                        'items' => ['type' => 'string'],
+                    ],
                     'shouldNotGroupWhenFull' => ['type' => 'boolean'],
                 ],
                 'default' => [
@@ -575,22 +768,34 @@ final class CkeditorConfigSchema
             ],
             'ToolbarConfigItem' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_core_editor_editorconfig-ToolbarConfigItem.html',
-                'properties' => [
-                    'icon' => [
-                        'anyOf' => [
-                            ['type' => 'string'],
-                            ['enum' => [false]],
+                'anyOf' => [
+                    ['type' => 'string'],
+                    [
+                        'type' => 'object',
+                        'properties' => [
+                            'icon' => [
+                                'anyOf' => [
+                                    ['type' => 'string'],
+                                    ['enum' => [false]],
+                                ],
+                            ],
+                            'items' => [
+                                'type' => 'array',
+                                'items' => ['interface' => 'ToolbarConfigItem'],
+                            ],
+                            'label' => ['type' => 'string'],
+                            'tooltip' => ['type' => ['boolean', 'string']],
+                            'withText' => ['type' => 'boolean'],
                         ],
+                        'required' => ['items', 'label'],
                     ],
-                    'items' => [
-                        'type' => 'array',
-                        'items' => ['interface' => 'ToolbarConfigItem'],
-                    ],
-                    'label' => ['type' => 'string'],
-                    'tooltip' => ['type' => ['boolean', 'string']],
-                    'withText' => ['type' => 'boolean'],
                 ],
-                'required' => ['label'],
+            ],
+            'TypingConfig' => [
+                'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_typing_typingconfig-TypingConfig.html',
+                'properties' => [
+                    'undoStep' => ['type' => 'integer'],
+                ],
             ],
             'WordCountConfig' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_word-count_wordcountconfig-WordCountConfig.html',
