@@ -597,6 +597,7 @@ final class CkeditorConfigSchema
                     'name' => ['type' => 'string'],
                     'styles' => ['interface' => 'PropertyPatterns'],
                 ],
+                'additionalProperties' => false,
             ],
             'MatcherPattern' => [
                 'description' => 'https://ckeditor.com/docs/ckeditor5/latest/api/module_engine_view_matcher-MatcherPattern.html',
