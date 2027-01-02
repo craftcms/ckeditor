@@ -14,8 +14,7 @@ const isPlainObject = (value) =>
   [Object.prototype, null].includes(Object.getPrototypeOf(value));
 
 export default class ConfigOptions {
-  constructor(id, jsonSchemaUri, mode, hasFiles, jsonSchema = null) {
-    this.jsonSchemaUri = jsonSchemaUri;
+  constructor(id, mode, hasFiles, jsonSchema = null) {
     this.jsonSchema = jsonSchema;
     this.mode = mode;
     this.lastCodeMode = mode !== 'file' ? mode : null;
@@ -24,11 +23,10 @@ export default class ConfigOptions {
     this.jsonContainer = document.getElementById(`${id}-json-container`);
     this.jsContainer = document.getElementById(`${id}-js-container`);
     this.fileContainer = document.getElementById(`${id}-file-container`);
-    // TODO(code-editor): restore once craft-code-editor supports Craft 6
-    // this.jsonEditor = window.monacoEditorInstances[`${id}-json`];
-    // this.jsEditor = window.monacoEditorInstances[`${id}-js`];
-    this.jsonEditor = document.getElementById(`${id}-json`);
-    this.jsEditor = document.getElementById(`${id}-js`);
+    // <craft-code-editor> elements
+    this.jsonEditor = document.getElementById(`${id}-json`).parentElement;
+    this.jsEditor = document.getElementById(`${id}-js`).parentElement;
+    this.jsonEditor.schema = jsonSchema;
     const modePicker = this.container.querySelector(':scope > craft-listbox');
 
     this.defaults = {};
@@ -100,36 +98,12 @@ export default class ConfigOptions {
       }
     });
 
-    // Handle Paste
-    // TODO(code-editor): restore once craft-code-editor supports Craft 6
-    // this.jsonEditor.onDidPaste((ev) => {
-    //   const pastedContent = this.jsonEditor
-    //     .getModel()
-    //     .getValueInRange(ev.range);
-    //   let config;
-    //   try {
-    //     eval(`config = {${pastedContent}}`);
-    //   } catch (e) {
-    //     // oh well
-    //     return;
-    //   }
-    //   const json = JSON.stringify(config, null, 2);
-    //   const trimmed = Craft.trim(json.substring(1, json.length - 1));
-    //   if (!trimmed) {
-    //     return;
-    //   }
-    //   this.jsonEditor.executeEdits('', [
-    //     {
-    //       range: ev.range,
-    //       text: trimmed,
-    //     },
-    //   ]);
-    // });
-    this.jsonEditor.addEventListener('paste', (ev) => {
-      const pastedContent = ev.clipboardData?.getData('text') ?? '';
+    // Convert pasted JavaScript object properties to JSON
+    this.jsonEditor.addEventListener('code-editor-paste', (ev) => {
+      const {from, to, text} = ev.detail;
       let config;
       try {
-        eval(`config = {${pastedContent}}`);
+        eval(`config = {${text}}`);
       } catch (e) {
         // oh well
         return;
@@ -139,25 +113,16 @@ export default class ConfigOptions {
       if (!trimmed) {
         return;
       }
-      ev.preventDefault();
-      const {selectionStart, selectionEnd, value} = this.jsonEditor;
-      this.setValue(
-        this.jsonEditor,
-        value.slice(0, selectionStart) + trimmed + value.slice(selectionEnd),
-      );
-      this.jsonEditor.selectionStart = this.jsonEditor.selectionEnd =
-        selectionStart + trimmed.length;
+      this.jsonEditor.replaceRange(from, to, trimmed);
     });
   }
 
-  // TODO(code-editor): these stand in for Monaco’s getModel().getValue()/setValue() while craft-code-editor is disabled
-  getValue(textarea) {
-    return textarea.value;
+  getValue(editor) {
+    return editor.value;
   }
 
-  setValue(textarea, value) {
-    textarea.value = value;
-    textarea.dispatchEvent(new Event('input', {bubbles: true}));
+  setValue(editor, value) {
+    editor.value = value;
   }
 
   getConfig() {
@@ -232,18 +197,7 @@ export default class ConfigOptions {
   }
 
   populateDefault(setting) {
-    let schema;
-    // TODO(code-editor): restore once craft-code-editor supports Craft 6
-    // try {
-    //   schema =
-    //     window.monaco.languages.json.jsonDefaults.diagnosticsOptions.schemas.find(
-    //       (s) => s.uri === this.jsonSchemaUri,
-    //     ).schema;
-    // } catch (e) {
-    //   console.warn('Couldn’t get config options JSON schema.', e);
-    //   return;
-    // }
-    schema = this.jsonSchema;
+    const schema = this.jsonSchema;
     if (!schema) {
       console.warn('Couldn’t get config options JSON schema.');
       return;

@@ -17,14 +17,7 @@
     type ControlAssets,
     type EditorGlobals,
   } from '../assets';
-  import {
-    partMounted,
-    partUnmounted,
-    readValue,
-    // TODO(code-editor): restore once craft-code-editor supports Craft 6
-    // startCodeEditors,
-    type CodeEditorSettings,
-  } from '../editor-config';
+  import {partMounted, partUnmounted, readValue} from '../editor-config';
 
   type EditorConfigProps = {
     html: string;
@@ -32,7 +25,6 @@
     part: string | null;
     group: string | null;
     assets?: ControlAssets;
-    codeEditor?: CodeEditorSettings;
     globals?: EditorGlobals;
   };
 
@@ -85,12 +77,9 @@
     const el = root.value!;
 
     try {
-      // TODO(code-editor): restore once craft-code-editor supports Craft 6
-      // craft-code-editor resolves its web workers relative to this, so set it before loading its scripts
-      // window.codeEditorBaseAssetsUrl = p.codeEditor?.baseUrl;
       applyGlobals(p.globals ?? {});
       await Promise.all((assets.styles ?? []).map((url) => loadStyle(url)));
-      // craft-code-editor’s scripts depend on each other, so load them in order
+      // CKEditor’s scripts depend on each other, so load them in order
       for (const url of assets.scripts ?? []) {
         await loadScript(url);
       }
@@ -100,7 +89,7 @@
 
       el.innerHTML = p.html;
 
-      // Wait for the markup’s custom elements (e.g. <craft-button>) to render before starting the editors
+      // Wait for the markup’s custom elements (e.g. <craft-button>) to render before starting the modules
       const customTags = [
         ...new Set(
           [...el.querySelectorAll('*')]
@@ -115,19 +104,6 @@
         requestAnimationFrame(() => resolve()),
       );
 
-      // TODO(code-editor): restore once craft-code-editor supports Craft 6
-      // startCodeEditors(el, p.codeEditor ?? {});
-      //
-      // // Monaco measures its container when it’s created; lay the editors out again once the field has rendered
-      // const relayout = () =>
-      //   root.value
-      //     ?.querySelectorAll<HTMLTextAreaElement>('textarea[data-code-editor]')
-      //     .forEach((textarea) =>
-      //       window.monacoEditorInstances?.[textarea.id]?.layout(),
-      //     );
-      // setTimeout(relayout, 100);
-      // new ResizeObserver(relayout).observe(el);
-
       if (partMounted(p.group, p.part)) {
         const module = await importModule(p.module);
         module.default();
@@ -136,7 +112,7 @@
       // Record the initial state, so only real changes are emitted
       lastValue = JSON.stringify(readValue(el));
 
-      // Monaco and the toolbar builder update their inputs without firing events, so check periodically too
+      // The toolbar builder updates its input without firing events, so check periodically too
       el.addEventListener('input', () => sync('typing'));
       el.addEventListener('change', () => sync('discrete'));
       el.addEventListener('click', () => setTimeout(() => sync('discrete')));

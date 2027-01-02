@@ -53,22 +53,15 @@
             disabled: readOnly,
         }|filter|keys,
     } %}
-        {# TODO(code-editor): restore once craft-code-editor supports Craft 6 (as a plain `<textarea>` again)
-        tag('textarea', {
-            ...
-            data: {
-                'code-editor': 'ckeditor:EditorConfigJson',
-                'code-editor-language': 'json',
-            },
-        }) #}
-        {{ ui('textarea', {
-            id: 'config-options-json'|namespaceInputId,
-            name: 'json',
-            value: field.json ?? "{\n  \n}",
-            rows: 10,
-            monospace: true,
-            readOnly: readOnly,
-        }) }}
+        <craft-code-editor language="json" label="{{ 'Config Options'|t('ckeditor') }}"{{ readOnly ? ' readonly' }}>
+            {{ tag('textarea', {
+                id: 'config-options-json'|namespaceInputId,
+                name: 'json',
+                text: field.json ?? "{\n  \n}",
+                rows: 10,
+                readonly: readOnly,
+            }) }}
+        </craft-code-editor>
     {% endtag %}
 
     {% tag 'div' with {
@@ -79,22 +72,15 @@
             disabled: readOnly,
         }|filter|keys,
     } %}
-        {# TODO(code-editor): restore once craft-code-editor supports Craft 6 (as a plain `<textarea>` again)
-        tag('textarea', {
-            ...
-            data: {
-                'code-editor': 'ckeditor:EditorConfigJs',
-                'code-editor-language': 'javascript',
-            },
-        }) #}
-        {{ ui('textarea', {
-            id: 'config-options-js'|namespaceInputId,
-            name: 'js',
-            value: field.js ?? "return {\n  \n}",
-            rows: 10,
-            monospace: true,
-            readOnly: readOnly,
-        }) }}
+        <craft-code-editor language="javascript" label="{{ 'Config Options'|t('ckeditor') }}"{{ readOnly ? ' readonly' }}>
+            {{ tag('textarea', {
+                id: 'config-options-js'|namespaceInputId,
+                name: 'js',
+                text: field.js ?? "return {\n  \n}",
+                rows: 10,
+                readonly: readOnly,
+            }) }}
+        </craft-code-editor>
     {% endtag %}
 
     {% tag 'div' with {
@@ -143,22 +129,15 @@
             disabled: readOnly,
         }|filter|keys,
     } %}
-        {# TODO(code-editor): restore once craft-code-editor supports Craft 6 (as a plain `<textarea>` again)
-        tag('textarea', {
-            ...
-            data: {
-                'code-editor': 'CodeEditor',
-                'code-editor-language': 'css',
-            },
-        }) #}
-        {{ ui('textarea', {
-            id: 'css-options-css'|namespaceInputId,
-            name: 'css',
-            value: cssMode == 'css' ? field.css,
-            rows: 10,
-            monospace: true,
-            readOnly: readOnly,
-        }) }}
+        <craft-code-editor language="css" label="{{ 'Custom Styles'|t('ckeditor') }}"{{ readOnly ? ' readonly' }}>
+            {{ tag('textarea', {
+                id: 'css-options-css'|namespaceInputId,
+                name: 'css',
+                text: cssMode == 'css' ? field.css,
+                rows: 10,
+                readonly: readOnly,
+            }) }}
+        </craft-code-editor>
     {% endtag %}
 
     {% tag 'div' with {

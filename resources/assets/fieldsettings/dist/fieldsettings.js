@@ -181,8 +181,8 @@ var ToolbarBuilder = class {
 		}
 	}
 }, isPlainObject = (e) => typeof e == "object" && !!e && [Object.prototype, null].includes(Object.getPrototypeOf(e)), ConfigOptions = class {
-	constructor(id, jsonSchemaUri, mode, hasFiles, jsonSchema = null) {
-		this.jsonSchemaUri = jsonSchemaUri, this.jsonSchema = jsonSchema, this.mode = mode, this.lastCodeMode = mode === "file" ? null : mode, this.container = document.getElementById(id), this.modeInput = document.getElementById(`${id}-mode`), this.jsonContainer = document.getElementById(`${id}-json-container`), this.jsContainer = document.getElementById(`${id}-js-container`), this.fileContainer = document.getElementById(`${id}-file-container`), this.jsonEditor = document.getElementById(`${id}-json`), this.jsEditor = document.getElementById(`${id}-js`);
+	constructor(id, mode, hasFiles, jsonSchema = null) {
+		this.jsonSchema = jsonSchema, this.mode = mode, this.lastCodeMode = mode === "file" ? null : mode, this.container = document.getElementById(id), this.modeInput = document.getElementById(`${id}-mode`), this.jsonContainer = document.getElementById(`${id}-json-container`), this.jsContainer = document.getElementById(`${id}-js-container`), this.fileContainer = document.getElementById(`${id}-file-container`), this.jsonEditor = document.getElementById(`${id}-json`).parentElement, this.jsEditor = document.getElementById(`${id}-js`).parentElement, this.jsonEditor.schema = jsonSchema;
 		const modePicker = this.container.querySelector(":scope > craft-listbox");
 		this.defaults = {};
 		const containers = [
@@ -216,26 +216,23 @@ var ToolbarBuilder = class {
 				}
 				this.mode !== "file" && (this.lastCodeMode = this.mode);
 			}
-		}), this.jsonEditor.addEventListener("paste", (ev) => {
-			const pastedContent = ev.clipboardData?.getData("text") ?? "";
+		}), this.jsonEditor.addEventListener("code-editor-paste", (ev) => {
+			const { from, to, text } = ev.detail;
 			let config;
 			try {
-				eval(`config = {${pastedContent}}`);
+				eval(`config = {${text}}`);
 			} catch {
 				return;
 			}
 			const json = JSON.stringify(config, null, 2), trimmed = json.substring(1, json.length - 1).trim();
-			if (!trimmed) return;
-			ev.preventDefault();
-			const { selectionStart, selectionEnd, value } = this.jsonEditor;
-			this.setValue(this.jsonEditor, value.slice(0, selectionStart) + trimmed + value.slice(selectionEnd)), this.jsonEditor.selectionStart = this.jsonEditor.selectionEnd = selectionStart + trimmed.length;
+			trimmed && this.jsonEditor.replaceRange(from, to, trimmed);
 		});
 	}
 	getValue(e) {
 		return e.value;
 	}
 	setValue(e, t) {
-		e.value = t, e.dispatchEvent(new Event("input", { bubbles: !0 }));
+		e.value = t;
 	}
 	getConfig() {
 		let e;
@@ -268,8 +265,8 @@ var ToolbarBuilder = class {
 		t && t[e] !== void 0 && (this.defaults[e] = t[e], delete t[e], this.setConfig(t));
 	}
 	populateDefault(e) {
-		let t;
-		if (t = this.jsonSchema, !t) {
+		let t = this.jsonSchema;
+		if (!t) {
 			console.warn("Couldn’t get config options JSON schema.");
 			return;
 		}

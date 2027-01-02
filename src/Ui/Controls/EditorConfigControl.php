@@ -42,9 +42,6 @@ class EditorConfigControl extends Control
     private array $assets = ['styles' => [], 'scripts' => [], 'modules' => []];
 
     /** @var array<string,mixed> */
-    private array $codeEditor = [];
-
-    /** @var array<string,mixed> */
     private array $globals = [];
 
     public static function renderHtml(ControlPayload $control, mixed $value, array $attributes, UiHtmlRenderer $renderer): string
@@ -103,18 +100,6 @@ class EditorConfigControl extends Control
     }
 
     /**
-     * Sets the code editor (Monaco) settings.
-     *
-     * @param  array<string,mixed>  $codeEditor
-     */
-    public function codeEditor(array $codeEditor): static
-    {
-        $this->codeEditor = $codeEditor;
-
-        return $this;
-    }
-
-    /**
      * Sets global settings the CKEditor JavaScript reads.
      *
      * @param  array<string,mixed>  $globals
@@ -141,7 +126,6 @@ class EditorConfigControl extends Control
             'part' => $this->part,
             'group' => $this->group,
             'assets' => $this->assets,
-            'codeEditor' => $this->codeEditor,
             'globals' => $this->globals,
         ];
     }

@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- CKEditor now requires Craft CMS 6.0.0-beta.4 or later.
+- CKEditor now requires Craft CMS 6.0.0-beta.8 or later.
+- The “Config Options” and “Custom Styles” field settings now have code editors with syntax highlighting and validation, and autocomplete for JSON config options. ([cms#22476](https://github.com/craftcms/cms/issues/22476))
 - Added “Email”, “Phone” and “SMS” link types. ([#646](https://github.com/craftcms/ckeditor/issues/646))
 - CKEditor fields now have the same link settings as Link and Markdown fields: the link types they offer, which can be any registered with `CraftCms\Cms\Field\LinkTypes`, each type’s sources and selection condition, and advanced fields. URL links are always available. ([#646](https://github.com/craftcms/ckeditor/issues/646))
 - Added `CraftCms\Ckeditor\Field::$linkSettingsAdvancedFields`, `$linkSettingsTypes` and `$linkSettingsTypeSettings`. ([#646](https://github.com/craftcms/ckeditor/issues/646))
