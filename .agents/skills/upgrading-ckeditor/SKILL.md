@@ -1,11 +1,11 @@
 ---
 name: upgrading-ckeditor
-description: Upgrades the bundled CKEditor 5 (the ckeditor5 npm package) in the craftcms/ckeditor plugin and keeps its CSS fast, including the PostCSS selector rewrites in resources/assets/ckeditor/postcss-selector-rewrites.js. Use when bumping CKEditor, when the field build fails in postcss-selector-rewrites.js, or when CKEditor's CSS changes.
+description: Upgrades the bundled CKEditor 5 (the ckeditor5 npm package) in the craftcms/ckeditor plugin, keeps its CSS fast, including the PostCSS selector rewrites in resources/assets/ckeditor/postcss-selector-rewrites.js, and keeps the plugin's CKEditor integration in sync, including the registered plugins and toolbar items and the Config Options JSON schema in CkeditorConfigSchema. Use when bumping CKEditor, when the field build fails in postcss-selector-rewrites.js, when CKEditor's CSS changes, when adding a CKEditor plugin or toolbar item to the field, or when the Config Options autocomplete or validation is missing or rejects an option.
 ---
 
 # Upgrading CKEditor
 
-The field ships CKEditor's CSS inside `resources/assets/ckeditor/dist/ckeditor.css`, built by `resources/assets/ckeditor/vite.config.js`. Some upstream rules make Chromium restyle hundreds of elements whenever anything is added to the page ([#673](https://github.com/craftcms/ckeditor/issues/673)). `postcss-selector-rewrites.js` rewrites them at build time and fails the build when a CKEditor update adds or changes one. Most upgrade work is keeping that plugin in step with upstream.
+The field ships CKEditor's CSS inside `resources/assets/ckeditor/dist/ckeditor.css`, built by `resources/assets/ckeditor/vite.config.js`. Some upstream rules make Chromium restyle hundreds of elements whenever anything is added to the page ([#673](https://github.com/craftcms/ckeditor/issues/673)). `postcss-selector-rewrites.js` rewrites them at build time and fails the build when a CKEditor update adds or changes one. Most upgrade work is keeping that plugin in step with upstream. The rest is checking the parts of the plugin that mirror what CKEditor offers: the registered plugins and toolbar items, the Config Options JSON schema, and the Craft plugins that extend CKEditor classes.
 
 ## Steps
 
@@ -18,10 +18,22 @@ The field ships CKEditor's CSS inside `resources/assets/ckeditor/dist/ckeditor.c
 
    `git status` must not show `dist/lib/browser/` or `dist/lib/translations/translations/`.
 3. If the build fails in `postcss-selector-rewrites.js`, follow "Fixing a failed build" below.
-4. Read CKEditor's changelog for CSS changes to anything `resources/assets/ckeditor/src/ckeditor5-craftcms.css` overrides: `--ck-*` custom properties, class names, and the widget, toolbar, and link form selectors. Update the overrides that no longer match.
-5. Check that `CkeditorAssets::editorAssetUrls()` in `src/Support/CkeditorAssets.php` still loads only `ckeditor/ckeditor.css`. That file already includes all of `ckeditor5.css`. Loading `lib/ckeditor5.css` as well puts every rule on the page twice.
-6. Measure insertion cost before and after, as in "Measuring" below. After the upgrade, an insertion on an entry with CKEditor fields should restyle 1 element, the same as with CKEditor's CSS blocked.
-7. Add a changelog entry in the repo's usual form, such as `- Updated CKEditor to 48.6.0.`, and commit the rebuilt `dist/` files with the source changes.
+4. Read CKEditor's changelog between the two versions, including every major release's breaking changes. Look for CSS changes to anything `resources/assets/ckeditor/src/ckeditor5-craftcms.css` overrides (`--ck-*` custom properties, class names, and the widget, toolbar, and link form selectors), and update the overrides that no longer match. Also look for new or renamed plugins and toolbar items, new, renamed, or retyped config options, and changes to the classes listed in "Code that builds on CKEditor internals" below.
+5. Register any CKEditor plugin the field should now offer in `src/Support/CkeditorConfig.php`: add it to `$pluginsByPackage['ckeditor5']`, map it to its buttons in `$pluginButtonMap` so it only loads when the toolbar uses it, and add its buttons to `$toolbarItems`. The toolbar builder gets each button's icon and label from CKEditor, so it needs no other change. Remove or rename plugins CKEditor dropped or renamed.
+6. Update the Config Options schema, as `reference/config-schema.md` describes. Read it on every upgrade, and whenever step 5 registers a plugin.
+7. Check that `CkeditorAssets::editorAssetUrls()` in `src/Support/CkeditorAssets.php` still loads only `ckeditor/ckeditor.css`. That file already includes all of `ckeditor5.css`. Loading `lib/ckeditor5.css` as well puts every rule on the page twice.
+8. Measure insertion cost before and after, as in "Measuring" below. After the upgrade, an insertion on an entry with CKEditor fields should restyle 1 element, the same as with CKEditor's CSS blocked.
+9. Run `composer tests`, then add a changelog entry in the repo's usual form, such as `- Updated CKEditor to 48.6.0.`, and commit the rebuilt `dist/` files with the source changes.
+
+## Code that builds on CKEditor internals
+
+These Craft plugins extend CKEditor classes or reach into their private members. Check each against the new version's source in `node_modules/@ckeditor/`:
+
+- `resources/assets/ckeditor/src/link/linkui.js`: `CraftLinkUI` adds views to `LinkUI`'s form and reorders its focus through private members such as `formView._focusables` and `_unboundChildren`, and reads `propertiesView` and `linkProviderItemsView`. Private members can change in any release.
+- `resources/assets/ckeditor/src/image/imageinsert/imageinsertui.js` and `image/imagealt/imagetextalternativeui.js`: `CraftImageInsertUI` and `CraftImageTextAlternativeUI` subclass `ImageInsertUI` and `ImageTextAlternativeUI` and override their methods, so check those methods' signatures and what they register.
+- `resources/assets/ckeditor/src/entries/entriesui.js`: uses `WidgetToolbarRepository` for the nested entry toolbar.
+- `resources/assets/ckeditor/src/ckeditor5-craftcms.js`: creates the `ClassicEditor`, and handles clipboard input through `ClipboardPipeline` events.
+- `src/Field.php`: removes `MediaEmbedToolbar` to work around ckeditor/ckeditor5#9824. Check whether a newer version fixed it.
 
 ## Fixing a failed build
 
