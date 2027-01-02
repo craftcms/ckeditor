@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Craft CMS 5.13.0 or later is now required.
+- CKEditor no longer requires `nystudio107/craft-code-editor`, which prevented it from being installed alongside Craft 5.13. ([craftcms/cms#22476](https://github.com/craftcms/cms/issues/22476))
+- CKEditor fields’ “Config Options” and “Custom Styles” settings now use Craft’s CodeMirror 6 code editor. Screen readers now read their contents and name them after the setting, and pressing <kbd>Tab</kbd> now moves focus out of them instead of inserting a tab character. ([craftcms/cms#22476](https://github.com/craftcms/cms/issues/22476))
 - Added “Email”, “Phone”, and “SMS” link types. ([#646](https://github.com/craftcms/ckeditor/issues/646))
 - Added `craft\ckeditor\events\DefineLinkOptionsEvent::$textLinkOptions`. ([#646](https://github.com/craftcms/ckeditor/issues/646))
 - Fixed a fatal error that occurred when comparing CKEditor field values from different elements. ([#706](https://github.com/craftcms/ckeditor/issues/706))

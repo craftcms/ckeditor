@@ -1179,8 +1179,6 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
             ];
         }
 
-        $jsonSchemaUri = sprintf('https://craft-code-editor.com/%s', $view->namespaceInputId('config-options-json'));
-
         $configMode = match (true) {
             !empty($this->js) => 'js',
             !empty($this->jsFile) => 'file',
@@ -1201,7 +1199,6 @@ class Field extends HtmlField implements ElementContainerFieldInterface, Mergeab
             'toolbarItems' => CkeditorConfig::normalizeToolbarItems(CkeditorConfig::getToolbarItems()),
             'plugins' => $pluginRefs,
             'jsonSchema' => CkeditorConfigSchema::create(),
-            'jsonSchemaUri' => $jsonSchemaUri,
             'advanceLinkOptions' => CkeditorConfig::advanceLinkOptions(),
             'entryTypes' => $this->getEntryTypes(),
             'userGroupOptions' => $userGroupOptions,
