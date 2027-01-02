@@ -56,6 +56,8 @@ class CkeditorConfigSchemaTest extends Unit
             'grouped toolbar items' => [['table' => ['tableToolbar' => [['label' => 'More', 'items' => ['tableRow']]]]]],
             'table properties colors' => [['table' => ['tableProperties' => ['borderColors' => [['color' => 'red']]]]]],
             'custom heading model' => [['heading' => ['options' => [['model' => 'headingFancy', 'view' => 'h2', 'title' => 'Fancy', 'class' => 'fancy']]]]],
+            'numeric converter priority' => [['heading' => ['options' => [['model' => 'heading2', 'view' => 'h2', 'title' => 'H2', 'class' => 'h2', 'converterPriority' => 5]]]]],
+            'mixed table palette' => [['table' => ['tableCellProperties' => ['borderColors' => ['red', ['color' => 'blue']]]]]],
             'color names' => [['fontColor' => ['colors' => ['red', 'hsl(0, 0%, 0%)']]]],
             'list style types' => [['list' => ['properties' => ['styles' => ['numbered']]]]],
         ];
